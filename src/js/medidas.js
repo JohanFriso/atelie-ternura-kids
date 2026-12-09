@@ -144,6 +144,26 @@ export function montarFichaDeMedidas(raiz) {
   );
   raiz.hidden = true;
 
+  // --- Enter nas medidas ---
+  // O Enter vai para a PRÓXIMA medida à vista (Busto → Cintura → Circ braço → ...), passando de um bloco para o
+  // seguinte (Vestido → Blusa → Calça/Short/Saia: só os que estão marcados). Na ÚLTIMA medida da última peça
+  // marcada, o Enter salva a criança, que é o que ele fazia em qualquer campo. Fora das medidas (nome, anotações)
+  // nada muda.
+  raiz.addEventListener("keydown", (evento) => {
+    const entrada = evento.target;
+    if (evento.key !== "Enter" || !entrada.matches(".ficha__campos input")) return;
+    evento.preventDefault(); // sem isto o navegador salvaria o formulário já no primeiro Enter
+    if (evento.repeat) return; // tecla segurada: um Enter por vez, senão ela atravessaria a ficha e salvaria sozinha
+    const medidas = [...raiz.querySelectorAll(".ficha__bloco:not([hidden]) .campo__entrada")]; // na ordem da tela
+    const proxima = medidas[medidas.indexOf(entrada) + 1];
+    if (proxima) {
+      proxima.focus();
+      proxima.select(); // como no Tab: o que já estava escrito fica selecionado e é trocado ao digitar
+    } else {
+      entrada.form.requestSubmit(); // era a última: salva (dispara o mesmo "submit" do botão Salvar)
+    }
+  });
+
   return {
     // Escolhe a ficha ("menina", "menino" ou "") e mostra só o que vale para ela.
     mostrarPara(nova) {
