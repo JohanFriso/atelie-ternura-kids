@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ateliê Ternura Kids</title>
+    <!-- Tema claro/escuro: este script comum (não módulo) liga o tema guardado ANTES de a página ser desenhada,
+         para a janela não piscar clara e depois escura. O resto do tema está em js/tema.js. -->
+    <script src="js/tema-inicial.js"></script>
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Biblioteca do Supabase (cópia local, nada vem da internet). Cria a variável global `supabase`.
+         De onde veio e como atualizar: README.md. -->
+    <script src="vendor/supabase.js"></script>
+    <!-- type="module" permite dividir o código em vários arquivos .js (import/export).
+         Módulos só rodam depois que a página carrega, então a biblioteca acima já está pronta. -->
+    <script type="module" src="js/main.js"></script>
+  </head>
+
+  <body>
+    <!-- Ícones (Lucide, licença ISC: design/LICENSE-Lucide-icones.txt). Ficam aqui uma vez só;
+         as telas usam <use href="#nome">. A regra de estilo fica em styles.css (a segurança do
+         programa não aceita style="" solto no HTML). -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-vendas" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+      <symbol id="i-producao" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /><path d="M8.12 8.12 12 12" /><path d="M20 4 8.12 15.88" /><circle cx="6" cy="18" r="3" /><path d="M14.8 14.8 20 20" /></symbol>
+      <symbol id="i-clientes" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+      <symbol id="i-conta" viewBox="0 0 24 24"><path d="M17.925 20.056a6 6 0 0 0-11.851.001" /><circle cx="12" cy="11" r="4" /><circle cx="12" cy="12" r="10" /></symbol>
+      <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+      <symbol id="i-sair" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></symbol>
+      <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+      <symbol id="i-voltar" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="i-avancar" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="i-editar" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" /></symbol>
+      <symbol id="i-excluir" viewBox="0 0 24 24"><path d="M10 11v6" /><path d="M14 11v6" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M3 6h18" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+      <symbol id="i-buscar" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol>
+      <symbol id="i-imagem" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></symbol>
+      <symbol id="i-cancelar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="m15 9-6 6" /><path d="m9 9 6 6" /></symbol>
+      <symbol id="i-ordenar" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4" /><path d="M17 20V4" /><path d="m3 8 4-4 4 4" /><path d="M7 4v16" /></symbol>
+      <symbol id="i-seta-cima" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7" /><path d="M12 19V5" /></symbol>
+      <symbol id="i-seta-baixo" viewBox="0 0 24 24"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></symbol>
+      <symbol id="i-filtro" viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></symbol>
+      <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></symbol>
+      <symbol id="i-lua" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" /></symbol>
+      <symbol id="i-medidas" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /><path d="m14.5 12.5 2-2" /><path d="m11.5 9.5 2-2" /><path d="m8.5 6.5 2-2" /><path d="m17.5 15.5 2-2" /></symbol>
+      <symbol id="i-arquivar" viewBox="0 0 24 24"><rect width="20" height="5" x="2" y="3" rx="1" /><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" /><path d="M10 12h4" /></symbol>
+      <symbol id="i-chevron-baixo" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+      <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+      <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></symbol>
+    </svg>
+
+    <!-- ============ TELA "ABRINDO": aparece enquanto o programa confere o login guardado ============
+         Com internet dura uma fração de segundo (e nem chega a aparecer). Sem internet, a biblioteca do
+         Supabase tenta renovar o login por uns 25 segundos antes de desistir: sem esta tela a janela
+         ficaria em branco nesse tempo. O js/main.js esconde esta tela assim que sabe se há login ou não. -->
+    <main class="entrada" id="tela-carregando">
+      <div class="pilha carregando">
+        <img class="entrada__logo" src="img/logo-atelie.png" alt="Ateliê Ternura Kids" width="280" height="239" />
+        <p class="centralizado" role="status">Abrindo o programa…</p>
+        <p class="centralizado suave carregando__demora">Está demorando? Confira se a internet está ligada.</p>
+      </div>
+    </main>
+
+    <!-- ============ TELA DE ENTRADA: aparece quando não há login ============
+         O atributo `hidden` esconde a tela; o js/main.js decide qual das duas telas mostrar. -->
+    <main class="entrada" id="tela-entrada" hidden>
+      <!-- novalidate: quem confere os campos é o nosso código (js/entrada.js), com frases em português. -->
+      <form class="cartao pilha entrada__cartao" id="form-entrada" novalidate>
+        <img class="entrada__logo" src="img/logo-atelie.png" alt="Ateliê Ternura Kids" width="280" height="239" />
+        <h1 class="entrada__titulo">Entrar</h1>
+        <p class="centralizado suave">Use o e-mail e a senha do ateliê.</p>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="entrada-email">E-mail</label>
+          <input class="campo__entrada" id="entrada-email" type="email" autocomplete="username"
+                 autocapitalize="none" spellcheck="false" placeholder="nome@exemplo.com"
+                 aria-describedby="dica-email" />
+          <p class="campo__dica" id="dica-email" hidden></p>
+        </div>
+
+        <div class="campo">
+          <label class="campo__rotulo" for="entrada-senha">Senha</label>
+          <input class="campo__entrada" id="entrada-senha" type="password" autocomplete="current-password"
+                 aria-describedby="dica-senha" />
+          <p class="campo__dica" id="dica-senha" hidden></p>
+        </div>
+
+        <!-- Aviso (não é erro): há um login guardado neste computador, mas sem internet não deu para
+             confirmá-lo. O js/main.js mostra este aviso; o Supabase tenta de novo e entra sozinho. -->
+        <p class="mensagem mensagem--aviso" id="entrada-aviso" role="status" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
+          <span>Sem internet. Quando ela voltar, o programa entra sozinho (até 2 minutos).</span>
+        </p>
+
+        <!-- Erro vindo do servidor (senha errada, sem internet...). Ícone + frase: nunca só cor. -->
+        <p class="mensagem mensagem--erro" id="entrada-erro" role="alert" hidden>
+          <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
+          <span id="entrada-erro-texto"></span>
+        </p>
+
+        <button class="botao botao--cheio" id="botao-entrar" type="submit">Entrar</button>
+        <p class="centralizado suave pequeno">Esqueceu a senha? Peça ajuda a quem instalou o programa.</p>
+      </form>
+
+      <!-- Tema claro/escuro também antes do login: é o mesmo par de botões da barra do programa (o js/tema.js liga os dois
+           pares, ele procura todos os [data-tema-botao]). O styles.css o põe no canto de cima, à direita (.entrada__tema).
+           Fica depois do formulário para o Tab passar por ele só depois do botão Entrar. -->
+      <div class="tema entrada__tema" role="group" aria-label="Tema da janela">
+        <button class="tema__botao" type="button" data-tema-botao="claro" aria-pressed="true" aria-label="Tema claro" title="Tema claro">
+          <svg class="icone" aria-hidden="true"><use href="#i-sol" /></svg>
+        </button>
+        <button class="tema__botao" type="button" data-tema-botao="escuro" aria-pressed="false" aria-label="Tema escuro" title="Tema escuro">
+          <svg class="icone" aria-hidden="true"><use href="#i-lua" /></svg>
+        </button>
+      </div>
+    </main>
+
+    <!-- ============ PROGRAMA: aparece depois do login ============ -->
+    <div id="app" hidden>
+      <header class="barra">
+        <div class="barra__interno">
+          <div class="barra__marca">
+            <img class="barra__logo" src="img/logo-atelie.png" alt="" />
+            <span class="barra__nome">Ateliê Ternura Kids</span>
+          </div>
+          <!-- Cada aba é um link para "#nome-da-tela"; o js/main.js mostra a tela certa. -->
+          <nav class="abas" aria-label="Principal">
+            <!-- O fundo rosa da aba atual. É só enfeite: o js/main.js o coloca atrás da aba atual e o styles.css (.marcador) o faz
+                 deslizar de uma aba para a outra. -->
+            <span class="marcador" aria-hidden="true"></span>
+            <a class="aba" href="#vendas"><svg class="icone" aria-hidden="true"><use href="#i-vendas" /></svg>Vendas</a>
+            <a class="aba" href="#producao"><svg class="icone" aria-hidden="true"><use href="#i-producao" /></svg>Produção</a>
+            <a class="aba" href="#clientes"><svg class="icone" aria-hidden="true"><use href="#i-clientes" /></svg>Clientes</a>
+            <a class="aba" href="#conta"><svg class="icone" aria-hidden="true"><use href="#i-conta" /></svg>Minha conta</a>
+          </nav>
+          <!-- Tema: dois botões redondos, sol (claro) e lua (escuro). O js/tema.js marca o que está valendo (aria-pressed).
+               Aqui os ícones ficam sozinhos (não cabe texto na barra): o nome de cada um vai no aria-label e no title. -->
+          <div class="tema" role="group" aria-label="Tema da janela">
+            <button class="tema__botao" type="button" data-tema-botao="claro" aria-pressed="true" aria-label="Tema claro" title="Tema claro">
+              <svg class="icone" aria-hidden="true"><use href="#i-sol" /></svg>
+            </button>
+            <button class="tema__botao" type="button" data-tema-botao="escuro" aria-pressed="false" aria-label="Tema escuro" title="Tema escuro">
+              <svg class="icone" aria-hidden="true"><use href="#i-lua" /></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="conteudo pilha">
+        <!-- Aviso da cópia de segurança (Etapa 10), no alto de todas as telas: o js/copia.js só o mostra quando a cópia
+             de hoje não pôde ser feita (e não em Minha conta, onde o cartão "Cópia de segurança" conta o que houve). -->
+        <div class="mensagem" id="copia-aviso" hidden></div>
+
+        <!-- ============ VENDAS (Etapa 9): período, 5 indicadores e histórico de vendas ============
+             O js/vendas.js pede ao banco o resumo do período (função resumo_vendas) e preenche os números e a
+             tabela do histórico dentro de #vendas-historico. As frases de "tudo certo" e de erro aparecem no
+             aviso aqui de cima. -->
+        <section class="pilha" data-tela="vendas" hidden>
+          <div class="mensagem" id="vendas-aviso" hidden></div>
+
+          <div class="topo-tela">
+            <h1>Vendas</h1>
+            <!-- Imprime os números e a tabela que estão na tela agora (Etapa 9C). O js/vendas.js o esconde enquanto não há números à vista. -->
+            <button class="botao botao--contorno" id="vendas-imprimir-relatorio" type="button" hidden>
+              <svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir relatório
+            </button>
+          </div>
+
+          <!-- O período. Abre no mês de hoje; o js/vendas.js confere as datas e escreve a frase de erro na dica. -->
+          <div class="linha-filtro">
+            <div class="campo">
+              <label class="campo__rotulo" for="vendas-de">De</label>
+              <input class="campo__entrada" id="vendas-de" type="date" aria-describedby="dica-vendas-de" />
+              <p class="campo__dica" id="dica-vendas-de" hidden></p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="vendas-ate">Até</label>
+              <input class="campo__entrada" id="vendas-ate" type="date" aria-describedby="dica-vendas-ate" />
+              <p class="campo__dica" id="dica-vendas-ate" hidden></p>
+            </div>
+          </div>
+
+          <div class="pilha" id="vendas-resultados">
+            <div class="indicadores">
+              <div class="indicador indicador--rosa">
+                <span class="indicador__rotulo">Faturamento</span>
+                <span class="indicador__valor num" id="vendas-faturamento">—</span>
+                <span class="indicador__apoio">Dinheiro que entrou no período</span>
+              </div>
+              <div class="indicador indicador--menta">
+                <span class="indicador__rotulo">Lucro</span>
+                <span class="indicador__valor num" id="vendas-lucro">—</span>
+                <span class="indicador__apoio">Vendas feitas no período, menos os materiais</span>
+              </div>
+              <div class="indicador indicador--rosa">
+                <span class="indicador__rotulo">Materiais</span>
+                <span class="indicador__valor num" id="vendas-materiais">—</span>
+                <span class="indicador__apoio">Gasto com materiais nos pedidos feitos no período</span>
+              </div>
+              <div class="indicador indicador--lilas">
+                <span class="indicador__rotulo">Vendas</span>
+                <span class="indicador__valor num" id="vendas-quantidade">—</span>
+                <span class="indicador__apoio">Pedidos feitos no período</span>
+              </div>
+              <div class="indicador indicador--lima">
+                <span class="indicador__rotulo">A receber</span>
+                <span class="indicador__valor num" id="vendas-a-receber">—</span>
+                <span class="indicador__apoio">O que ainda falta receber, de todos os pedidos</span>
+              </div>
+            </div>
+
+            <!-- Título do histórico e, no canto, quantas vendas a tabela mostra (com "Limpar filtros" quando algum
+                 filtro está ligado). O js/vendas.js escreve a frase; os títulos da tabela ordenam e o botão "Filtrar"
+                 abre os campos de filtro. -->
+            <div class="topo-tela">
+              <h2 id="vendas-titulo-historico" tabindex="-1">Histórico de vendas</h2>
+              <div class="tabela-topo">
+                <p class="suave" id="vendas-contagem" role="status"></p>
+                <button class="botao botao--discreto botao--pequeno" id="vendas-limpar-filtros" type="button" hidden>
+                  <svg class="icone" aria-hidden="true"><use href="#i-cancelar" /></svg>Limpar filtros
+                </button>
+              </div>
+            </div>
+            <div id="vendas-historico"></div>
+          </div>
+        </section>
+
+        <!-- ============ PRODUÇÃO (Etapa 7): duas "vistas", só uma aparece por vez ============
+             O js/producao.js troca de vista (atributo data-vista) e desenha as colunas e os cartões dentro de
+             #quadro. As frases de "tudo certo" e de erro aparecem no aviso aqui de cima. -->
+        <section class="pilha" data-tela="producao" hidden>
+          <div class="mensagem" id="producao-aviso" hidden></div>
+          <!-- Só para o leitor de tela (não aparece): diz para onde o cartão foi depois de Voltar/Avançar. -->
+          <p class="visualmente-oculto" id="producao-anuncio" role="status"></p>
+
+          <!-- Vista 1: o quadro, com o resumo (quantos pedidos, quantos atrasados) e o botão de novo pedido -->
+          <div class="pilha" data-vista="quadro">
+            <div class="topo-tela">
+              <div>
+                <h1 tabindex="-1">Controle de Produção</h1>
+                <p class="suave" id="producao-resumo"></p>
+              </div>
+              <button class="botao" id="botao-novo-pedido" type="button">
+                <svg class="icone" aria-hidden="true"><use href="#i-mais" /></svg>Novo pedido
+              </button>
+            </div>
+            <div class="quadro" id="quadro"></div>
+          </div>
+
+          <!-- Vista 2: novo pedido. O pedido nasce na coluna Aprovados. A lista de materiais é montada
+               pelo js/materiais.js dentro de #pedido-materiais. Nenhuma vista usa o atributo style. -->
+          <div class="pilha" data-vista="novo" hidden>
+            <!-- "Voltar" no alto de toda tela que abre por cima de outra. O form="form-pedido" liga o botão ao formulário mesmo ele
+                 estando fora dele: assim o botão também fica desativado enquanto o pedido é salvo (o js/tela.js desativa tudo o que é do formulário). -->
+            <div>
+              <button class="botao botao--discreto" id="botao-voltar-pedido" type="button" form="form-pedido">
+                <svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar para a Produção
+              </button>
+            </div>
+            <form class="cartao pilha formulario" id="form-pedido" novalidate>
+              <h1 id="form-pedido-titulo" tabindex="-1">Novo pedido</h1>
+              <div class="campo">
+                <label class="campo__rotulo" for="pedido-mae">Cliente (a mãe)</label>
+                <select class="campo__entrada" id="pedido-mae" aria-describedby="dica-pedido-mae"></select>
+                <p class="campo__dica" id="dica-pedido-mae">Se a cliente não aparecer, cadastre-a antes, na aba Clientes.</p>
+              </div>
+              <div class="campo">
+                <label class="campo__rotulo" for="pedido-crianca">Criança</label>
+                <select class="campo__entrada" id="pedido-crianca" aria-describedby="dica-pedido-crianca" disabled></select>
+                <p class="campo__dica" id="dica-pedido-crianca">Cada pedido é de uma criança só.</p>
+              </div>
+              <div class="campo">
+                <label class="campo__rotulo" for="pedido-produto">Produto</label>
+                <input class="campo__entrada" id="pedido-produto" type="text" maxlength="200" autocomplete="off"
+                       placeholder="Ex.: Vestido de festa" aria-describedby="dica-pedido-produto" />
+                <p class="campo__dica" id="dica-pedido-produto" hidden></p>
+              </div>
+              <div class="campos-linha">
+                <div class="campo">
+                  <label class="campo__rotulo" for="pedido-quantidade">Quantidade</label>
+                  <input class="campo__entrada" id="pedido-quantidade" type="text" inputmode="numeric" maxlength="3"
+                         value="1" autocomplete="off" aria-describedby="dica-pedido-quantidade" />
+                  <p class="campo__dica" id="dica-pedido-quantidade" hidden></p>
+                </div>
+                <div class="campo">
+                  <label class="campo__rotulo" for="pedido-valor">Valor total (R$)</label>
+                  <input class="campo__entrada" id="pedido-valor" type="text" inputmode="decimal" maxlength="12"
+                         autocomplete="off" placeholder="380,00" aria-describedby="dica-pedido-valor" />
+                  <p class="campo__dica" id="dica-pedido-valor" hidden></p>
+                </div>
+                <div class="campo">
+                  <label class="campo__rotulo" for="pedido-pago">Valor já pago (R$)</label>
+                  <input class="campo__entrada" id="pedido-pago" type="text" inputmode="decimal" maxlength="12"
+                         autocomplete="off" placeholder="0,00" aria-describedby="dica-pedido-pago" />
+                  <!-- Atalho: preenche o campo de cima com a metade do valor total (a entrada mais comum). -->
+                  <button class="botao botao--contorno botao--pequeno campo__atalho" id="botao-metade" type="button">50% do total</button>
+                  <p class="campo__dica" id="dica-pedido-pago">A entrada, se houve. Pode ficar em branco.</p>
+                </div>
+              </div>
+              <p class="suave" id="pedido-falta"></p>
+              <!-- Pix ou Dinheiro: obrigatório, nenhuma opção já marcada. (A opção Cartão foi retirada a pedido do Johan.) -->
+              <fieldset class="campo grupo" id="grupo-forma" aria-describedby="dica-forma">
+                <legend class="campo__rotulo">Forma de pagamento</legend>
+                <div class="opcoes">
+                  <label class="opcao"><input type="radio" name="forma" value="pix" />Pix</label>
+                  <label class="opcao"><input type="radio" name="forma" value="dinheiro" />Dinheiro</label>
+                </div>
+                <p class="campo__dica" id="dica-forma">Como a cliente paga (ou vai pagar) este pedido.</p>
+              </fieldset>
+              <div class="campo campo--curto">
+                <label class="campo__rotulo" for="pedido-prazo">Prazo de entrega</label>
+                <input class="campo__entrada" id="pedido-prazo" type="date" aria-describedby="dica-pedido-prazo" />
+                <p class="campo__dica" id="dica-pedido-prazo" hidden></p>
+              </div>
+              <div class="pilha">
+                <div>
+                  <h2>Materiais (opcional)</h2>
+                  <p class="suave">Tecidos, zíperes, botões… O que você gasta neste pedido. Dá para anotar depois, no cartão do pedido.</p>
+                </div>
+                <div id="pedido-materiais"></div>
+              </div>
+              <p class="mensagem mensagem--erro" id="form-pedido-erro" role="alert" hidden>
+                <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
+                <span></span>
+              </p>
+              <div class="acoes">
+                <button class="botao" type="submit">Salvar pedido</button>
+                <button class="botao botao--contorno" id="botao-cancelar-pedido" type="button">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ CLIENTES (Etapa 6): quatro "vistas", só uma aparece por vez ============
+             O js/clientes.js troca de vista (atributo data-vista) e escreve as listas. As frases de
+             "tudo certo" e de erro aparecem no aviso aqui de cima. Nenhuma vista usa o atributo style. -->
+        <section class="pilha" data-tela="clientes" hidden>
+          <div class="mensagem" id="clientes-aviso" hidden></div>
+
+          <!-- Vista 1: lista das clientes, com busca por nome ou telefone -->
+          <div class="pilha" data-vista="lista">
+            <div class="topo-tela">
+              <h1 tabindex="-1">Clientes</h1>
+              <button class="botao" id="botao-nova-mae" type="button">
+                <svg class="icone" aria-hidden="true"><use href="#i-mais" /></svg>Nova cliente
+              </button>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="busca-maes">Buscar cliente</label>
+              <div class="campo__com-icone">
+                <svg class="icone" aria-hidden="true"><use href="#i-buscar" /></svg>
+                <input class="campo__entrada" id="busca-maes" type="search" autocomplete="off" placeholder="Nome ou telefone" />
+              </div>
+            </div>
+            <p class="suave" id="lista-contagem" role="status"></p>
+            <ul class="lista" id="lista-maes"></ul>
+          </div>
+
+          <!-- Vista 2: ficha da cliente (dados dela, WhatsApp e as crianças com as medidas) -->
+          <div class="pilha" data-vista="mae" hidden>
+            <div>
+              <button class="botao botao--discreto" id="botao-voltar-lista" type="button">
+                <svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar para clientes
+              </button>
+            </div>
+            <section class="cartao pilha">
+              <div class="ficha-mae__topo">
+                <span id="mae-avatar"></span>
+                <div>
+                  <h1 id="mae-nome" tabindex="-1"></h1>
+                  <p class="suave" id="mae-telefone"></p>
+                </div>
+              </div>
+              <div class="acoes">
+                <button class="botao botao--contorno" id="botao-whatsapp" type="button">
+                  <svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>Conversar no WhatsApp
+                </button>
+                <button class="botao botao--contorno" id="botao-editar-mae" type="button">
+                  <svg class="icone" aria-hidden="true"><use href="#i-editar" /></svg>Editar
+                </button>
+                <button class="botao botao--contorno" id="botao-excluir-mae" type="button">
+                  <svg class="icone" aria-hidden="true"><use href="#i-excluir" /></svg>Excluir
+                </button>
+              </div>
+            </section>
+            <section class="pilha">
+              <div class="topo-tela">
+                <h2>Crianças</h2>
+                <button class="botao" id="botao-nova-crianca" type="button">
+                  <svg class="icone" aria-hidden="true"><use href="#i-mais" /></svg>Adicionar criança
+                </button>
+              </div>
+              <p class="suave" id="mae-criancas-texto" role="status"></p>
+              <div class="pilha" id="lista-criancas"></div>
+            </section>
+            <!-- Histórico de pedidos da cliente (de todas as crianças dela), do mais novo para o mais antigo.
+                 Se a busca falhar, o erro aparece aqui dentro, junto do botão "Tentar de novo". -->
+            <section class="pilha">
+              <h2>Pedidos</h2>
+              <p class="suave" id="mae-pedidos-texto" role="status"></p>
+              <div class="mensagem mensagem--erro" id="mae-pedidos-erro" role="alert" hidden></div>
+              <ul class="historico" id="lista-pedidos"></ul>
+            </section>
+          </div>
+
+          <!-- Vista 3: cadastro da cliente (novo ou edição) -->
+          <div class="pilha" data-vista="form-mae" hidden>
+            <!-- O texto do "Voltar" muda conforme o caso (o js/clientes.js o escreve): cadastro novo volta para a lista; edição volta para a ficha. -->
+            <div>
+              <button class="botao botao--discreto" id="botao-voltar-mae" type="button" form="form-mae">
+                <svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg><span id="voltar-mae-texto">Voltar para clientes</span>
+              </button>
+            </div>
+            <form class="cartao pilha formulario" id="form-mae" novalidate>
+              <h1 id="form-mae-titulo" tabindex="-1"></h1>
+              <div class="campo">
+                <label class="campo__rotulo" for="campo-mae-nome">Nome</label>
+                <input class="campo__entrada" id="campo-mae-nome" type="text" maxlength="120" autocomplete="off"
+                       aria-describedby="dica-mae-nome" />
+                <p class="campo__dica" id="dica-mae-nome">Como ela aparece na lista de clientes.</p>
+              </div>
+              <div class="campo">
+                <label class="campo__rotulo" for="campo-mae-telefone">Telefone / WhatsApp (opcional)</label>
+                <input class="campo__entrada" id="campo-mae-telefone" type="tel" inputmode="tel" maxlength="40" autocomplete="off"
+                       placeholder="(11) 99999-8888" aria-describedby="dica-mae-telefone" />
+                <p class="campo__dica" id="dica-mae-telefone">Com DDD. É por ele que o botão de WhatsApp abre a conversa.</p>
+              </div>
+              <p class="mensagem mensagem--erro" id="form-mae-erro" role="alert" hidden>
+                <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
+                <span></span>
+              </p>
+              <div class="acoes">
+                <button class="botao" type="submit">Salvar</button>
+                <button class="botao botao--contorno" id="botao-cancelar-mae" type="button">Cancelar</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Vista 4: cadastro da criança (nova ou edição), com a ficha de medidas.
+               A ficha (caixinhas e campos de medida) é montada pelo js/medidas.js dentro de #ficha-medidas. -->
+          <div class="pilha" data-vista="form-crianca" hidden>
+            <div>
+              <button class="botao botao--discreto" id="botao-voltar-crianca" type="button" form="form-crianca">
+                <svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar para a ficha
+              </button>
+            </div>
+            <form class="cartao pilha formulario" id="form-crianca" novalidate>
+              <div>
+                <h1 id="form-crianca-titulo" tabindex="-1"></h1>
+                <p class="suave" id="form-crianca-mae"></p>
+              </div>
+              <div class="campo">
+                <label class="campo__rotulo" for="campo-crianca-nome">Nome da criança</label>
+                <input class="campo__entrada" id="campo-crianca-nome" type="text" maxlength="120" autocomplete="off"
+                       aria-describedby="dica-crianca-nome" />
+                <p class="campo__dica" id="dica-crianca-nome" hidden></p>
+              </div>
+              <!-- Menina ou Menino: obrigatório, nenhuma opção já marcada. Decide qual ficha de medidas aparece. -->
+              <fieldset class="campo grupo" id="grupo-ficha" aria-describedby="dica-ficha">
+                <legend class="campo__rotulo">Menina ou menino?</legend>
+                <div class="opcoes">
+                  <label class="opcao"><input type="radio" name="ficha" value="menina" />Menina</label>
+                  <label class="opcao"><input type="radio" name="ficha" value="menino" />Menino</label>
+                </div>
+                <p class="campo__dica" id="dica-ficha">Isso define quais medidas aparecem abaixo.</p>
+              </fieldset>
+              <div class="pilha" id="ficha-medidas" hidden></div>
+              <div class="campo">
+                <label class="campo__rotulo" for="campo-anotacoes">Anotações (opcional)</label>
+                <textarea class="campo__entrada campo__area" id="campo-anotacoes" rows="4" maxlength="2000"></textarea>
+              </div>
+              <p class="suave" id="texto-data-medidas"></p>
+              <p class="mensagem mensagem--erro" id="form-crianca-erro" role="alert" hidden>
+                <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
+                <span></span>
+              </p>
+              <div class="acoes">
+                <button class="botao" type="submit">Salvar</button>
+                <button class="botao botao--contorno" id="botao-cancelar-crianca" type="button">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ============ MINHA CONTA (Etapa 8): o acesso e a identidade do ateliê ============
+             O js/conta.js carrega e salva o nome, o Instagram e a logo (com zoom e posição). O quadro da logo
+             é ajustado por js (propriedades --logo-*), sem usar o atributo style. -->
+        <section class="pilha" data-tela="conta" hidden>
+          <div class="mensagem" id="conta-aviso" hidden></div>
+          <h1>Minha conta</h1>
+          <div class="cartao pilha formulario">
+            <h2>Dados da conta</h2>
+            <p>E-mail de acesso: <strong id="conta-email"></strong></p>
+            <div>
+              <button class="botao botao--contorno" id="botao-sair" type="button">
+                <svg class="icone" aria-hidden="true"><use href="#i-sair" /></svg>Sair
+              </button>
+            </div>
+          </div>
+
+          <form class="cartao pilha formulario" id="form-atelie" novalidate>
+            <h2>Identidade do ateliê</h2>
+            <p class="suave">O nome, o Instagram e a logo que vão no alto dos recibos e das fichas.</p>
+            <div class="campo">
+              <label class="campo__rotulo" for="campo-atelie-nome">Nome do ateliê</label>
+              <input class="campo__entrada" id="campo-atelie-nome" type="text" maxlength="120" autocomplete="off"
+                     placeholder="Ex.: Ateliê Ternura Kids" aria-describedby="dica-atelie-nome" />
+              <p class="campo__dica" id="dica-atelie-nome">Como ele aparece nos recibos.</p>
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="campo-atelie-instagram">Instagram (opcional)</label>
+              <input class="campo__entrada" id="campo-atelie-instagram" type="text" maxlength="31" autocomplete="off"
+                     autocapitalize="off" spellcheck="false" placeholder="@meuatelie" aria-describedby="dica-atelie-instagram" />
+              <p class="campo__dica" id="dica-atelie-instagram">Só o nome do perfil, com ou sem o @.</p>
+            </div>
+
+            <!-- Logo: o quadro mostra a imagem como ela sairá nos recibos. Arrastar com o mouse (ou as setas do
+                 teclado, com o quadro em foco) muda a posição; o controle de zoom aproxima. -->
+            <div class="campo" id="grupo-logo">
+              <span class="campo__rotulo">Logo</span>
+              <div class="logo-editor">
+                <div class="logo-quadro" id="logo-quadro" tabindex="0" role="group"
+                     aria-label="Quadro da logo: arraste a imagem ou use as setas do teclado para mudar a posição">
+                  <img class="logo-quadro__imagem" id="logo-imagem" alt="Logo do ateliê" draggable="false" hidden />
+                  <p class="logo-quadro__texto" id="logo-texto">Carregando…</p>
+                </div>
+                <div class="logo-editor__controles pilha">
+                  <p class="suave" id="logo-origem"></p>
+                  <div class="acoes">
+                    <button class="botao botao--contorno" id="botao-logo-escolher" type="button">
+                      <svg class="icone" aria-hidden="true"><use href="#i-imagem" /></svg>Escolher imagem
+                    </button>
+                    <button class="botao botao--discreto" id="botao-logo-centralizar" type="button">Centralizar</button>
+                  </div>
+                  <div class="logo-zoom">
+                    <label class="campo__rotulo" for="logo-zoom">Zoom: <output for="logo-zoom" id="logo-zoom-valor">100%</output></label>
+                    <input id="logo-zoom" type="range" min="1" max="4" step="0.05" value="1" />
+                  </div>
+                </div>
+              </div>
+              <input id="logo-arquivo" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+              <p class="campo__dica" id="dica-logo">PNG, JPG ou WEBP, de até 2 MB. Arraste a imagem dentro do quadro para mudar a posição.</p>
+            </div>
+
+            <p class="mensagem mensagem--erro" id="form-atelie-erro" role="alert" hidden>
+              <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
+              <span></span>
+            </p>
+            <div class="acoes">
+              <button class="botao" type="submit">Salvar</button>
+            </div>
+          </form>
+
+          <!-- Cópia de segurança (Etapa 10): o js/copia.js escreve aqui. O cartão só aparece dentro do programa (num navegador
+               comum não há onde gravar o arquivo). O "7 dias" do texto é o DIAS_GUARDADOS de src-tauri/src/copias.rs. -->
+          <div class="cartao pilha formulario" id="cartao-copia" hidden>
+            <h2>Cópia de segurança</h2>
+            <p class="suave">Todo dia, na primeira vez que o programa abre, ele guarda um arquivo com tudo o que está cadastrado
+              (clientes, crianças, pedidos, pagamentos e materiais) na pasta Documentos deste computador. Ficam as cópias dos 7
+              dias mais recentes.</p>
+            <p class="suave">Se um dia os dados se perderem, é com esses arquivos que dá para recuperar tudo: peça ajuda a quem
+              cuida do programa. Eles têm os dados das suas clientes, então não os compartilhe.</p>
+            <p>Última cópia: <strong id="copia-ultima">conferindo…</strong></p>
+            <p class="suave pequeno" id="copia-pasta-linha" hidden>Pasta: <span class="caminho" id="copia-pasta"></span></p>
+            <div class="mensagem" id="copia-mensagem" hidden></div>
+            <div class="acoes">
+              <button class="botao botao--contorno" id="botao-copia" type="button">Fazer cópia agora</button>
+            </div>
+          </div>
+
+          <!-- O js/main.js escreve aqui a versão do programa (só aparece dentro da janela do Tauri). -->
+          <p class="suave pequeno" id="versao"></p>
+          <!-- Atualização (Etapa 12): o js/atualizacao.js mostra esta linha só dentro da janela do Tauri. O programa já procura
+               sozinho ao abrir; o botão é para quem quer conferir na hora. A resposta aparece em #atualizacao-status. -->
+          <p class="suave pequeno" id="atualizacao-linha" hidden>
+            <button class="botao botao--discreto botao--pequeno" id="atualizacao-procurar" type="button">Procurar atualização</button>
+            <span id="atualizacao-status" role="status"></span>
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <!-- A caixa do que vai para o papel (Etapa 9B e 9C): o js/impressao.js monta aqui o recibo, a ficha do pedido ou o relatório
+         logo antes de abrir a janela de impressão do Windows, e a esvazia quando essa janela fecha. Na tela ela nunca aparece; no
+         papel só ela aparece (veja "Impressão" no styles.css). Fica solta no <body>, fora das telas e das janelas. -->
+    <div id="impressao"></div>
+
+    <!-- Aviso de versão nova (Etapa 12): faixa presa no pé da janela, visível em qualquer tela (até na de Entrada). O js/atualizacao.js
+         a preenche e a mostra quando o GitHub tem uma versão mais nova que a instalada. -->
+    <div class="mensagem atualizacao" id="atualizacao-aviso" role="status" hidden>
+      <svg class="icone" aria-hidden="true"><use href="#i-baixar" /></svg>
+      <span id="atualizacao-texto"></span>
+      <div class="atualizacao__botoes" id="atualizacao-botoes">
+        <button class="botao botao--pequeno" id="atualizacao-botao" type="button">Atualizar agora</button>
+        <button class="botao botao--contorno botao--pequeno" id="atualizacao-depois" type="button">Agora não</button>
+      </div>
+    </div>
+
+    <!-- Janela de confirmação, usada antes de apagar algo. O js/dialogo.js escreve o título, o texto e o
+         nome do botão vermelho. O <dialog> prende o teclado dentro dela e fecha com a tecla Esc.
+         O foco começa em "Voltar", o botão seguro. -->
+    <dialog class="dialogo" id="dialogo" aria-labelledby="dialogo-titulo" aria-describedby="dialogo-texto">
+      <h2 id="dialogo-titulo"></h2>
+      <p id="dialogo-texto"></p>
+      <div class="dialogo__acoes">
+        <button class="botao botao--contorno" id="dialogo-voltar" type="button">Voltar</button>
+        <button class="botao botao--perigo" id="dialogo-confirmar" type="button">
+          <svg class="icone" aria-hidden="true"><use href="#i-excluir" /></svg><span id="dialogo-confirmar-texto"></span>
+        </button>
+      </div>
+    </dialog>
+
+    <!-- Janela com conteúdo próprio: "Ver medidas", "Materiais do pedido" e "Excluir cliente" (js/janela.js escreve o título
+         e o conteúdo, e cada um traz os próprios botões). Mesmo <dialog> do navegador: Esc fecha, o teclado fica preso dentro. -->
+    <dialog class="dialogo dialogo--larga" id="janela" aria-labelledby="janela-titulo">
+      <h2 id="janela-titulo"></h2>
+      <div id="janela-corpo"></div>
+    </dialog>
+  </body>
+</html>

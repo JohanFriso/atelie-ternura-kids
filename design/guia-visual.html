@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guia visual | Ateliê Ternura Kids</title>
+    <!-- Usa o MESMO estilo do programa (src/styles.css): o que se vê aqui é o que as telas vão usar. -->
+    <link rel="stylesheet" href="../src/styles.css" />
+    <style>
+      /* Só desta página de prévia (não faz parte do programa). */
+      body { padding-bottom: var(--esp-8); }      code { padding: 0.1em 0.4em; border-radius: 6px; background: var(--superficie-suave); font-size: 0.9em; }
+      .secao { margin-top: var(--esp-7); }
+      .rotulo { color: var(--tinta-suave); font-size: var(--fs-pequeno); font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+      .fila { display: flex; flex-wrap: wrap; gap: var(--esp-3); align-items: center; }
+
+      /* Moldura que representa a janela do programa */
+      .moldura { overflow: hidden; border: 1px solid var(--borda-campo); border-radius: var(--raio-grande); background: var(--papel); }
+      .moldura--entrada { display: grid; place-items: center; padding: var(--esp-7) var(--esp-5); }
+      .topo-pagina { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-4); }
+      .linha-filtro { display: flex; flex-wrap: wrap; align-items: end; gap: var(--esp-4); }
+      .icone-texto { display: inline-flex; align-items: center; gap: var(--esp-1); }
+
+      /* Amostras de cor */
+      .amostras { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: var(--esp-4); }
+      .amostra { display: grid; gap: 2px; }
+      .amostra__cor { height: 3.5rem; margin-bottom: var(--esp-1); border: 1px solid var(--linha); border-radius: var(--raio); }
+      .amostra b { font-weight: 700; }
+      .amostra span { color: var(--tinta-suave); font-size: var(--fs-pequeno); }
+      .escala { display: grid; grid-template-columns: 6rem 1fr; align-items: baseline; gap: var(--esp-2) var(--esp-4); }
+    </style>
+  </head>
+
+  <body>
+    <!-- Aviso que só aparece se o estilo do programa (../src/styles.css) não carregou, por exemplo numa janela de prévia que não acha arquivos de outras pastas. -->
+    <p id="aviso-estilo" hidden style="margin: 0; padding: 12px 16px; background: #FBEFC9; color: #7A5200; font: 16px/1.5 sans-serif">
+      O estilo do programa não carregou nesta janela. Para ver a prévia certa, dê dois cliques no arquivo <b>design\guia-visual.html</b> (no Explorador de Arquivos).
+    </p>
+    <script>
+      // Se a variável --papel não existe, o src/styles.css não foi carregado.
+      if (!getComputedStyle(document.documentElement).getPropertyValue("--papel")) document.getElementById("aviso-estilo").hidden = false;
+    </script>
+
+    <!-- Ícones: Lucide (licença ISC, veja LICENSE-Lucide-icones.txt). O traço herda a cor do texto. -->
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <symbol id="i-vendas" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol>
+      <symbol id="i-producao" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /><path d="M8.12 8.12 12 12" /><path d="M20 4 8.12 15.88" /><circle cx="6" cy="18" r="3" /><path d="M14.8 14.8 20 20" /></symbol>
+      <symbol id="i-clientes" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></symbol>
+      <symbol id="i-conta" viewBox="0 0 24 24"><path d="M17.925 20.056a6 6 0 0 0-11.851.001" /><circle cx="12" cy="11" r="4" /><circle cx="12" cy="12" r="10" /></symbol>
+      <symbol id="i-mais" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+      <symbol id="i-imprimir" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" /><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6" /><rect x="6" y="14" width="12" height="8" rx="1" /></symbol>
+      <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+      <symbol id="i-voltar" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+      <symbol id="i-avancar" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+      <symbol id="i-alerta" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" /></symbol>
+      <symbol id="i-medidas" viewBox="0 0 24 24"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z" /><path d="m14.5 12.5 2-2" /><path d="m11.5 9.5 2-2" /><path d="m8.5 6.5 2-2" /><path d="m17.5 15.5 2-2" /></symbol>
+    </svg>
+
+    <main class="conteudo">
+      <header class="pilha">
+        <h1>Guia visual</h1>
+        <p class="suave">Prévia da aparência do programa, para aprovar antes de construir as telas de verdade. Os nomes e valores são inventados. As explicações estão em <code>DESIGN.md</code>.</p>
+      </header>
+
+
+      <!-- ========================= 1. TELAS DE EXEMPLO ========================= -->
+      <section class="secao pilha">
+        <h2>Telas de exemplo</h2>
+
+        <!-- Entrada -->
+        <p class="rotulo">Entrada</p>
+        <div class="moldura moldura--entrada">
+          <div class="cartao pilha" style="width: min(100%, 26rem)">
+            <img src="../src/img/logo-atelie.png" alt="Logo do Ateliê Ternura Kids" width="280" height="239" style="justify-self: center; max-width: 100%; height: auto" />
+            <h2 class="centralizado">Entrar</h2>
+            <p class="centralizado suave">Use o e-mail e a senha do ateliê.</p>
+            <div class="campo">
+              <label class="campo__rotulo" for="g-email">E-mail</label>
+              <input class="campo__entrada" id="g-email" type="email" placeholder="nome@exemplo.com" />
+            </div>
+            <div class="campo">
+              <label class="campo__rotulo" for="g-senha">Senha</label>
+              <input class="campo__entrada" id="g-senha" type="password" value="senhasecreta" />
+            </div>
+            <button class="botao botao--cheio" type="button">Entrar</button>
+            <p class="centralizado suave pequeno">Esqueceu a senha? Peça ajuda a quem instalou o programa.</p>
+          </div>
+        </div>
+
+        <!-- Controle de Produção -->
+        <p class="rotulo" style="margin-top: var(--esp-5)">Controle de Produção</p>
+        <div class="moldura">
+          <header class="barra">
+            <div class="barra__interno">
+              <div class="barra__marca">
+                <img class="barra__logo" src="../src/img/logo-atelie.png" alt="" />
+                <span class="barra__nome">Ateliê Ternura Kids</span>
+              </div>
+              <nav class="abas" aria-label="Principal">
+                <a class="aba" href="#"><svg class="icone" aria-hidden="true"><use href="#i-vendas" /></svg>Vendas</a>
+                <a class="aba" href="#" aria-current="page"><svg class="icone" aria-hidden="true"><use href="#i-producao" /></svg>Produção</a>
+                <a class="aba" href="#"><svg class="icone" aria-hidden="true"><use href="#i-clientes" /></svg>Clientes</a>
+                <a class="aba" href="#"><svg class="icone" aria-hidden="true"><use href="#i-conta" /></svg>Minha conta</a>
+              </nav>
+            </div>
+          </header>
+
+          <div class="conteudo pilha">
+            <div class="topo-pagina">
+              <div>
+                <h1>Controle de Produção</h1>
+                <p class="suave">6 pedidos · <span class="selo selo--erro">1 atrasado</span></p>
+              </div>
+              <button class="botao" type="button"><svg class="icone" aria-hidden="true"><use href="#i-mais" /></svg>Novo pedido</button>
+            </div>
+
+            <div class="quadro">
+              <!-- Coluna 1: Aprovados -->
+              <section class="coluna coluna--aprovado" aria-label="Aprovados">
+                <h3 class="coluna__topo">Aprovados <span class="coluna__contagem">2</span></h3>
+
+                <article class="pedido">
+                  <div class="pedido__topo">
+                    <h4 class="pedido__nome">Helena</h4>
+                    <span class="selo selo--ok">No prazo</span>
+                  </div>
+                  <p class="pedido__entrega">Entrega 20/12</p>
+                  <div class="pedido__mae">
+                    <p class="pedido__apoio">Mãe: Camila Rodrigues</p>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-medidas" /></svg>Ver medidas</button>
+                  </div>
+                  <p>Vestido de festa · 1 un.</p>
+                  <dl class="pedido__valores">
+                    <div><dt>Valor total</dt><dd>R$ 380,00</dd></div>
+                    <div><dt>Falta pagar</dt><dd>R$ 190,00</dd></div>
+                  </dl>
+                  <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-check" /></svg>Marcar como quitado</button>
+                  <details class="pedido__materiais" open>
+                    <summary>Materiais: R$ 96,00</summary>
+                    <ul>
+                      <li><span>Tule francês</span><span>R$ 48,00</span></li>
+                      <li><span>Forro de algodão</span><span>R$ 28,00</span></li>
+                      <li><span>Zíper e botões</span><span>R$ 20,00</span></li>
+                    </ul>
+                  </details>
+                  <div class="pedido__acoes">
+                    <div class="pedido__mover">
+                      <button class="botao botao--contorno botao--pequeno" type="button" disabled><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</button>
+                      <button class="botao botao--contorno botao--pequeno" type="button">Avançar<svg class="icone" aria-hidden="true"><use href="#i-avancar" /></svg></button>
+                    </div>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir</button>
+                  </div>
+                </article>
+
+                <article class="pedido">
+                  <div class="pedido__topo">
+                    <h4 class="pedido__nome">Alice</h4>
+                    <span class="selo selo--ok">No prazo</span>
+                  </div>
+                  <p class="pedido__entrega">Entrega 18/12</p>
+                  <div class="pedido__mae">
+                    <p class="pedido__apoio">Mãe: Fernanda Souza</p>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-medidas" /></svg>Ver medidas</button>
+                  </div>
+                  <p>Vestido de daminha · 1 un.</p>
+                  <dl class="pedido__valores">
+                    <div><dt>Valor total</dt><dd>R$ 290,00</dd></div>
+                    <div><dt>Falta pagar</dt><dd><span class="selo selo--ok">Pago</span></dd></div>
+                  </dl>
+                  <p class="pedido__apoio">Materiais: R$ 71,00</p>
+                  <div class="pedido__acoes">
+                    <div class="pedido__mover">
+                      <button class="botao botao--contorno botao--pequeno" type="button" disabled><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</button>
+                      <button class="botao botao--contorno botao--pequeno" type="button">Avançar<svg class="icone" aria-hidden="true"><use href="#i-avancar" /></svg></button>
+                    </div>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir</button>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Coluna 2: Em Produção -->
+              <section class="coluna coluna--producao" aria-label="Em Produção">
+                <h3 class="coluna__topo">Em Produção <span class="coluna__contagem">2</span></h3>
+
+                <article class="pedido">
+                  <div class="pedido__topo">
+                    <h4 class="pedido__nome">Sofia</h4>
+                    <span class="selo selo--aviso">Entrega hoje</span>
+                  </div>
+                  <p class="pedido__entrega">Entrega 08/12</p>
+                  <div class="pedido__mae">
+                    <p class="pedido__apoio">Mãe: Juliana Martins</p>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-medidas" /></svg>Ver medidas</button>
+                  </div>
+                  <p>Vestido junino · 1 un.</p>
+                  <dl class="pedido__valores">
+                    <div><dt>Valor total</dt><dd>R$ 240,00</dd></div>
+                    <div><dt>Falta pagar</dt><dd>R$ 120,00</dd></div>
+                  </dl>
+                  <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-check" /></svg>Marcar como quitado</button>
+                  <p class="pedido__apoio">Materiais: R$ 58,00</p>
+                  <div class="pedido__acoes">
+                    <div class="pedido__mover">
+                      <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</button>
+                      <button class="botao botao--contorno botao--pequeno" type="button">Avançar<svg class="icone" aria-hidden="true"><use href="#i-avancar" /></svg></button>
+                    </div>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir</button>
+                  </div>
+                </article>
+
+                <article class="pedido">
+                  <div class="pedido__topo">
+                    <h4 class="pedido__nome">Maria Clara</h4>
+                    <span class="selo selo--erro">Atrasado</span>
+                  </div>
+                  <p class="pedido__entrega">Entrega 05/12</p>
+                  <div class="pedido__mae">
+                    <p class="pedido__apoio">Mãe: Patrícia Lima</p>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-medidas" /></svg>Ver medidas</button>
+                  </div>
+                  <p>Vestido de aniversário · 1 un.</p>
+                  <dl class="pedido__valores">
+                    <div><dt>Valor total</dt><dd>R$ 420,00</dd></div>
+                    <div><dt>Falta pagar</dt><dd>R$ 210,00</dd></div>
+                  </dl>
+                  <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-check" /></svg>Marcar como quitado</button>
+                  <p class="pedido__apoio">Materiais: R$ 112,00</p>
+                  <div class="pedido__acoes">
+                    <div class="pedido__mover">
+                      <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</button>
+                      <button class="botao botao--contorno botao--pequeno" type="button">Avançar<svg class="icone" aria-hidden="true"><use href="#i-avancar" /></svg></button>
+                    </div>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir</button>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Coluna 3: Finalizado -->
+              <section class="coluna coluna--finalizado" aria-label="Finalizado">
+                <h3 class="coluna__topo">Finalizado <span class="coluna__contagem">1</span></h3>
+
+                <article class="pedido">
+                  <div class="pedido__topo">
+                    <h4 class="pedido__nome">Laura</h4>
+                    <span class="selo selo--ok">No prazo</span>
+                  </div>
+                  <p class="pedido__entrega">Entrega 09/12</p>
+                  <div class="pedido__mae">
+                    <p class="pedido__apoio">Mãe: Renata Alves</p>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-medidas" /></svg>Ver medidas</button>
+                  </div>
+                  <p>Vestido de formatura · 1 un.</p>
+                  <dl class="pedido__valores">
+                    <div><dt>Valor total</dt><dd>R$ 330,00</dd></div>
+                    <div><dt>Falta pagar</dt><dd><span class="selo selo--ok">Pago</span></dd></div>
+                  </dl>
+                  <p class="pedido__apoio">Materiais: R$ 84,00</p>
+                  <div class="pedido__acoes">
+                    <div class="pedido__mover">
+                      <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</button>
+                      <button class="botao botao--contorno botao--pequeno" type="button">Avançar<svg class="icone" aria-hidden="true"><use href="#i-avancar" /></svg></button>
+                    </div>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir</button>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Coluna 4: Entregue -->
+              <section class="coluna coluna--entregue" aria-label="Entregue">
+                <h3 class="coluna__topo">Entregue <span class="coluna__contagem">1</span></h3>
+
+                <article class="pedido">
+                  <div class="pedido__topo">
+                    <h4 class="pedido__nome">Valentina</h4>
+                    <span class="selo selo--ok">Pago</span>
+                  </div>
+                  <p class="pedido__entrega">Entregue 03/12</p>
+                  <div class="pedido__mae">
+                    <p class="pedido__apoio">Mãe: Camila Rodrigues</p>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-medidas" /></svg>Ver medidas</button>
+                  </div>
+                  <p>Vestido de festa · 1 un.</p>
+                  <dl class="pedido__valores">
+                    <div><dt>Valor total</dt><dd>R$ 310,00</dd></div>
+                    <div><dt>Materiais</dt><dd>R$ 79,00</dd></div>
+                  </dl>
+                  <div class="pedido__acoes">
+                    <div class="pedido__mover">
+                      <button class="botao botao--contorno botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-voltar" /></svg>Voltar</button>
+                      <button class="botao botao--contorno botao--pequeno" type="button" disabled>Avançar<svg class="icone" aria-hidden="true"><use href="#i-avancar" /></svg></button>
+                    </div>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-whatsapp" /></svg>WhatsApp</button>
+                    <button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir</button>
+                  </div>
+                </article>
+              </section>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vendas -->
+        <p class="rotulo" style="margin-top: var(--esp-5)">Vendas</p>
+        <div class="moldura">
+          <header class="barra">
+            <div class="barra__interno">
+              <div class="barra__marca">
+                <img class="barra__logo" src="../src/img/logo-atelie.png" alt="" />
+                <span class="barra__nome">Ateliê Ternura Kids</span>
+              </div>
+              <nav class="abas" aria-label="Principal">
+                <a class="aba" href="#" aria-current="page"><svg class="icone" aria-hidden="true"><use href="#i-vendas" /></svg>Vendas</a>
+                <a class="aba" href="#"><svg class="icone" aria-hidden="true"><use href="#i-producao" /></svg>Produção</a>
+                <a class="aba" href="#"><svg class="icone" aria-hidden="true"><use href="#i-clientes" /></svg>Clientes</a>
+                <a class="aba" href="#"><svg class="icone" aria-hidden="true"><use href="#i-conta" /></svg>Minha conta</a>
+              </nav>
+            </div>
+          </header>
+
+          <div class="conteudo pilha">
+            <div class="topo-pagina">
+              <h1>Vendas</h1>
+              <button class="botao botao--contorno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir relatório</button>
+            </div>
+
+            <div class="linha-filtro">
+              <div class="campo">
+                <label class="campo__rotulo" for="g-de">De</label>
+                <input class="campo__entrada" id="g-de" type="date" value="2026-12-01" />
+              </div>
+              <div class="campo">
+                <label class="campo__rotulo" for="g-ate">Até</label>
+                <input class="campo__entrada" id="g-ate" type="date" value="2026-12-31" />
+              </div>
+            </div>
+
+            <div class="indicadores">
+              <div class="indicador indicador--rosa">
+                <span class="indicador__rotulo">Faturamento</span>
+                <span class="indicador__valor num">R$ 4.870,00</span>
+              </div>
+              <div class="indicador indicador--menta">
+                <span class="indicador__rotulo">Lucro</span>
+                <span class="indicador__valor num">R$ 2.310,00</span>
+              </div>
+              <div class="indicador indicador--lilas">
+                <span class="indicador__rotulo">Vendas</span>
+                <span class="indicador__valor num">14</span>
+              </div>
+              <div class="indicador indicador--lima">
+                <span class="indicador__rotulo">A receber</span>
+                <span class="indicador__valor num">R$ 1.250,00</span>
+              </div>
+            </div>
+
+            <h2>Histórico de vendas</h2>
+            <div class="tabela-caixa">
+              <table class="tabela">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Mãe e criança</th>
+                    <th>Produto</th>
+                    <th>Pagamento</th>
+                    <th class="direita">Valor total</th>
+                    <th>Status</th>
+                    <th><span class="visualmente-oculto">Recibo</span></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>07/12</td>
+                    <td><div class="tabela__pessoa"><span class="avatar avatar--rosa">CR</span><div><b>Camila Rodrigues</b><br /><span class="suave pequeno">Helena</span></div></div></td>
+                    <td>Vestido de festa</td>
+                    <td>Pix</td>
+                    <td class="direita">R$ 380,00</td>
+                    <td><span class="selo selo--ok">Ativa</span></td>
+                    <td class="direita"><button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Recibo</button></td>
+                  </tr>
+                  <tr>
+                    <td>05/12</td>
+                    <td><div class="tabela__pessoa"><span class="avatar avatar--lilas">FS</span><div><b>Fernanda Souza</b><br /><span class="suave pequeno">Alice</span></div></div></td>
+                    <td>Vestido de daminha</td>
+                    <td>Pix</td>
+                    <td class="direita">R$ 290,00</td>
+                    <td><span class="selo selo--ok">Ativa</span></td>
+                    <td class="direita"><button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Recibo</button></td>
+                  </tr>
+                  <tr>
+                    <td>03/12</td>
+                    <td><div class="tabela__pessoa"><span class="avatar avatar--menta">JM</span><div><b>Juliana Martins</b><br /><span class="suave pequeno">Sofia</span></div></div></td>
+                    <td>Vestido junino</td>
+                    <td>Dinheiro</td>
+                    <td class="direita">R$ 240,00</td>
+                    <td><span class="selo selo--erro">Cancelada</span></td>
+                    <td class="direita"><button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Recibo</button></td>
+                  </tr>
+                  <tr>
+                    <td>02/12</td>
+                    <td><div class="tabela__pessoa"><span class="avatar avatar--lima">PL</span><div><b>Patrícia Lima</b><br /><span class="suave pequeno">Maria Clara</span></div></div></td>
+                    <td>Vestido de aniversário</td>
+                    <td>Pix</td>
+                    <td class="direita">R$ 420,00</td>
+                    <td><span class="selo selo--ok">Ativa</span></td>
+                    <td class="direita"><button class="botao botao--discreto botao--pequeno" type="button"><svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Recibo</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confirmação -->
+        <p class="rotulo" style="margin-top: var(--esp-5)">Confirmação (cancelar venda, excluir)</p>
+        <div class="moldura">
+          <div class="fundo-escuro">
+            <div class="dialogo" role="dialog" aria-labelledby="g-dialogo-titulo">
+              <h2 id="g-dialogo-titulo">Cancelar esta venda?</h2>
+              <p>A venda da <b>Helena</b> (Vestido de festa, R$ 380,00) deixa de contar no faturamento e no lucro. Os dados continuam guardados.</p>
+              <div class="dialogo__acoes">
+                <button class="botao botao--contorno" type="button">Voltar</button>
+                <button class="botao botao--perigo" type="button"><svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>Sim, cancelar a venda</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================= 2. CORES ========================= -->
+      <section class="secao pilha">
+        <h2>Cores</h2>
+        <p class="suave">As cores da marca vêm da logo e aparecem em pontos pequenos. O resto da tela é papel, branco e cacau.</p>
+
+        <p class="rotulo">Base neutra</p>
+        <div class="amostras">
+          <div class="amostra"><div class="amostra__cor" style="background: var(--papel)"></div><b>papel</b><code>#FFF9F4</code><span>fundo da janela</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--superficie)"></div><b>superficie</b><code>#FFFFFF</code><span>cartões, barra do topo, campos</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--superficie-suave)"></div><b>superficie-suave</b><code>#FBF0EB</code><span>colunas, cabeçalho de tabela</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--linha)"></div><b>linha</b><code>#EBDCD3</code><span>divisórias e bordas de cartões</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--borda-campo)"></div><b>borda-campo</b><code>#9C867E</code><span>borda de campos e botões de contorno</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--tinta)"></div><b>tinta</b><code>#3B2A26</code><span>texto principal</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--tinta-suave)"></div><b>tinta-suave</b><code>#6B544D</code><span>texto secundário</span></div>
+        </div>
+
+        <p class="rotulo" style="margin-top: var(--esp-4)">Cores da marca (da logo)</p>
+        <div class="amostras">
+          <div class="amostra"><div class="amostra__cor" style="background: var(--rosa)"></div><b>rosa</b><code>#F49DC0</code><span>etapa Em Produção, costura, marcador</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--lilas)"></div><b>lilas</b><code>#CA98E2</code><span>etapa Aprovados, marcador</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--lima)"></div><b>lima</b><code>#BBE173</code><span>etapa Finalizado, marcador</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--menta)"></div><b>menta</b><code>#95F4DB</code><span>etapa Entregue, marcador</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--rosa-claro)"></div><b>rosa-claro</b><code>#FDE6EE</code><span>aba ativa, mouse sobre botão</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--menta-claro)"></div><b>menta-claro</b><code>#DDF7EF</code><span>fundo do selo "ok"</span></div>
+        </div>
+
+        <p class="rotulo" style="margin-top: var(--esp-4)">Ação principal</p>
+        <div class="amostras">
+          <div class="amostra"><div class="amostra__cor" style="background: var(--primaria)"></div><b>primaria</b><code>#B83A72</code><span>botão principal e links</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--primaria-hover)"></div><b>primaria-hover</b><code>#9E2F61</code><span>mouse sobre o botão</span></div>
+          <div class="amostra"><div class="amostra__cor" style="background: var(--primaria-forte)"></div><b>primaria-forte</b><code>#832551</code><span>texto sobre rosa-claro, anel de foco</span></div>
+        </div>
+
+        <p class="rotulo" style="margin-top: var(--esp-4)">Estados (sempre com texto)</p>
+        <div class="fila">
+          <span class="selo selo--ok">No prazo</span>
+          <span class="selo selo--ok">Pago</span>
+          <span class="selo selo--aviso">Entrega hoje</span>
+          <span class="selo selo--erro">Atrasado</span>
+          <span class="selo selo--erro">Cancelada</span>
+          <span class="selo">Sem prazo</span>
+        </div>
+      </section>
+
+
+      <!-- ========================= 3. LETRAS ========================= -->
+      <section class="secao pilha">
+        <h2>Letras</h2>
+        <div class="cartao pilha">
+          <p class="rotulo">Títulos e números · Fredoka (semi-negrito)</p>
+          <h1>Controle de Produção</h1>
+          <h2>Histórico de vendas, ação e emoção</h2>
+          <h3>Vestido de festa: coração, avó, ênfase</h3>
+
+          <p class="rotulo" style="margin-top: var(--esp-3)">Texto, botões e campos · Figtree</p>
+          <p>Atenção ao prazo: a entrega da Helena é no dia 20 de dezembro. Conferir a cintura, o comprimento e o tecido antes de cortar. Informações do pedido, ação, não esqueça.</p>
+          <p class="suave">Texto secundário: Mãe Camila Rodrigues, medidas de 08/12/2026.</p>
+
+          <p class="rotulo" style="margin-top: var(--esp-3)">Números alinhados (Figtree com algarismos de mesma largura)</p>
+          <table class="tabela" style="max-width: 24rem">
+            <tbody>
+              <tr><td>Entrada</td><td class="direita" id="t-um">R$ 1.111,11</td></tr>
+              <tr><td>Quitação</td><td class="direita" id="t-zero">R$ 0.000,00</td></tr>
+              <tr><td>Total</td><td class="direita" id="t-oito">R$ 8.888,88</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="cartao">
+          <p class="rotulo" style="margin-bottom: var(--esp-3)">Escala de tamanhos</p>
+          <div class="escala">
+            <span class="suave pequeno">14 px</span><span class="pequeno">Selos e legendas (o menor tamanho usado)</span>
+            <span class="suave pequeno">17 px</span><span>Texto de leitura, campos e botões</span>
+            <span class="suave pequeno">20 px</span><span style="font-size: var(--fs-destaque)">Destaque, nome no cartão do pedido</span>
+            <span class="suave pequeno">24 px</span><span style="font-size: var(--fs-titulo-3); font-family: var(--fonte-titulo); font-weight: 600">Título pequeno</span>
+            <span class="suave pequeno">30 px</span><span style="font-size: var(--fs-titulo-2); font-family: var(--fonte-titulo); font-weight: 600">Título de seção</span>
+            <span class="suave pequeno">38 px</span><span style="font-size: var(--fs-titulo-1); font-family: var(--fonte-titulo); font-weight: 600">Título da página</span>
+            <span class="suave pequeno">44 px</span><span style="font-size: var(--fs-numero); font-family: var(--fonte-titulo); font-weight: 600">R$ 4.870,00</span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- ========================= 4. PEÇAS ========================= -->
+      <section class="secao pilha">
+        <h2>Peças</h2>
+        <div class="cartao pilha">
+          <p class="rotulo">Botões</p>
+          <div class="fila">
+            <button class="botao" type="button">Salvar</button>
+            <button class="botao botao--contorno" type="button">Imprimir relatório</button>
+            <button class="botao botao--discreto" type="button">Cancelar</button>
+            <button class="botao botao--perigo" type="button">Sim, excluir</button>
+            <button class="botao" type="button" disabled>Desativado</button>
+          </div>
+
+          <p class="rotulo" style="margin-top: var(--esp-3)">Campos</p>
+          <div class="fila" style="align-items: start">
+            <div class="campo" style="width: 18rem">
+              <label class="campo__rotulo" for="g-nome">Nome da mãe</label>
+              <input class="campo__entrada" id="g-nome" type="text" value="Camila Rodrigues" />
+              <span class="campo__dica">Como ela aparece na lista de clientes.</span>
+            </div>
+            <div class="campo campo--erro" style="width: 18rem">
+              <label class="campo__rotulo" for="g-tel">Telefone / WhatsApp</label>
+              <input class="campo__entrada" id="g-tel" type="text" value="(11) 9999" />
+              <span class="campo__dica">Faltam números. Digite o telefone com DDD.</span>
+            </div>
+          </div>
+
+          <p class="rotulo" style="margin-top: var(--esp-3)">Bolinhas com iniciais</p>
+          <div class="fila">
+            <span class="avatar avatar--rosa">CR</span>
+            <span class="avatar avatar--lilas">FS</span>
+            <span class="avatar avatar--menta">JM</span>
+            <span class="avatar avatar--lima">PL</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

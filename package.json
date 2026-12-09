@@ -1,0 +1,13 @@
+{
+  "name": "atelie-ternura-kids",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "@tauri-apps/cli": "^2"
+  }
+}

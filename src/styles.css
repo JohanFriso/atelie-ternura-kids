@@ -1,0 +1,1061 @@
+/* =============================================================================
+   Ateliê Ternura Kids | Estilo do programa
+   Os valores (cores, letras, espaços, formas) estão explicados em DESIGN.md.
+   Regra: as telas usam só os NOMES daqui (var(--nome)), nunca cores ou tamanhos soltos.
+   ============================================================================= */
+
+
+/* ---------- Fontes (arquivos locais em src/fonts: nada é baixado da internet) ---------- */
+@font-face {
+  font-family: "Fredoka Variable";   /* letras redondas, parecidas com as da logo: títulos e números */
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 700;
+  src: url("fonts/fredoka-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree Variable";   /* texto de leitura, botões e campos */
+  font-style: normal;
+  font-display: swap;
+  font-weight: 300 900;
+  src: url("fonts/figtree-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+
+/* ---------- Variáveis (tokens) ---------- */
+:root {
+  color-scheme: light;
+
+  /* Base neutra: papel creme, branco e cacau (quente, nunca preto puro) */
+  --papel: #FFF9F4;            /* fundo da janela */
+  --superficie: #FFFFFF;       /* cartões, barra do topo e campos */
+  --superficie-suave: #FBF0EB; /* fundo das colunas, cabeçalho de tabela, áreas recuadas */
+  --linha: #EBDCD3;            /* divisórias e bordas de cartões (só decoração) */
+  --borda-campo: #9C867E;      /* borda de campos e botões de contorno (contraste 3:1) */
+  --tinta: #3B2A26;            /* texto principal */
+  --tinta-suave: #6B544D;      /* texto secundário */
+  --bloqueado: #E4DFDC;        /* fundo do botão "ainda não liberado" (cinza); o texto dele é --tinta-suave */
+
+  /* Cores da marca, medidas nas letras da logo original (4000 px). Aparecem em pontos pequenos, nunca como fundo grande. */
+  --rosa: #F49DC0;
+  --rosa-claro: #FDE6EE;       /* aba ativa, passar o mouse em botões de contorno */
+  --lilas: #CA98E2;
+  --menta: #95F4DB;
+  --menta-claro: #DDF7EF;
+  --lima: #BBE173;
+
+  /* Ação principal: o rosa da logo, mais fundo para o texto branco ficar legível */
+  --primaria: #B83A72;         /* botão principal, links */
+  --primaria-hover: #9E2F61;
+  --primaria-forte: #832551;   /* texto sobre --rosa-claro e anel de foco */
+  --sobre-primaria: #FFFFFF;   /* texto do botão principal (sobre --primaria); no tema escuro a primária é clara e este texto é escuro */
+
+  /* Estados. Sempre aparecem com texto ("Atrasado", "Pago"), nunca só com cor. */
+  --ok-fundo: var(--menta-claro);
+  --ok-texto: #1C6650;
+  --aviso-fundo: #FBEFC9;
+  --aviso-texto: #7A5200;
+  --erro-fundo: #FDE4E0;
+  --erro-texto: #A32B1E;
+  --erro: #C0392B;             /* só no botão de confirmar ações que apagam ou cancelam (texto branco) */
+  --erro-hover: #A32B1E;       /* o mesmo botão com o mouse em cima */
+  --erro-borda: #C0392B;       /* borda do campo com erro (no tema escuro precisa ser mais clara que o --erro) */
+
+  /* Valem igual nos dois temas */
+  --tinta-sobre-marca: #3B2A26; /* texto sobre as cores da marca (bolinhas das iniciais, títulos das colunas) */
+  --papel-recibo: #FFFFFF;      /* o papel branco do recibo e do quadro da logo: a prévia tem de ser igual ao que sai impresso */
+  --cortina: rgba(59, 42, 38, 0.5); /* fundo escurecido atrás das janelas de confirmação */
+
+  /* Etapas do quadro de produção, na ordem das colunas */
+  --etapa-aprovado: var(--lilas);
+  --etapa-producao: var(--rosa);
+  --etapa-finalizado: var(--lima);
+  --etapa-entregue: var(--menta);
+
+  /* Letras */
+  --fonte-titulo: "Fredoka Variable", "Segoe UI", system-ui, sans-serif;
+  --fonte-texto: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --fs-pequeno: 0.875rem;      /* 14px: selos e legendas (o menor tamanho permitido) */
+  --fs-corpo: 1.0625rem;       /* 17px: texto de leitura, campos e botões */
+  --fs-destaque: 1.25rem;      /* 20px */
+  --fs-titulo-3: 1.5rem;       /* 24px */
+  --fs-titulo-2: 1.875rem;     /* 30px */
+  --fs-titulo-1: 2.375rem;     /* 38px: título da página */
+  --fs-numero: 2.75rem;        /* 44px: números dos indicadores */
+
+  /* Espaços (múltiplos de 4px) */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 0.75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 4rem;
+  --largura-conteudo: 90rem;   /* 1440px: a barra do topo e todas as telas usam a mesma largura, assim a logo e o título ficam sempre alinhados */
+
+  /* Formas e profundidade: bordas finas; sombra só em quem flutua (janela de confirmação) */
+  --raio: 0.75rem;             /* botões e campos */
+  --raio-grande: 1.25rem;      /* cartões e janelas */
+  --raio-pilula: 999px;        /* selos e abas */
+  --sombra: 0 8px 28px rgba(95, 55, 45, 0.16);
+
+  /* Barra do topo e movimento */
+  --altura-barra: 4.5rem;      /* altura da barra do topo, que fica presa no alto da janela quando a tela rola */
+  --duracao-marcador: 450ms;   /* o tempo de TODOS os movimentos do programa: o fundo rosa das abas, o círculo do tema e os cartões do quadro. Em milissegundos (o js/animacoes.js lê este valor) */
+  --suavizar: cubic-bezier(0.645, 0.045, 0.355, 1);   /* "ease-in-out": parte devagar, acelera no meio e chega devagar (a curva de algo que já está na tela e muda de lugar) */
+  --entrada: cubic-bezier(0.215, 0.61, 0.355, 1);   /* "ease-out": parte rápido e chega devagar (a curva de algo que ENTRA na tela, como o cartão do pedido novo) */
+}
+
+/* ---------- Tema escuro ----------
+   O js/tema.js liga o atributo data-tema="escuro" na tag <html> (o js/tema-inicial.js faz o mesmo antes da página
+   aparecer). Só os VALORES mudam; as telas continuam usando os mesmos nomes. Cacau quente, nunca preto puro. Quanto mais
+   perto de quem olha, mais clara a superfície: janela < colunas e áreas recuadas < cartões, barra e campos.
+   Os pares de cor foram medidos pelo contraste WCAG: texto com 4,5:1 ou mais; bordas de campo e anel de foco com 3:1 ou mais.
+   Os tokens que não aparecem aqui (as cores da marca, --erro, --erro-hover, --tinta-sobre-marca, --papel-recibo...) valem igual nos dois temas.
+   O bloco está dentro de `@media screen` de propósito: no papel (recibo, ficha e relatório, Etapa 9) o tema escuro não existe, tudo sai no claro. */
+@media screen {
+  :root[data-tema="escuro"] {
+    color-scheme: dark;          /* o navegador escurece também o que não é nosso: calendário, lista de escolha, barra de rolagem */
+
+    --papel: #1E1512;
+    --superficie: #382A26;
+    --superficie-suave: #2B201C;
+    --linha: #4F3E38;
+    --borda-campo: #A58F87;
+    --tinta: #F7EAE4;
+    --tinta-suave: #D2BDB5;
+    --bloqueado: #4A4442;
+
+    --rosa-claro: #4D2B3C;       /* aba ativa, passar o mouse: um rosa bem escuro */
+    --primaria: #F28DB6;         /* no escuro a primária é CLARA (texto de link e botão de contorno precisam de contraste com o fundo escuro) */
+    --primaria-hover: #F8A9C8;
+    --primaria-forte: #FFC4DB;
+    --sobre-primaria: #2B1420;   /* texto escuro sobre a primária clara */
+
+    --ok-fundo: #1F3B32;
+    --ok-texto: #9DE5CB;
+    --aviso-fundo: #40351A;
+    --aviso-texto: #F3D88F;
+    --erro-fundo: #482320;
+    --erro-texto: #FFB8AC;
+    --erro-borda: #FF7A6A;
+
+    --cortina: rgba(0, 0, 0, 0.6);
+    --sombra: 0 8px 28px rgba(0, 0, 0, 0.5);
+  }
+}
+
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* O atributo `hidden` precisa sempre esconder. Sem esta regra, qualquer classe que defina `display`
+   (como .pilha ou .cartao) ganharia do navegador e o elemento continuaria à vista. */
+[hidden] { display: none !important; }
+
+/* A barra do topo fica presa no alto da janela e cobre o que rola por baixo dela. Este recuo avisa o navegador: quando ele rola a tela
+   até um aviso ou leva o foco do teclado a um título ou botão, deixa essa folga no alto para o item não ficar escondido atrás da barra. */
+html { scroll-padding-top: calc(var(--altura-barra) + var(--esp-4)); }
+
+body {
+  margin: 0;
+  background: var(--papel);
+  color: var(--tinta);
+  font-family: var(--fonte-texto);
+  font-size: var(--fs-corpo);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--fonte-titulo); font-weight: 600; line-height: 1.2; }
+h1 { font-size: var(--fs-titulo-1); }
+h2 { font-size: var(--fs-titulo-2); }
+h3 { font-size: var(--fs-titulo-3); }
+
+a { color: var(--primaria); text-underline-offset: 0.2em; }
+a:hover { color: var(--primaria-hover); }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Anel de foco bem visível (para quem usa o teclado) */
+:focus-visible { outline: 3px solid var(--primaria-forte); outline-offset: 2px; }
+/* Título que recebe o foco por código ao trocar de tela (tabindex="-1"): não é botão nem campo, sem anel */
+[tabindex="-1"]:focus { outline: none; }
+
+/* Valores em dinheiro: algarismos do mesmo tamanho, para as casas ficarem alinhadas */
+.num { font-variant-numeric: tabular-nums; }
+
+/* Movimento: o programa SEMPRE anima os próprios deslizes (o fundo rosa das abas, o círculo do tema e os cartões do quadro de
+   Produção), mesmo com os "Efeitos de animação" do Windows desligados. É escolha do Johan (08/12/2026: "deslizar sempre").
+   Antes, aqui havia uma regra `@media (prefers-reduced-motion: reduce)` que desligava todas as transições. Para voltar a respeitar
+   a opção do Windows: (1) restaure essa regra, com `*, *::before, *::after { transition: none !important; }`; e (2) no
+   js/animacoes.js, não anime quando `matchMedia("(prefers-reduced-motion: reduce)").matches` for verdadeiro. */
+
+/* Coluna central com largura máxima, usada em todas as telas */
+.conteudo {
+  max-width: var(--largura-conteudo);
+  margin: 0 auto;
+  padding: var(--esp-6) var(--esp-5);
+}
+
+/* Empilha os filhos com espaço igual entre eles */
+.pilha { display: grid; gap: var(--esp-4); }
+
+/* Ajudantes de texto */
+.centralizado { text-align: center; }
+.suave { color: var(--tinta-suave); }
+.pequeno { font-size: var(--fs-pequeno); }
+.caminho { overflow-wrap: anywhere; }   /* endereço de pasta (Minha conta, cópia de segurança): é comprido e não tem espaço onde quebrar a linha */
+
+/* Caixa dos ícones (o <svg> com os desenhos): fica no HTML, mas invisível e sem ocupar espaço */
+.sprite { position: absolute; width: 0; height: 0; }
+
+/* Texto só para leitores de tela (fica fora da vista) */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+/* ---------- Ícones (Lucide): sempre ao lado de um texto (as duas exceções, pedidas pelo Johan: o seletor de tema e a setinha do cartão) ---------- */
+.icone {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+/* ---------- Botões ---------- */
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--esp-2);
+  min-height: 3rem;
+  padding: 0 var(--esp-5);
+  border: 2px solid var(--primaria);
+  border-radius: var(--raio);
+  background: var(--primaria);
+  color: var(--sobre-primaria);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+.botao:hover { background: var(--primaria-hover); border-color: var(--primaria-hover); color: var(--sobre-primaria); }
+.botao:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.botao--contorno { background: var(--superficie); color: var(--primaria); }
+.botao--contorno:hover { background: var(--rosa-claro); border-color: var(--primaria-hover); color: var(--primaria-forte); }
+
+.botao--discreto { background: transparent; border-color: transparent; color: var(--primaria); }
+.botao--discreto:hover { background: var(--rosa-claro); border-color: transparent; color: var(--primaria-forte); }
+
+.botao--perigo { background: var(--erro); border-color: var(--erro); color: #fff; }   /* branco nos dois temas (o texto do botão principal muda no escuro, este não) */
+.botao--perigo:hover { background: var(--erro-hover); border-color: var(--erro-hover); color: #fff; }
+
+/* Botão "ainda não liberado": cinza e parado. Não é o :disabled (que é "ocupado", só mais fraco): este continua clicável de
+   propósito, para a tela poder dizer o que falta. Ex.: "Sim, excluir tudo" fica assim até ela digitar "confirmar". */
+.botao[aria-disabled="true"],
+.botao[aria-disabled="true"]:hover { background: var(--bloqueado); border-color: var(--bloqueado); color: var(--tinta-suave); cursor: not-allowed; }
+
+.botao--pequeno { min-height: 2.75rem; padding: 0 var(--esp-4); font-size: 1rem; }
+.botao--discreto.botao--pequeno { padding: 0 var(--esp-2); }   /* sem borda visível, precisa de menos folga: dois cabem lado a lado no cartão */
+.botao--pequeno.botao--icone { width: 2.75rem; padding: 0; }   /* só ícone (a setinha do cartão): um quadrado de 44 px; o nome do botão vai no aria-label e no title */
+.botao--cheio { width: 100%; }
+
+
+/* ---------- Campos de formulário (o rótulo fica sempre visível, em cima) ---------- */
+/* align-content: start — se o campo ficar mais alto que o conteúdo (o vizinho da linha mostrou um erro),
+   o excesso fica embaixo e a caixa de digitação não estica.
+   minmax(0, 1fr) — a caixa de digitação tem uma largura "natural" (~210 px) e, sem isto, não encolhia
+   quando o campo é estreito (valor do material, campos lado a lado): passava por cima do vizinho. */
+.campo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--esp-1); align-content: start; }
+.campo__rotulo { font-weight: 600; }
+.campo__entrada {
+  min-height: 3rem;
+  padding: 0 var(--esp-4);
+  border: 1.5px solid var(--borda-campo);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+.campo__entrada::placeholder { color: var(--tinta-suave); }
+.campo__entrada:focus-visible { border-color: var(--primaria); }
+.campo__dica { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
+.campo--erro .campo__entrada { border-color: var(--erro-borda); }
+.campo--erro .campo__dica { color: var(--erro-texto); font-weight: 600; }
+
+/* Campo de texto de várias linhas (anotações) */
+.campo__area { min-height: 6.5rem; padding: var(--esp-3) var(--esp-4); line-height: 1.5; resize: vertical; }
+
+/* Lista de escolha (cliente e criança do pedido) e campo desativado (a criança espera a escolha da cliente) */
+select.campo__entrada { cursor: pointer; }
+.campo__entrada:disabled { background: var(--superficie-suave); color: var(--tinta-suave); cursor: not-allowed; }
+
+/* Campo que não precisa da largura toda (a data) */
+.campo--curto { max-width: 16rem; }
+
+/* Campos curtos lado a lado (quantidade, valor total, valor já pago); em janela estreita, um embaixo do outro */
+.campos-linha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--esp-3) var(--esp-4); }
+@media (max-width: 599px) {
+  .campos-linha { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Botão-atalho que preenche o campo logo acima (o "50% do total" do valor já pago): não estica até a largura do campo */
+.campo__atalho { justify-self: start; margin-block: var(--esp-1); }
+
+/* Campo com um ícone dentro, à esquerda (a busca). O ícone é só enfeite: o rótulo do campo fica visível em cima. */
+.campo__com-icone { position: relative; display: grid; }
+.campo__com-icone .icone {
+  position: absolute;
+  top: 50%;
+  left: var(--esp-4);
+  transform: translateY(-50%);
+  color: var(--tinta-suave);
+  pointer-events: none;   /* o clique passa direto para o campo */
+}
+.campo__com-icone .campo__entrada { padding-left: calc(var(--esp-4) + 1.25rem + var(--esp-2)); }
+
+/* Grupo de opções (Menina/Menino, caixinhas das peças): o <fieldset> sem a moldura do navegador */
+.grupo { min-width: 0; margin: 0; padding: 0; border: 0; }
+.grupo legend { padding: 0; margin-bottom: var(--esp-1); }
+.opcoes { display: flex; flex-wrap: wrap; gap: var(--esp-2) var(--esp-3); }
+/* Cada opção é uma etiqueta clicável com a bolinha ou caixinha dentro; a escolhida ganha o rosa-claro
+   (e a bolinha/caixinha marcada: nunca só a cor). Menina e Menino têm o MESMO visual, de propósito. */
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 3rem;
+  padding: 0 var(--esp-4);
+  border: 1.5px solid var(--borda-campo);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  font-weight: 600;
+  cursor: pointer;
+}
+.opcao input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--primaria); }
+.opcao input:focus-visible { outline: none; }   /* o anel de foco aparece na etiqueta inteira (abaixo) */
+.opcao:has(input:focus-visible) { outline: 3px solid var(--primaria-forte); outline-offset: 2px; }
+.opcao:has(input:checked) { border-color: var(--primaria); background: var(--rosa-claro); color: var(--primaria-forte); }
+.campo--erro .opcao { border-color: var(--erro-borda); }
+
+
+/* ---------- Mensagem fora de um campo (erro ou aviso): ícone + frase (estado nunca só com cor) ---------- */
+.mensagem {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4);
+  border-radius: var(--raio);
+  font-weight: 600;
+}
+.mensagem .icone { margin-top: 0.1875rem; }   /* alinha o ícone com a primeira linha do texto */
+.mensagem .botao { align-self: center; margin-left: auto; }   /* "Tentar de novo": no canto direito da mensagem */
+.mensagem--ok { background: var(--ok-fundo); color: var(--ok-texto); }
+.mensagem--erro { background: var(--erro-fundo); color: var(--erro-texto); }
+.mensagem--aviso { background: var(--aviso-fundo); color: var(--aviso-texto); }
+
+/* Aviso de versão nova (Etapa 12): faixa presa no pé da janela, por cima de qualquer tela (até a de Entrada). Rosa e não amarela,
+   porque não é um problema: é uma novidade. O z-index passa a barra do topo (10); as janelas <dialog> ficam na camada de cima do
+   navegador e passam por cima dela. */
+.atualizacao {
+  position: fixed;
+  left: 50%;
+  bottom: var(--esp-4);
+  z-index: 40;
+  transform: translateX(-50%);
+  width: min(calc(100% - 2 * var(--esp-5)), 56rem);
+  background: var(--rosa-claro);
+  color: var(--primaria-forte);
+  border: 2px solid var(--primaria);
+  box-shadow: var(--sombra);
+}
+/* Com a faixa à mostra, a tela de Entrada deixa um vão embaixo (o cartão sobe um pouco) para a faixa não cobrir o "Entrar". */
+body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
+.atualizacao__botoes { display: flex; flex: none; gap: var(--esp-2); margin-left: auto; }
+.atualizacao__botoes .botao { margin-left: 0; white-space: nowrap; }   /* margin-left: anula o "auto" que o .mensagem dá a todo botão dela */
+
+
+/* ---------- Selos (etiquetas de estado) ---------- */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 var(--esp-3);
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-suave);
+  color: var(--tinta-suave);
+  font-size: var(--fs-pequeno);
+  font-weight: 600;
+  line-height: 1.7;
+  white-space: nowrap;
+}
+.selo--ok { background: var(--ok-fundo); color: var(--ok-texto); }
+.selo--aviso { background: var(--aviso-fundo); color: var(--aviso-texto); }
+.selo--erro { background: var(--erro-fundo); color: var(--erro-texto); }
+
+
+/* ---------- Bolinha com as iniciais (mães e crianças) ---------- */
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--cor, var(--rosa));
+  color: var(--tinta-sobre-marca);   /* o fundo é uma cor clara da marca nos dois temas: o texto fica escuro nos dois */
+  font-size: var(--fs-pequeno);
+  font-weight: 700;
+}
+.avatar--rosa { --cor: var(--rosa); }
+.avatar--lilas { --cor: var(--lilas); }
+.avatar--menta { --cor: var(--menta); }
+.avatar--lima { --cor: var(--lima); }
+
+
+/* ---------- Cartão ---------- */
+.cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  padding: var(--esp-5);
+}
+
+
+/* ---------- Tela de Entrada (login): um cartão no meio da janela (vem depois do .cartao, que ela ajusta) ---------- */
+.entrada {
+  position: relative;   /* o par de botões de tema (.entrada__tema, mais abaixo) se prende ao canto desta tela */
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--esp-6) var(--esp-5);
+}
+.entrada__cartao { width: min(100%, 26rem); }
+.entrada__logo { justify-self: center; width: min(17.5rem, 100%); height: auto; }   /* 280 px, como na prévia */
+.entrada__titulo { font-size: var(--fs-titulo-2); text-align: center; }
+/* Janela baixa (tela de notebook, uns 690 px): logo menor e espaços mais justos, para o cartão
+   caber sem barra de rolagem mesmo com uma mensagem (erro ou aviso) aberta */
+@media (max-height: 820px) {
+  .entrada { padding-block: var(--esp-3); }
+  .entrada__cartao { gap: var(--esp-3); padding-block: var(--esp-3); }
+  .entrada__logo { width: 10rem; }
+}
+
+/* ---------- Tela "Abrindo…": enquanto o programa confere o login guardado ---------- */
+/* Só aparece se a conferência passar de meio segundo (com internet quase nunca aparece, sem piscar). */
+.carregando { width: min(100%, 26rem); opacity: 0; visibility: hidden; animation: aparecer 0.4s ease 0.5s forwards; }
+/* A dica "Está demorando?" só aparece depois de 6 segundos. */
+.carregando__demora { opacity: 0; visibility: hidden; animation: aparecer 0.4s ease 6s forwards; }
+@keyframes aparecer { to { opacity: 1; visibility: visible; } }
+
+
+/* ---------- Barra do topo: marca à esquerda, 4 abas à direita, pontos de costura embaixo ---------- */
+.barra {
+  position: sticky;   /* presa no alto da janela: quando a tela rola para baixo, a barra não some */
+  top: 0;
+  z-index: 10;        /* por cima de tudo o que rola por baixo (os indicadores de Vendas criam camadas próprias e, sem isto, passariam na frente) */
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linha);
+}
+.barra::after {   /* a "costura": tracejado rosa, lembra a linha do carretel da logo */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 3px;
+  /* Os vãos entre os pontos mostram a cor da janela (--papel), e não o que estiver rolando por baixo da barra */
+  background: repeating-linear-gradient(90deg, var(--rosa) 0 10px, transparent 10px 18px), var(--papel);
+}
+.barra__interno {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-5);
+  max-width: var(--largura-conteudo);
+  min-height: var(--altura-barra);
+  margin: 0 auto;
+  padding: var(--esp-2) var(--esp-5);
+}
+.barra__marca { display: flex; align-items: center; gap: var(--esp-3); }
+.barra__logo { display: block; width: auto; height: 3.5rem; }   /* a logo não é quadrada: altura fixa, largura proporcional */
+.barra__nome { font-family: var(--fonte-titulo); font-size: var(--fs-destaque); font-weight: 600; line-height: 1.1; }
+
+.abas { position: relative; display: flex; gap: var(--esp-1); margin-left: auto; }
+.aba {
+  position: relative;   /* com o z-index, a aba (texto e ícone) fica por cima do marcador rosa que desliza atrás dela (abaixo) */
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 2.75rem;
+  padding: 0 var(--esp-4);
+  border-radius: var(--raio-pilula);
+  color: var(--tinta-suave);
+  font-weight: 600;
+  text-decoration: none;
+  /* A cor do texto muda no mesmo ritmo do marcador: o texto da aba nova não "acende" antes de o fundo rosa chegar */
+  transition: background-color 0.12s, color var(--duracao-marcador) var(--suavizar);
+}
+.aba:not([aria-current="page"]):hover { background: var(--superficie-suave); color: var(--tinta); }   /* a aba atual não ganha este fundo: ela já tem o rosa */
+.aba[aria-current="page"] { color: var(--primaria-forte); }
+
+/* O fundo rosa da aba atual é um <span> à parte (no index.html, dentro das abas). Em vez de pular de uma aba para a outra, ele
+   DESLIZA e muda de largura (as abas têm tamanhos diferentes). O js/main.js só mede a aba atual e escreve onde ela começa e quanto
+   mede em --marca-x e --marca-largura; quem anima é o transition daqui (450 ms, curva suave: veja os tokens no começo do arquivo). */
+.marcador {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--marca-largura, 0);   /* sem medida ainda (antes do login), ele não aparece */
+  height: 100%;
+  border-radius: var(--raio-pilula);
+  background: var(--rosa-claro);
+  transform: translateX(var(--marca-x, 0));
+  transition: transform var(--duracao-marcador) var(--suavizar), width var(--duracao-marcador) var(--suavizar);
+  pointer-events: none;   /* só enfeite: o clique passa para a aba */
+}
+/* O js/main.js liga esta classe por um instante quando o marcador tem de aparecer já no lugar certo, sem deslizar
+   (a primeira vez, e quando as letras ou a janela mudam o tamanho das abas). */
+.abas--parado .marcador { transition: none; }
+
+/* Janela estreita (o programa abre a partir de 960 px): o nome do ateliê, que a logo já traz escrito, sai da barra
+   (continua para o leitor de tela) para as abas e o botão de tema caberem. */
+@media (max-width: 1099px) {
+  .barra__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+/* A logo tem contornos marrons e cabelo preto, que sumiriam no fundo escuro: no tema escuro ela ganha uma plaquinha clara atrás. */
+:root[data-tema="escuro"] :is(.barra__logo, .entrada__logo) {
+  padding: 0.125rem var(--esp-2);
+  border-radius: var(--raio);
+  background: #FFF9F4;   /* o creme do tema claro (--papel); o --papel do escuro é escuro */
+}
+
+/* Tema claro / escuro: dois botões redondos (sol e lua) dentro de uma pílula. Atrás do que está valendo fica um círculo rosa
+   com um anel (uma forma, não só cor), que DESLIZA até o outro botão quando o tema muda. Sem texto: o nome de cada botão está
+   no aria-label e no title do index.html. */
+.tema {
+  position: relative;
+  display: inline-flex;
+  padding: 0.125rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-pilula);
+  background: var(--superficie-suave);
+}
+/* O círculo mede o mesmo que um botão (2.75rem) e os botões ficam lado a lado, sem espaço entre eles: "um botão para a direita"
+   é translateX(100%). Quem decide em qual dos dois ele fica é o tema da página (data-tema na tag <html>), que o js/tema-inicial.js
+   liga antes de a página aparecer: ao abrir o programa o círculo já está no lugar, sem deslizar. */
+.tema::before {
+  content: "";
+  position: absolute;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: var(--rosa-claro);
+  box-shadow: inset 0 0 0 2px var(--primaria);
+  transition: transform var(--duracao-marcador) var(--suavizar);
+}
+:root[data-tema="escuro"] .tema::before { transform: translateX(100%); }
+.tema__botao {
+  position: relative;   /* com o z-index, o ícone fica por cima do círculo rosa */
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--tinta-suave);
+  cursor: pointer;
+  transition: color var(--duracao-marcador) var(--suavizar);   /* o ícone muda de cor no mesmo ritmo do círculo */
+}
+.tema__botao:hover { color: var(--tinta); }
+.tema__botao[aria-pressed="true"] { color: var(--primaria-forte); }
+/* Na tela de Entrada o mesmo par de botões fica solto no canto de cima, à direita (o cartão continua no meio). Vem depois do
+   .tema, que diz position: relative. */
+.entrada__tema { position: absolute; top: var(--esp-4); right: var(--esp-5); }
+
+
+/* ---------- Controle de Produção: quadro com 4 colunas e os cartões de pedido ---------- */
+.quadro {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--esp-4);
+  align-items: stretch;   /* as colunas têm sempre a mesma altura (a da mais cheia): cada uma é uma faixa inteira para soltar o cartão */
+}
+/* Janela estreita: duas colunas por linha, na ordem de leitura. Nada fica escondido atrás de rolagem lateral. */
+@media (max-width: 1099px) {
+  .quadro { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.coluna {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* o cartão nunca passa da largura da coluna */
+  align-content: start;                    /* o cabeçalho e os cartões ficam no alto; o resto da faixa é área de soltar */
+  gap: var(--esp-3);
+  padding: var(--esp-3);
+  border-radius: var(--raio-grande);
+  background: var(--superficie-suave);
+  /* Mesmo com a coluna vazia, ela vai até perto do pé da janela (100vh menos a barra do topo, o título e as margens):
+     assim dá para soltar o cartão em qualquer ponto da faixa, e não só em cima do nome da coluna. */
+  min-height: calc(100vh - 16rem);
+}
+/* Em duas colunas por linha o quadro já rola para baixo: a faixa não precisa chegar ao pé da janela, só ser uma boa área */
+@media (max-width: 1099px) {
+  .coluna { min-height: 16rem; }
+}
+.coluna__topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--esp-2) var(--esp-4);
+  border-radius: var(--raio);
+  background: var(--cor-etapa);
+  color: var(--tinta-sobre-marca);   /* o fundo é uma cor clara da marca nos dois temas */
+  font-family: var(--fonte-titulo);
+  font-size: var(--fs-destaque);
+  font-weight: 600;
+}
+.coluna__contagem {
+  padding: 0 var(--esp-3);
+  border-radius: var(--raio-pilula);
+  background: var(--superficie);
+  color: var(--tinta);   /* a bolinha da contagem segue o tema (o título em volta dela é sempre escuro) */
+  font-family: var(--fonte-texto);
+  font-size: var(--fs-pequeno);
+  line-height: 1.8;
+}
+.coluna--aprovado { --cor-etapa: var(--etapa-aprovado); }
+.coluna--producao { --cor-etapa: var(--etapa-producao); }
+.coluna--finalizado { --cor-etapa: var(--etapa-finalizado); }
+.coluna--entregue { --cor-etapa: var(--etapa-entregue); }
+/* Arrastando um cartão: a coluna onde ele cairia ganha tracejado (forma, não só cor) e fundo rosa-claro */
+.coluna--alvo { outline: 3px dashed var(--primaria); outline-offset: -3px; background: var(--rosa-claro); }
+
+.pedido {
+  display: grid;
+  gap: 0;   /* o espaço entre o topo, a data e o corpo vem das margens e do recuo deles (abaixo): se viesse da grade, sobraria uma faixa quando o corpo some */
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+  cursor: grab;   /* o cartão pode ser arrastado para outra coluna; os botões dentro dele continuam com a mãozinha de clicar */
+}
+.pedido--arrastando { opacity: 0.5; }   /* o cartão que está sendo arrastado fica meio apagado no lugar de onde saiu */
+/* Cartão que muda de coluna, enquanto desliza (a classe é ligada e desligada pelo js/animacoes.js): passa por cima dos outros cartões,
+   que também estão se mexendo. O cartão é item de uma grade, então o z-index vale sem precisar de position. */
+.pedido--viajando { z-index: 2; }
+.pedido__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); }
+.pedido__nome { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--fonte-titulo); font-size: var(--fs-destaque); font-weight: 600; line-height: 1.2; }   /* ocupa o que sobra da linha (o selo e a setinha ficam à direita); nome comprido quebra em vez de empurrar os dois */
+.pedido__entrega { margin-top: var(--esp-3); font-weight: 700; }   /* a data de entrega é o dado mais importante depois do nome */
+/* O corpo: tudo o que vem depois da data de entrega, que a setinha do alto esconde. O espaço de cima é recuo DELE (e não da grade do cartão) para
+   sumir junto quando ele encolhe. O `overflow: hidden` só vale enquanto ele desliza, para não cortar o anel de foco dos botões. */
+.pedido__corpo { display: grid; gap: var(--esp-3); padding-top: var(--esp-3); }
+.pedido__corpo--deslizando { overflow: hidden; }
+/* A setinha do alto do cartão. O alvo é de 44 px, mas as margens negativas o encaixam no recuo do cartão, para a primeira linha não crescer.
+   Ela gira meia volta no mesmo ritmo do deslize: aponta para cima com o cartão aberto (clicar minimiza) e para baixo com ele minimizado. */
+.pedido__minimizar { margin: -0.625rem calc(var(--esp-2) * -1) -0.625rem 0; }
+.pedido__minimizar .icone { transition: transform var(--duracao-marcador) var(--suavizar); }
+.pedido__minimizar[aria-expanded="true"] .icone { transform: rotate(180deg); }
+.pedido__apoio { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
+.pedido__mae { display: grid; justify-items: start; gap: var(--esp-1); }   /* nome da mãe e, logo abaixo, o botão "Ver medidas": a mesma ordem em qualquer largura de cartão */
+.pedido__mae .botao { margin-left: calc(var(--esp-2) * -1); }   /* tira o recuo interno do botão discreto para o ícone alinhar com o texto de cima */
+.pedido__valores { display: grid; grid-template-columns: 1fr 1fr; gap: var(--esp-2); margin: 0; }
+.pedido__valores dt { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
+.pedido__valores dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pedido__materiais summary { cursor: pointer; font-weight: 600; }
+.pedido__materiais ul { margin: var(--esp-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--esp-1); font-size: var(--fs-pequeno); }
+.pedido__materiais li { display: flex; justify-content: space-between; gap: var(--esp-2); font-variant-numeric: tabular-nums; }
+.pedido__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+  padding-top: var(--esp-3);
+  border-top: 2px dashed var(--rosa);   /* ponto de costura */
+}
+.pedido__mover { display: flex; flex-wrap: wrap; gap: var(--esp-2); width: 100%; }   /* se os dois botões não cabem lado a lado, cada um ocupa uma linha */
+.pedido__mover .botao { flex: 1 1 auto; }
+.pedido__mover .pedido__apoio { flex: 0 0 100%; }   /* a frase "Para arquivar, marque o pedido como quitado." ocupa uma linha própria, embaixo dos dois botões */
+.pedido__materiais .botao { margin: var(--esp-2) 0 0 calc(var(--esp-2) * -1); }   /* "Editar materiais": o ícone alinha com o texto da lista */
+.pedido__materiais .pedido__apoio { margin-top: var(--esp-2); }
+/* Coluna vazia e a nota da coluna Entregue (só os 30 mais recentes) */
+.coluna__vazia { padding: var(--esp-4); font-size: var(--fs-pequeno); color: var(--tinta-suave); text-align: center; }
+
+
+/* ---------- Vendas: período, faixa de indicadores e tabela do histórico ---------- */
+/* Período (De / Até): dois campos de data lado a lado. Largura fixa: uma frase de erro quebra de linha em vez de alargar o campo.
+   align-items: start — com a frase de erro embaixo de um campo, o outro não se mexe. */
+.linha-filtro { display: flex; flex-wrap: wrap; align-items: start; gap: var(--esp-4); }
+.linha-filtro .campo { flex: 0 1 13rem; }
+
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));   /* minmax(0, …): as 5 colunas ficam iguais, o que está escrito dentro não as alarga */
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+}
+/* container-type: o número abaixo mede o tamanho dele pela largura DESTA caixa (unidade cqi), e não pela da janela */
+/* align-content: start — se o vizinho tem uma legenda de duas linhas, esta caixa fica mais alta, e o conteúdo dela não pode se esticar (o rótulo e o número ficam na mesma altura nas 5) */
+.indicador { display: grid; align-content: start; gap: var(--esp-1); padding: var(--esp-5); border-left: 1px solid var(--linha); container-type: inline-size; }
+.indicador:first-child { border-left: 0; }
+.indicador::before {   /* marcador colorido, uma cor da marca por indicador */
+  content: "";
+  width: 2.5rem;
+  height: 0.375rem;
+  margin-bottom: var(--esp-2);
+  border-radius: var(--raio-pilula);
+  background: var(--cor, var(--rosa));
+}
+.indicador--rosa { --cor: var(--rosa); }
+.indicador--menta { --cor: var(--menta); }
+.indicador--lilas { --cor: var(--lilas); }
+.indicador--lima { --cor: var(--lima); }
+.indicador__rotulo { color: var(--tinta-suave); }
+/* O número tem no máximo o tamanho do design (44px), mas encolhe quando a caixa é estreita: 16cqi é o maior tamanho em
+   que um valor como "R$ 123.456,78" (bem mais alto que o mês de um ateliê) ainda cabe inteiro na linha. */
+.indicador__valor { font-family: var(--fonte-titulo); font-size: min(var(--fs-numero), 16cqi); font-weight: 600; line-height: 1.1; }
+.indicador__apoio { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
+
+/* Janela abaixo de 1280 px (o programa abre a partir de 960 px): 5 caixas lado a lado ficariam apertadas, então viram
+   3 em cima e 2 embaixo. A grade passa a ter 6 colunas: cada caixa de cima ocupa 2 e cada caixa de baixo ocupa 3, assim as
+   duas linhas ficam completas (sem buraco) e os números voltam a caber grandes. */
+@media (max-width: 1279px) {
+  .indicadores { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .indicador { grid-column: span 2; }
+  .indicador:nth-child(n + 4) { grid-column: span 3; border-top: 1px solid var(--linha); }
+  .indicador:nth-child(4) { border-left: 0; }   /* a primeira caixa da linha de baixo não tem divisória à esquerda */
+}
+
+/* overflow-x: auto — se a janela for estreita demais para as colunas, a tabela rola para o lado em vez de esconder o final */
+.tabela-caixa { overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--superficie); }
+/* Sem isto as grades que envolvem a tabela (a tela Vendas) não encolhem abaixo do tamanho dela: a tela inteira ganharia rolagem para o lado
+   em vez de só a tabela rolar dentro da própria caixa. */
+[data-tela="vendas"], #vendas-resultados, #vendas-historico { min-width: 0; }
+.tabela { width: 100%; border-collapse: collapse; }
+.tabela th {
+  padding: var(--esp-1) var(--esp-2);   /* o resto do recuo está no botão do título (.tabela__botao): 8 + 8 = 16 px, como as células */
+  background: var(--superficie-suave);
+  color: var(--tinta-suave);
+  font-size: var(--fs-pequeno);
+  font-weight: 600;
+  text-align: left;
+}
+.tabela td { padding: var(--esp-3) var(--esp-4); border-top: 1px solid var(--linha); vertical-align: middle; }
+.tabela .direita { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela__curto { white-space: nowrap; }   /* data e forma de pagamento não quebram em duas linhas */
+.tabela__pessoa { display: flex; align-items: center; gap: var(--esp-3); }
+/* Valor de uma venda cancelada: riscado e mais claro (além do selo "Cancelada", que diz com palavras) */
+.riscado { text-decoration: line-through; color: var(--tinta-suave); }
+
+/* Títulos que ordenam a tabela (clicar inverte o lado; a seta mostra qual) e o botão "Filtrar". O texto do título fica
+   alinhado com o das linhas de baixo. A coluna ordenada ganha a cor da marca; o botão "Filtrar" fica marcado enquanto os campos estão à mostra. */
+.tabela__botao {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 2.75rem;
+  padding: 0 var(--esp-2);
+  border: 0;
+  border-radius: var(--raio);
+  background: transparent;
+  white-space: nowrap;   /* o título e a seta nunca se separam em duas linhas */
+  cursor: pointer;
+}
+.tabela__botao .icone { width: 1rem; height: 1rem; }
+.tabela__botao:hover, .tabela__botao[aria-expanded="true"] { background: var(--rosa-claro); color: var(--primaria-forte); }
+.tabela th[aria-sort] .tabela__botao { color: var(--primaria-forte); }
+.tabela__botao:focus-visible { outline-offset: -3px; }   /* o anel fica por dentro: a caixa da tabela cortaria o que saísse dela */
+
+/* Linha de campos "Filtrar…", logo abaixo dos títulos: um campo por coluna */
+.tabela .tabela__filtros td { min-width: 6.5rem; padding: var(--esp-1) var(--esp-2) var(--esp-3); border-top: 0; background: var(--superficie-suave); }   /* min-width: a coluna da data é estreita e o "Filtrar…" não pode ficar cortado */
+/* width: 0 + min-width: 100% — o campo ocupa a célula inteira, mas não entra na conta da largura das colunas (um campo de
+   texto tem uns 190 px "de nascença"; sem isto as colunas se igualariam e a tabela mudaria de jeito ao abrir os filtros). */
+.tabela__filtro { width: 0; min-width: 100%; min-height: 2.5rem; padding: 0 var(--esp-3); }
+/* Nenhuma venda passa pelo filtro */
+.tabela td.tabela__vazio { padding-block: var(--esp-6); color: var(--tinta-suave); text-align: center; }
+/* No canto do título do histórico: a frase com a contagem e o "Limpar filtros". A altura fixa evita que a tabela pule quando o botão aparece. */
+.tabela-topo { display: flex; align-items: center; gap: var(--esp-3); min-height: 2.75rem; }
+/* Os botões da última coluna ("Recibo" e "Cancelar"): lado a lado, encostados à direita. Com a janela estreita (o mínimo é 960 px)
+   eles passam a ficar um embaixo do outro: sem o `wrap` a tabela não caberia e a tela inteira ganharia rolagem para o lado. */
+.tabela__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-1); }
+
+
+/* ---------- Clientes: título com botão, lista, ficha da cliente, cartões das crianças ---------- */
+/* Título da tela com o botão principal ao lado */
+.topo-tela { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-4); }
+/* Botões lado a lado (quebram de linha se faltar espaço) */
+.acoes { display: flex; flex-wrap: wrap; gap: var(--esp-3); }
+/* Cartão de formulário: coluna mais estreita que a tela, para a linha dos campos não ficar enorme */
+.formulario { max-width: 44rem; }
+
+/* Lista de clientes: cada uma é um botão inteiro (clicar abre a ficha). Em janela larga, vários por linha. */
+.lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: var(--esp-3); margin: 0; padding: 0; list-style: none; }   /* 26rem: o nome precisa de espaço; num notebook (1366 px) ficam 3 por linha */
+.lista__item {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s, border-color 0.12s;
+}
+.lista__item:hover { background: var(--rosa-claro); border-color: var(--rosa); }
+.lista__texto { display: grid; flex: 1; min-width: 0; }   /* min-width 0: nome muito comprido encolhe com "…" em vez de empurrar o resto */
+.lista__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lista__texto .suave { white-space: nowrap; }   /* o telefone não quebra em duas linhas */
+
+/* Ficha da cliente */
+.ficha-mae__topo { display: flex; align-items: center; gap: var(--esp-4); }
+.avatar--grande { width: 4rem; height: 4rem; font-family: var(--fonte-titulo); font-size: var(--fs-destaque); }
+
+/* Cartão de uma criança */
+.crianca__topo { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-3); }
+.crianca__nome { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--esp-1) var(--esp-3); min-width: 12rem; }
+.crianca__medidas summary { cursor: pointer; font-weight: 600; color: var(--primaria); }
+.crianca__medidas[open] summary { margin-bottom: var(--esp-3); }
+
+/* Ficha de medidas (no cadastro da criança): um bloco por peça, campos em duas colunas */
+.ficha__bloco {
+  display: grid;
+  gap: var(--esp-3);
+  min-width: 0;
+  margin: 0;
+  padding: var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie-suave);
+}
+.ficha__bloco legend { padding: 0 var(--esp-2); font-family: var(--fonte-titulo); font-size: var(--fs-destaque); font-weight: 600; }
+.ficha__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-3) var(--esp-4); }
+
+/* A mesma ficha só para ler ("Ver medidas") */
+.leitura h4 { margin-bottom: var(--esp-2); font-size: var(--fs-destaque); }
+.leitura__medidas { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--esp-2) var(--esp-4); margin: 0; }
+.leitura__medidas dt { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
+.leitura__medidas dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.leitura__nota { white-space: pre-line; }   /* mantém as quebras de linha que ela digitou */
+
+/* Materiais do pedido (formulário do pedido e janela "Editar materiais"): uma linha por material */
+.materiais { display: grid; gap: var(--esp-3); }
+/* Três colunas de larguras fixas (nome, valor, "Remover"): a linha de títulos usa as mesmas e tudo fica alinhado */
+.material { display: grid; grid-template-columns: minmax(0, 1fr) 9rem 7.5rem; gap: var(--esp-2) var(--esp-3); align-items: start; }
+.material .botao { padding: 0 var(--esp-2); }
+.material--titulo { font-size: var(--fs-pequeno); font-weight: 600; color: var(--tinta-suave); }
+.materiais__total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Histórico de pedidos na ficha da cliente */
+.historico { display: grid; gap: var(--esp-2); margin: 0; padding: 0; list-style: none; }
+.historico__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+  background: var(--superficie);
+}
+.historico__texto { display: grid; flex: 1; min-width: 14rem; }
+/* A mesma lista dentro da janela de excluir cliente: linhas mais baixas e, com muitos pedidos, ela rola por dentro. A altura
+   acompanha a da janela do programa (os 31,5rem são o que a janela gasta com o resto: título, texto, campo, botões e margens),
+   para o campo "confirmar" e os botões ficarem sempre à vista. */
+.historico--janela { max-height: clamp(6rem, calc(100vh - 31.5rem), 20rem); overflow-y: auto; }
+.historico--janela .historico__item { padding-block: var(--esp-2); }
+
+
+/* ---------- Minha conta: a identidade do ateliê e o quadro da logo (Etapa 8) ---------- */
+/* O quadro é QUADRADO e a imagem entra inteira dentro dele (object-fit: contain). O que ela ajusta vira
+   três números, guardados no banco e escritos aqui pelo js/conta.js:
+     --logo-zoom   1 = imagem inteira; até 4 = quatro vezes maior;
+     --logo-x/-y   quanto a imagem anda, em % do quadro (positivo = para a direita / para baixo).
+   A logo do recibo, da ficha e do relatório (seção "Impressão", no fim deste arquivo) repete ESTA regra, com o mesmo quadro quadrado, para ficar igual à prévia. */
+.logo-editor { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--esp-5); }
+.logo-editor__controles { flex: 1 1 14rem; min-width: 0; }
+.logo-quadro {
+  position: relative;
+  flex: none;
+  width: min(14rem, 100%);
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--papel-recibo);   /* branco, como o papel do recibo: nos dois temas */
+  border: 1.5px solid var(--borda-campo);
+  border-radius: var(--raio);
+  cursor: grab;
+  touch-action: none;   /* com o dedo, arrastar mexe na imagem em vez de rolar a tela */
+}
+.logo-quadro--arrastando { cursor: grabbing; }
+.logo-quadro__imagem {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translate(calc(var(--logo-x, 0) * 1%), calc(var(--logo-y, 0) * 1%)) scale(var(--logo-zoom, 1));
+  pointer-events: none;   /* o arrasto é do quadro; sem isto o navegador arrastaria a imagem como se fosse um arquivo */
+  user-select: none;
+}
+/* Frase no lugar da imagem ("Carregando…", "Não foi possível abrir a logo") */
+.logo-quadro__texto { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--esp-3); color: var(--tinta-suave); font-size: var(--fs-pequeno); text-align: center; }
+.logo-zoom input[type="range"] { display: block; width: 100%; height: 1.75rem; margin: 0; accent-color: var(--primaria); cursor: pointer; }
+
+
+/* ---------- Janela de confirmação (cancelar venda, excluir) ---------- */
+/* .fundo-escuro + .dialogo: o jeito da prévia (design/guia-visual.html). No programa a janela é o <dialog>
+   do navegador, que já traz o fundo escuro (::backdrop) e prende o teclado dentro dela. */
+.fundo-escuro {
+  display: grid;
+  place-items: center;
+  padding: var(--esp-6);
+  background: var(--cortina);
+}
+.dialogo {
+  display: grid;
+  gap: var(--esp-4);
+  width: min(100%, 32rem);
+  padding: var(--esp-6);
+  border: 0;
+  border-radius: var(--raio-grande);
+  background: var(--superficie);
+  color: var(--tinta);   /* o <dialog> tem cor de texto própria no navegador */
+  box-shadow: var(--sombra);
+}
+dialog.dialogo:not([open]) { display: none; }   /* sem isto o "display: grid" acima mostraria o <dialog> fechado (só vale para <dialog>: na prévia o .dialogo é uma <div>) */
+dialog.dialogo::backdrop { background: var(--cortina); }
+.dialogo__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-3); }
+/* Janela com conteúdo próprio (medidas, materiais): mais larga, e rola por dentro se não couber na altura da tela */
+.dialogo--larga { width: min(100%, 40rem); max-height: calc(100vh - var(--esp-6) * 2); overflow-y: auto; }
+
+
+/* ---------- Impressão: recibo, ficha do pedido e relatório (Etapa 9, partes B e C) ---------- */
+/* O js/impressao.js monta o "papel" (<article class="papel ...">) dentro da caixa #impressao e abre a janela de impressão do Windows;
+   quando ela fecha, a caixa é esvaziada. Na tela a caixa NUNCA aparece. No papel, enquanto há um papel dentro dela, SÓ ela aparece:
+   a barra, as telas e as janelas somem. Sem papel dentro (se ela apertar Ctrl+P por conta própria), imprime-se a tela como está.
+   O papel sai sempre no tema claro: o tema escuro, lá no começo deste arquivo, só vale `@media screen`.
+   A janela de impressão do Windows costuma vir com "Gráficos de fundo" DESLIGADO, e então cor de fundo não sai no papel. Por isso nada
+   aqui depende de fundo: os destaques usam borda, traço e texto. */
+#impressao { display: none; }
+
+@media print {
+  html, body { background: #fff; }
+  body:has(#impressao > *) > :not(#impressao, .sprite) { display: none !important; }
+  #impressao { display: block; }
+}
+
+/* A página de cada papel; a propriedade `page` de cada um (abaixo) escolhe qual destas vale. O recibo e a ficha ficam sem margem de
+   impressora: assim o navegador não escreve data, endereço e número de página nas bordas, e o próprio papel traz a folga (padding).
+   O relatório pode ter várias páginas e usa margem de página, para as páginas de continuação também terem folga. A ficha também pode
+   ter várias folhas, mas continua sem margem de página: a folga de cada folha vem de uma tabela (veja `.papel--ficha`, abaixo). */
+@page folha { size: A4; margin: 0; }
+@page relatorio { size: A4; margin: 12mm 10mm; }
+
+.papel {
+  /* A escala do papel: milímetros e pontos, as medidas de quem imprime (a tela usa rem e px). */
+  --folha-esp-1: 2mm;
+  --folha-esp-2: 4mm;
+  --folha-esp-3: 7mm;
+  --folha-texto: 11pt;
+  --folha-tabela: 10pt;
+  --folha-pequeno: 9pt;
+  --folha-subtitulo: 13pt;
+  --folha-numero: 15pt;
+  --folha-nome: 19pt;
+  --folha-documento: 22pt;
+  color: var(--tinta);
+  font-size: var(--folha-texto);
+  line-height: 1.45;
+}
+/* ponytail: o recibo tem no máximo uma Entrada e uma Quitação, então cabe numa folha e só usa o padding; se um dia passar de uma folha,
+   fazer como a ficha (comFolgaEmCadaFolha). */
+.papel--recibo { page: folha; padding: 14mm 16mm; }
+/* A ficha pode ter mais de uma folha: a folga de cima e de baixo de CADA folha vem do vão que a tabela repete (comFolgaEmCadaFolha) */
+.papel--ficha { page: folha; padding: 0 16mm; }
+.papel__folhas { width: 100%; border-collapse: collapse; }
+.papel__folhas td { padding: 0; }
+.papel__folga { height: 14mm; }
+.papel--relatorio { page: relatorio; }
+.papel h2 { margin-bottom: var(--folha-esp-2); font-size: var(--folha-subtitulo); break-after: avoid; }
+/* Os destaques de cor do programa viram contorno no papel (cor de fundo pode não sair; veja o começo desta seção) */
+.papel .selo { border: 1px solid currentColor; background: none; }
+
+/* O alto: logo, nome e Instagram à esquerda; o nome do documento à direita; embaixo, a costura (o tracejado rosa da marca) */
+.papel__topo { display: flex; align-items: center; justify-content: space-between; gap: var(--folha-esp-3); padding-bottom: var(--folha-esp-2); border-bottom: 2px dashed var(--rosa); }
+.papel__marca { display: flex; align-items: center; gap: var(--folha-esp-2); min-width: 0; }
+.papel__nome { font-family: var(--fonte-titulo); font-size: var(--folha-nome); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.papel__instagram { color: var(--tinta-suave); }
+.papel__documento { flex: none; text-align: right; }
+.papel .papel__documento h1 { font-size: var(--folha-documento); }
+.papel__documento p { color: var(--tinta-suave); font-size: var(--folha-tabela); }
+/* A logo do papel é o mesmo quadrado de Minha conta (.logo-quadro, lá em cima, com o mesmo zoom e posição), só que sem moldura e menor */
+.logo-quadro--papel { width: 26mm; border: 0; border-radius: 0; cursor: auto; }
+
+.papel__bloco { margin-top: var(--folha-esp-3); }
+.papel h2.papel__crianca { margin-bottom: var(--folha-esp-2); font-size: var(--folha-nome); }
+/* Venda cancelada: uma faixa de contorno logo abaixo do alto */
+.papel__faixa { margin-top: var(--folha-esp-3); padding: var(--folha-esp-1) var(--folha-esp-2); border: 2px solid var(--erro-texto); color: var(--erro-texto); font-weight: 700; letter-spacing: 0.06em; text-align: center; text-transform: uppercase; }
+
+/* Lista de dados em duas colunas: o rótulo pequeno em cima e o valor em negrito embaixo */
+.papel__dados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--folha-esp-2) var(--folha-esp-3); margin: var(--folha-esp-3) 0 0; }
+.papel__dados--colado { margin-top: 0; }   /* a lista que vem logo abaixo de um título já tem o espaço dele */
+.papel__dados div { break-inside: avoid; }
+.papel__dados dt { color: var(--tinta-suave); font-size: var(--folha-pequeno); }
+.papel__dados dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.papel__larga { grid-column: 1 / -1; }
+
+/* Tabelas (os pagamentos do recibo e o histórico do relatório). O título da tabela se repete no alto de cada página. */
+.papel__tabela { width: 100%; border-collapse: collapse; font-size: var(--folha-tabela); }
+.papel__tabela thead { display: table-header-group; }
+.papel__tabela tr { break-inside: avoid; }
+.papel__tabela th { padding: var(--folha-esp-1) var(--folha-esp-2); border-bottom: 1.5px solid var(--tinta); color: var(--tinta-suave); font-size: var(--folha-pequeno); font-weight: 600; text-align: left; }
+.papel__tabela td { padding: var(--folha-esp-1) var(--folha-esp-2); border-bottom: 1px solid var(--linha); vertical-align: top; }
+.papel__tabela .direita { text-align: right; font-variant-numeric: tabular-nums; }
+.papel__tabela .curto { white-space: nowrap; }   /* a data e a forma de pagamento não quebram em duas linhas */
+
+/* Valor total, total pago e o que falta (ou "Quitado"), alinhados à direita; a última linha é a que importa */
+.papel__totais { width: 75mm; margin: var(--folha-esp-3) 0 0 auto; break-inside: avoid; }
+.papel__total { display: flex; align-items: baseline; justify-content: space-between; gap: var(--folha-esp-2); padding: var(--folha-esp-1) 0; }
+.papel__total dt { color: var(--tinta-suave); }
+.papel__total dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.papel__total--forte { margin-top: var(--folha-esp-1); border-top: 1.5px solid var(--tinta); font-size: var(--folha-subtitulo); }
+.papel__total--forte dt { color: var(--tinta); font-weight: 600; }
+.papel__total--forte dd { font-weight: 700; }
+.papel__fecho { margin-top: var(--folha-esp-3); padding-top: var(--folha-esp-2); border-top: 2px dashed var(--rosa); color: var(--tinta-suave); text-align: center; }
+
+/* Ficha do pedido: as medidas (a mesma leitura do "Ver medidas", mais compacta) e, lado a lado, os valores e os materiais */
+.papel .leitura h4 { margin-bottom: var(--folha-esp-1); font-size: var(--folha-subtitulo); }
+.papel .leitura section { break-inside: avoid; }
+.papel .leitura__medidas { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--folha-esp-1) var(--folha-esp-2); }
+.papel .leitura__medidas dt { font-size: var(--folha-pequeno); }
+.papel__duas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--folha-esp-3); break-inside: avoid; }
+.papel__duas .papel__totais { width: auto; margin-top: 0; }
+.papel__materiais { margin: 0; padding: 0; list-style: none; }
+.papel__materiais li { display: flex; justify-content: space-between; gap: var(--folha-esp-2); padding: var(--folha-esp-1) 0; border-bottom: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+.papel__soma { margin-top: var(--folha-esp-1); font-weight: 700; text-align: right; }
+
+/* Relatório: os 5 números do período lado a lado (o tamanho do número encolhe com a caixa, como na tela) */
+.papel__numeros { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: var(--folha-esp-3); border: 1px solid var(--tinta-suave); break-inside: avoid; }
+.papel__numero { display: grid; align-content: start; gap: 1mm; padding: var(--folha-esp-2); border-left: 1px solid var(--linha); container-type: inline-size; }
+.papel__numero:first-child { border-left: 0; }
+.papel__numero-rotulo { font-weight: 600; }
+.papel__numero-valor { font-family: var(--fonte-titulo); font-size: min(var(--folha-numero), 13cqi); font-weight: 600; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.papel__numero-apoio { color: var(--tinta-suave); font-size: 7.5pt; line-height: 1.3; }

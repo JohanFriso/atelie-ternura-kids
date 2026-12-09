@@ -1,0 +1,35 @@
+[package]
+name = "atelie-ternura-kids"
+version = "0.1.0"
+description = "Sistema do Ateliê Ternura Kids (vestidos infantis)"
+edition = "2024"
+
+# Biblioteca do programa (o código de src/lib.rs).
+# O sufixo `_lib` evita conflito de nome com o executável no Windows
+# (veja https://github.com/rust-lang/cargo/issues/8519).
+[lib]
+name = "atelie_ternura_kids_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+# Ferramentas usadas só durante a compilação.
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+# Bibliotecas que o programa usa.
+[dependencies]
+tauri = { version = "2", features = [] }
+# Permite abrir links (ex.: WhatsApp) no navegador do Windows.
+tauri-plugin-opener = "2"
+# Atualização automática (Etapa 12): procura a versão nova no GitHub, confere a assinatura e instala.
+tauri-plugin-updater = "2"
+# Sem isto o programa não compila: com uma seção "plugins" no tauri.conf.json (a do atualizador), o Tauri gera código que usa o serde_json.
+serde_json = "1"
+
+# Opções da versão final (a do instalador): o programa fica menor e mais rápido,
+# mas a compilação demora mais. Detalhes: https://tauri.app/concept/size/
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true
