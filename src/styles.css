@@ -38,10 +38,13 @@
 
   /* Base neutra: manteiga bem clarinho, branco e cacau (quente, nunca preto puro).
      Redesign "mesa de doces" (DESIGN.md, Direção nova): o chão é a toalha da mesa, os cartões são as forminhas brancas. */
-  --papel: #FFFAEC;            /* fundo da janela: o amarelo manteiga (#FFF7C4) bem clarinho */
+  /* Modo claro "mais vivo" (pedido do Johan, depois do teste no programa): o fundo, as bandejas e os cartões eram quase igualmente
+     claros, e tudo ficava "branco sobre branco". Agora são três degraus: o chão um creme mais quente e mais fundo, as bandejas num
+     pastel mais forte e os cartões brancos, que saltam do fundo. */
+  --papel: #F6E9DD;            /* fundo da janela: creme quente (doce de leite bem clarinho); antes #FFFAEC, quase branco */
   --superficie: #FFFFFF;       /* cartões, barra do topo e campos */
-  --superficie-suave: #FBF1EA; /* cabeçalho de tabela, áreas recuadas */
-  --linha: #EBDCD3;            /* divisórias e bordas de cartões (só decoração) */
+  --superficie-suave: #F9EEE6; /* cabeçalho de tabela, áreas recuadas */
+  --linha: #E2CDBF;            /* divisórias e bordas de cartões (só decoração); a impressão continua com a de antes (veja @media print) */
   --borda-campo: #9C867E;      /* borda de campos e botões de contorno (contraste 3:1) */
   --tinta: #3B2A26;            /* texto principal */
   --tinta-suave: #6B544D;      /* texto secundário */
@@ -58,11 +61,11 @@
   --marrom: #885F32;           /* o marrom-brigadeiro da paleta: ícones e detalhes (como texto só com 4,5:1 ou mais: confira no tema escuro) */
 
   /* Bandejas: o fundo tingido de cada área de trabalho (as colunas da Produção, as caixas de Vendas). Texto em cima: --tinta e --tinta-suave (4,5:1 ou mais). */
-  --bandeja-lilas: #F6ECFB;
-  --bandeja-rosa: #FDEAF1;
-  --bandeja-lima: #F0F8E0;
-  --bandeja-menta: #E2FAF3;
-  --bandeja-manteiga: #FFF6CF;
+  --bandeja-lilas: #EEDCF8;    /* pastel mais forte que antes (o modo claro estava apagado); o texto em cima continua com 5:1 ou mais */
+  --bandeja-rosa: #FBD8E5;
+  --bandeja-lima: #E5F2C6;
+  --bandeja-menta: #CCF4E8;
+  --bandeja-manteiga: #FFEFAE;
 
   /* Ação principal: o rosa da logo, mais fundo para o texto branco ficar legível */
   --primaria: #B83A72;         /* botão principal, links */
@@ -126,7 +129,7 @@
   --raio-pilula: 999px;        /* selos e abas */
   /* --sombra-1 é de UMA camada só: está em quase todo cartão, botão e item, e com duas camadas (medido) a troca de tela levava até
      ~3x mais tempo para desenhar no Chromium sem placa de vídeo. As outras sombras são poucas e ficam como estão. */
-  --sombra-1: 0 2px 6px -2px rgba(136, 95, 50, 0.2);
+  --sombra-1: 0 2px 6px -2px rgba(136, 95, 50, 0.28);
   --sombra-2: 0 2px 4px rgba(136, 95, 50, 0.08), 0 14px 28px -10px rgba(184, 58, 114, 0.30);
   --sombra: 0 24px 56px -16px rgba(95, 55, 45, 0.36), 0 4px 12px rgba(95, 55, 45, 0.08);
   --brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 8px -3px rgba(184, 58, 114, 0.55);   /* o botão principal parece um confeito: luz em cima, sombra rosada embaixo */
@@ -212,6 +215,22 @@
   }
 }
 
+
+/* Modo claro "mais vivo": o que só vale no tema claro e na tela (o escuro já tinha contraste de sobra e fica como está). */
+@media screen {
+  :root:not([data-tema="escuro"]) :is(.indicador, .coluna) {   /* a borda das bandejas na cor delas, bem visível */
+    border-color: color-mix(in srgb, var(--cor, var(--cor-etapa)) 75%, transparent);
+  }
+  /* Aba atual e o sol/lua escolhido: rosa da marca CHEIO com texto marrom-escuro (6,4:1), no lugar do rosa clarinho quase apagado */
+  :root:not([data-tema="escuro"]) .marcador { background: var(--rosa); box-shadow: 0 2px 8px -2px rgba(184, 58, 114, 0.45); }
+  :root:not([data-tema="escuro"]) .aba[aria-current="page"] { color: var(--tinta-sobre-marca); }
+  :root:not([data-tema="escuro"]) .tema::before { background: var(--rosa); box-shadow: none; }
+  :root:not([data-tema="escuro"]) .tema__botao[aria-pressed="true"] { color: var(--tinta-sobre-marca); }
+  /* Linha da tabela com o mouse em cima: o rosa claro inteiro (antes era pela metade e quase não se via) */
+  :root:not([data-tema="escuro"]) .tabela tbody tr:not(.tabela__filtros):hover { background: var(--rosa-claro); }
+  /* Faixa no alto dos cartões da Minha conta: um pouco mais de cor, no mesmo passo das bandejas */
+  :root:not([data-tema="escuro"]) [data-tela="conta"] .cartao::before { background: color-mix(in srgb, var(--cor, var(--rosa)) 36%, var(--superficie)); }
+}
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
@@ -381,6 +400,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
    propósito, para a tela poder dizer o que falta. Ex.: "Sim, excluir tudo" fica assim até ela digitar "confirmar". */
 .botao[aria-disabled="true"],
 .botao[aria-disabled="true"]:hover { background: var(--bloqueado); border-color: var(--bloqueado); color: var(--tinta-suave); cursor: not-allowed; }
+/* Botão desligado que tem uma frase dizendo o motivo (aria-describedby): também é "ainda não liberado", não "ocupado". Ex.: "Arquivar"
+   de pedido que ainda não foi quitado. Fica cinza e legível, em vez do rosa desbotado com letra branca (que quase não se lia). */
+.botao:disabled[aria-describedby]:not(.botao--carregando) { opacity: 1; background: var(--bloqueado); border-color: var(--bloqueado); color: var(--tinta-suave); }
 
 .botao--pequeno { min-height: 2.75rem; padding: 0 var(--esp-4); font-size: 1rem; }
 .botao--discreto.botao--pequeno { padding: 0 var(--esp-2); }   /* sem borda visível, precisa de menos folga: dois cabem lado a lado no cartão */
@@ -770,7 +792,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 :root[data-tema="escuro"] :is(.barra__logo, .entrada__logo) {
   padding: 0.125rem var(--esp-2);
   border-radius: var(--raio);
-  background: #FFFAEC;   /* o creme do tema claro (--papel, valor fixo); o --papel do escuro é escuro */
+  background: #FFFAEC;   /* um creme quase branco (valor fixo: o --papel do escuro é escuro), para a logo aparecer bem */
 }
 
 /* Tema claro / escuro: dois botões redondos (sol e lua) dentro de uma pílula. Atrás do que está valendo fica um círculo rosa
@@ -1320,6 +1342,7 @@ dialog.dialogo[open]::backdrop { animation: escurecer 220ms ease; }
 #impressao { display: none; }
 
 @media print {
+  :root { --linha: #EBDCD3; }   /* o papel continua com as divisórias de antes (o modo claro da tela ficou mais marcado) */
   html, body { background: #fff; }
   body:has(#impressao > *) > :not(#impressao, .sprite) { display: none !important; }
   #impressao { display: block; }

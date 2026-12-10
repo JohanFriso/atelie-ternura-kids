@@ -2,13 +2,14 @@
 name: Ateliê Ternura Kids
 description: Programa de Windows do ateliê de vestidos infantis. Sistema visual do redesign "mesa de doces de festa infantil", tirado do código entregue (src/styles.css).
 colors:
-  papel: "#FFFAEC"
+  papel: "#F6E9DD"
+  placa-logo-escuro: "#FFFAEC"
   vitrine-escuro-ameixa: "#6B3552"
   vitrine-escuro-uva: "#4E3866"
   vitrine-escuro-hortela: "#1F5248"
   superficie: "#FFFFFF"
-  superficie-suave: "#FBF1EA"
-  linha: "#EBDCD3"
+  superficie-suave: "#F9EEE6"
+  linha: "#E2CDBF"
   borda-campo: "#9C867E"
   tinta: "#3B2A26"
   tinta-suave: "#6B544D"
@@ -21,11 +22,11 @@ colors:
   lima: "#BBE073"
   manteiga: "#FFF7C4"
   marrom: "#885F32"
-  bandeja-lilas: "#F6ECFB"
-  bandeja-rosa: "#FDEAF1"
-  bandeja-lima: "#F0F8E0"
-  bandeja-menta: "#E2FAF3"
-  bandeja-manteiga: "#FFF6CF"
+  bandeja-lilas: "#EEDCF8"
+  bandeja-rosa: "#FBD8E5"
+  bandeja-lima: "#E5F2C6"
+  bandeja-menta: "#CCF4E8"
+  bandeja-manteiga: "#FFEFAE"
   primaria: "#B83A72"
   primaria-hover: "#9E2F61"
   primaria-forte: "#832551"
@@ -182,8 +183,8 @@ components:
     rounded: "{rounded.raio-pilula}"
     typography: "{typography.label}"
   nav-tab-active:
-    backgroundColor: "{colors.rosa-claro}"
-    textColor: "{colors.primaria-forte}"
+    backgroundColor: "{colors.rosa}"
+    textColor: "{colors.tinta-sobre-marca}"
     rounded: "{rounded.raio-pilula}"
     height: "2.75rem"
   dialog:
@@ -218,14 +219,14 @@ Pastéis da logo sobre base neutra quente; a ação é um rosa framboesa profund
 - **Framboesa** (`primaria`): botão principal, links, contorno do secundário, cursor de digitação. Hover em `primaria-hover`; `primaria-forte` é o texto sobre `rosa-claro` e o anel de foco. No escuro a primária fica clara e o texto do botão fica escuro (`sobre-primaria-escuro`).
 
 ### Secondary
-- **Rosa chiclete** (`rosa`): costura tracejada, etapa "Em produção", seleção de texto, avatar. **Rosa-claro** (`rosa-claro`): aba ativa, hover dos botões de contorno e discretos, linha da tabela sob o mouse, coluna-alvo do arrasto, halo do campo em foco.
+- **Rosa chiclete** (`rosa`): costura tracejada, etapa "Em produção", seleção de texto, avatar. No modo claro, a aba ativa e o sol/lua escolhido são `rosa` cheio com texto `tinta-sobre-marca` (6,4:1); no escuro, `rosa-claro` escuro com fio framboesa. **Rosa-claro** (`rosa-claro`): hover dos botões de contorno e discretos, linha da tabela sob o mouse, coluna-alvo do arrasto, halo do campo em foco.
 
 ### Tertiary
 - **Lilás** (`lilas`, etapa Aprovado), **Pistache** (`lima`, etapa Finalizado), **Menta** (`menta`, etapa Entregue), **Manteiga** (`manteiga`, confeito da vitrine). Cada uma tem a sua **bandeja** (`bandeja-*`): o fundo tingido das colunas, indicadores, lista de clientes e faixas de cartão.
 - **Brigadeiro** (`marrom`): bolinha do indicador manteiga e detalhes; no escuro vira `marrom-escuro`.
 
 ### Neutral
-- **Toalha manteiga** (`papel`): fundo da janela. **Forminha** (`superficie`): cartões, barra, campos, janelas. **Recuado** (`superficie-suave`): cabeçalho de tabela, ficha de medidas, campo desativado. **Linha** (`linha`): bordas decorativas. **Borda de campo** (`borda-campo`, 3:1): campos, opções.
+- **Toalha** (`papel`, #F6E9DD, um doce de leite clarinho): fundo da janela. **Três degraus de claridade no modo claro:** toalha creme quente < bandejas em pastel firme < forminhas brancas. Se os três ficam quase igualmente claros, a tela fica "branco sobre branco" e apagada (foi o que o teste no programa mostrou com o creme quase branco de antes). **Forminha** (`superficie`): cartões, barra, campos, janelas. **Recuado** (`superficie-suave`): cabeçalho de tabela, ficha de medidas, campo desativado. **Linha** (`linha`): bordas decorativas. **Placa da logo** (`placa-logo-escuro`, #FFFAEC): só no tema escuro, um creme quase branco atrás da logo da barra e da Entrada, para os contornos marrons dela não sumirem. **Borda de campo** (`borda-campo`, 3:1): campos, opções.
 - **Cacau** (`tinta`) e **cacau suave** (`tinta-suave`): texto. `tinta-sobre-marca` é o cacau fixo sobre pastéis nos dois temas.
 - Estados: pares `ok-*`, `aviso-*`, `erro-*` (fundo + texto). `erro` só no botão que confirma apagar/cancelar, texto branco nos dois temas.
 
@@ -234,7 +235,7 @@ Pastéis da logo sobre base neutra quente; a ação é um rosa framboesa profund
 
 **The Pastel Nunca É Letra Rule.** Rosa, lilás, menta, pistache e manteiga nunca são cor de texto. Aparecem como bolinhas, costura, cabeçalhos de coluna, avatar e a vitrine da Entrada; com texto em cima, o texto é `tinta-sobre-marca` (5,9:1 ou mais). Áreas grandes de trabalho usam as `bandeja-*`, não o pastel puro.
 
-**The Palavra Antes da Cor Rule.** Nenhum estado depende só da cor: "Atrasado", "Pago", "Cancelada" sempre escritos; a aba ativa e o alvo do arrasto também mudam de forma (fio interno, tracejado).
+**The Palavra Antes da Cor Rule.** Nenhum estado depende só da cor: "Atrasado", "Pago", "Cancelada" sempre escritos; a aba ativa e o alvo do arrasto também mudam de forma (pílula cheia ou fio interno, tracejado). Botão desligado com motivo escrito ("Para arquivar, marque o pedido como quitado.") fica cinza `bloqueado`, nunca rosa desbotado.
 
 ## Typography
 
