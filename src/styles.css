@@ -762,7 +762,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 :root[data-tema="escuro"] :is(.barra__logo, .entrada__logo) {
   padding: 0.125rem var(--esp-2);
   border-radius: var(--raio);
-  background: #FFF9F4;   /* o creme do tema claro (--papel); o --papel do escuro é escuro */
+  background: #FFFAEC;   /* o creme do tema claro (--papel, valor fixo); o --papel do escuro é escuro */
 }
 
 /* Tema claro / escuro: dois botões redondos (sol e lua) dentro de uma pílula. Atrás do que está valendo fica um círculo rosa

@@ -53,6 +53,7 @@ Diário do redesign pedido no [PROMPT_REDESIGN.md](PROMPT_REDESIGN.md). Branch: 
 | Detector do Impeccable | `impeccable detect` | Só avisos de "valor ainda não documentado" (viraram tokens) e duas escolhas da marca (fundo creme, costura tracejada), registradas como permitidas |
 | Interromper animações (Emil) | 4 trocas de aba em 120 ms; 5 cliques no tema em 750 ms; 3 cliques no mesmo "Avançar" com o banco lento; 2 cartões andando juntos; minimizar/expandir 5× | Tudo termina no estado do último clique, sem animação presa, uma gravação só. **Corrigido:** cliques rápidos no tema podiam terminar no tema errado (`9c4e1b0`) |
 | Salto de layout (Emil) | Posição do texto e largura do botão antes e durante o "gravando" | A rodinha empurrava o texto do "Avançar ›"; corrigido, agora idênticos (`24881f2`) |
+| Tela "pulando" quando os dados chegam (Emil, `fix-layout-shift`) | Banco de mentira demorando 2 s; medida de deslocamento do próprio navegador (CLS) em cada tela | Vendas 0,003, Produção 0,001, Clientes e Minha conta 0 (bom é abaixo de 0,1) |
 | Quebrar a interface (Emil) | Nomes e produtos enormes, valor de R$ 12.345,67 | Nada vaza nem cria rolagem lateral |
 | Contraste (acessibilidade) | Cada texto visível contra o fundo real, 4 telas × 2 temas | Todos ≥ 4,5:1 (títulos grandes ≥ 3:1) |
 | Foco do teclado | Regra geral `:focus-visible` | Vale para tudo, inclusive o que é novo |
