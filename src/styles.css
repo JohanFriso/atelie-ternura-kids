@@ -124,7 +124,9 @@
   --raio-grande: 1.5rem;       /* cartões, colunas e janelas */
   --raio-palco: 2rem;          /* o palco da Entrada, a maior peça do programa */
   --raio-pilula: 999px;        /* selos e abas */
-  --sombra-1: 0 1px 2px rgba(136, 95, 50, 0.08), 0 3px 10px -4px rgba(136, 95, 50, 0.16);
+  /* --sombra-1 é de UMA camada só: está em quase todo cartão, botão e item, e com duas camadas (medido) a troca de tela levava até
+     ~3x mais tempo para desenhar no Chromium sem placa de vídeo. As outras sombras são poucas e ficam como estão. */
+  --sombra-1: 0 2px 6px -2px rgba(136, 95, 50, 0.2);
   --sombra-2: 0 2px 4px rgba(136, 95, 50, 0.08), 0 14px 28px -10px rgba(184, 58, 114, 0.30);
   --sombra: 0 24px 56px -16px rgba(95, 55, 45, 0.36), 0 4px 12px rgba(95, 55, 45, 0.08);
   --brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 8px -3px rgba(184, 58, 114, 0.55);   /* o botão principal parece um confeito: luz em cima, sombra rosada embaixo */
@@ -179,7 +181,7 @@
     --bandeja-menta: #1C3430;
     --bandeja-manteiga: #352E1C;
 
-    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 10px -4px rgba(0, 0, 0, 0.45);
+    --sombra-1: 0 2px 6px -2px rgba(0, 0, 0, 0.55);   /* uma camada só (veja o tema claro) */
     --sombra-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 30px -10px rgba(0, 0, 0, 0.65);
     --brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 10px -3px rgba(0, 0, 0, 0.6);
     --confeitos:
@@ -242,6 +244,7 @@ body {
     z-index: -1;
     background: var(--confeitos), var(--poa) 0 0 / 22px 22px;
     pointer-events: none;
+    will-change: transform;   /* camada própria, desenhada uma vez: sem isto, em tela sem rolagem, cada mudança do conteúdo redesenhava o fundo */
   }
 }
 
@@ -640,8 +643,12 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   line-height: 1.1;
   color: var(--tinta-sobre-marca);   /* cacau sobre o rosa, o lilás e a menta: 5,9:1 ou mais */
   text-align: center;
-  /* A frase "se escreve" da esquerda para a direita, uma vez, quando a tela aparece */
-  animation: escrever 900ms var(--solta) 260ms both;
+  /* A frase "se escreve" da esquerda para a direita, uma vez, quando a tela aparece. "backwards": no fim o recorte some de vez
+     (com "both" ele ficava, e as pontas das letras cursivas que saem da caixa do texto ficavam cortadas). A folga em volta
+     (padding com margem negativa, sem mudar o lugar) deixa essas pontas aparecerem também durante a escrita. */
+  padding: 0.25em 0.4em;
+  margin: -0.25em -0.4em;
+  animation: escrever 900ms var(--solta) 260ms backwards;
 }
 :root[data-tema="escuro"] .entrada__boas-vindas { color: var(--tinta); }   /* clara sobre a vitrine funda do escuro */
 :root[data-tema="escuro"] .entrada__vitrine::before { background: var(--rosa); opacity: 0.16; }
@@ -664,6 +671,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
      .entrada na frente: ganha da regra do .entrada__tema, que vem mais abaixo. */
   .entrada .entrada__tema { top: var(--esp-2); right: var(--esp-4); left: auto; }
   .entrada__palco .entrada__cartao { gap: var(--esp-2); padding-block: var(--esp-4); }
+  .entrada { padding-top: 4rem; }   /* o palco desce o bastante para o seletor de tema não encostar no canto dele */
 }
 /* Janela estreita (só no navegador de teste: o programa abre a partir de 860 px): a vitrine sai e a logo volta para o cartão */
 @media (max-width: 759px) {
@@ -914,7 +922,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .pedido--arrastando { opacity: 0.5; }   /* o cartão que está sendo arrastado fica meio apagado no lugar de onde saiu */
 /* Cartão que muda de coluna, enquanto desliza (a classe é ligada e desligada pelo js/animacoes.js): passa por cima dos outros cartões,
    que também estão se mexendo. O cartão é item de uma grade, então o z-index vale sem precisar de position. */
-.pedido--viajando { z-index: 2; box-shadow: var(--sombra-2); }   /* levantado enquanto viaja de uma bandeja para a outra */
+.pedido--viajando { z-index: 2; box-shadow: var(--sombra-2); transition: none; }   /* levantado enquanto viaja de uma bandeja para a outra (a sombra entra de uma vez: animá-la redesenharia o cartão durante o deslize) */
 /* Redesign: o selo do prazo ("No prazo", "Atrasado") fica numa linha só dele, embaixo do nome. Ao lado do nome ele apertava a linha e,
    com 4 colunas, nomes de duas palavras quebravam em uns cartões e não em outros (as datas de entrega ficavam desalinhadas). */
 .pedido__topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-1) var(--esp-2); align-items: start; }
@@ -1113,15 +1121,17 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   box-shadow: var(--sombra-1);
   text-align: left;
   cursor: pointer;
-  /* Redesign: o item levanta 2 px ao passar o mouse e afunda ao clicar (é um botão inteiro) */
+  /* Redesign: ao passar o mouse o item ganha sombra e cor; ao clicar, afunda (é um botão inteiro) */
   transition:
     background-color var(--medio) var(--solta),
     border-color var(--medio) var(--solta),
     box-shadow var(--medio) var(--solta),
     transform var(--medio) var(--solta);
 }
-.lista__item:hover { background: var(--rosa-claro); border-color: var(--rosa); box-shadow: var(--sombra-2); transform: translateY(-2px); }
-.lista__item:active { transform: translateY(0) scale(0.98); transition-duration: var(--rapido); }
+/* Sem subir ao passar o mouse: o item "fugia" do cursor parado na borda de baixo (piscava), e um aperto perto da borda podia soltar
+   fora dele e não abrir a ficha. Fica a sombra, a cor e a setinha andando. */
+.lista__item:hover { background: var(--rosa-claro); border-color: var(--rosa); box-shadow: var(--sombra-2); }
+.lista__item:active { transform: scale(0.98); transition-duration: var(--rapido); }
 .lista__item > .icone { color: var(--primaria); transition: transform var(--medio) var(--solta); }   /* a setinha da direita */
 .lista__item:hover > .icone { transform: translateX(3px); }   /* ela "aponta" para a ficha */
 .lista__texto { display: grid; flex: 1; min-width: 0; }   /* min-width 0: nome muito comprido encolhe com "…" em vez de empurrar o resto */
@@ -1226,7 +1236,12 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   border-start-end-radius: inherit;
   background: color-mix(in srgb, var(--cor, var(--rosa)) 22%, var(--superficie));
 }
-.cartao:has(> .ficha-mae__topo)::before { height: 5.25rem; background: var(--bandeja-rosa); }
+.cartao:has(> .ficha-mae__topo)::before { height: 6.5rem; background: var(--bandeja-rosa); }   /* passa um pouco do fim da linha da bolinha e do telefone */
+/* Minha conta: o título fica no meio da faixa (a mesma folga em cima e embaixo) e o texto começa depois dela */
+[data-tela="conta"] .cartao > h2 { margin-bottom: var(--esp-5); }
+[data-tela="conta"] .cartao::before { height: calc(2 * var(--esp-5) + 1.2 * var(--fs-titulo-3)); }
+/* Sem palavra sozinha na última linha dos textos de ajuda (a Entrada e Minha conta) */
+.entrada__cartao p, [data-tela="conta"] p { text-wrap: pretty; }
 
 /* ---------- Minha conta: a identidade do ateliê e o quadro da logo (Etapa 8) ---------- */
 /* O quadro é QUADRADO e a imagem entra inteira dentro dele (object-fit: contain). O que ela ajusta vira

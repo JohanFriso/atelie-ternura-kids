@@ -87,7 +87,12 @@ function mostrarTela() {
 function animarChegada(nome) {
   const secao = document.querySelector(`[data-tela="${nome}"]`);
   const vista = secao.querySelector(":scope > [data-vista]:not([hidden])") ?? secao;
-  const blocos = [...vista.children].filter((bloco) => !bloco.hidden).slice(0, 6); // os de baixo já estão fora da vista
+  // Blocos pequenos pesam menos ao animar (cada um vira uma "camada" que o navegador desenha à parte): a grade de Minha conta entra
+  // cartão por cartão, e a lista de clientes fica de fora (na primeira vez ela já chega item por item, pelo js/clientes.js).
+  const blocos = [...vista.children]
+    .filter((bloco) => !bloco.hidden && !bloco.matches(".lista"))
+    .flatMap((bloco) => (bloco.matches(".conta") ? [...bloco.querySelectorAll(":scope > * > *")].filter((cartao) => !cartao.hidden) : [bloco]))
+    .slice(0, 6); // os de baixo já estão fora da vista
   blocos.forEach((bloco, ordem) => {
     for (const animacao of bloco.getAnimations()) if (animacao.id === "chegada") animacao.cancel();
     const comQuadro = bloco.matches(".quadro") || bloco.querySelector(".quadro");
