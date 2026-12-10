@@ -22,16 +22,25 @@
   src: url("fonts/figtree-latin-wght-normal.woff2") format("woff2");
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+@font-face {
+  font-family: "Style Script";       /* letra cursiva, SÓ de enfeite e em tamanho grande (a Entrada). No lugar da Intro Script, que é paga (PROGRESSO_REDESIGN.md) */
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("fonts/style-script-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 
 
 /* ---------- Variáveis (tokens) ---------- */
 :root {
   color-scheme: light;
 
-  /* Base neutra: papel creme, branco e cacau (quente, nunca preto puro) */
-  --papel: #FFF9F4;            /* fundo da janela */
+  /* Base neutra: manteiga bem clarinho, branco e cacau (quente, nunca preto puro).
+     Redesign "mesa de doces" (DESIGN.md, Direção nova): o chão é a toalha da mesa, os cartões são as forminhas brancas. */
+  --papel: #FFFAEC;            /* fundo da janela: o amarelo manteiga (#FFF7C4) bem clarinho */
   --superficie: #FFFFFF;       /* cartões, barra do topo e campos */
-  --superficie-suave: #FBF0EB; /* fundo das colunas, cabeçalho de tabela, áreas recuadas */
+  --superficie-suave: #FBF1EA; /* cabeçalho de tabela, áreas recuadas */
   --linha: #EBDCD3;            /* divisórias e bordas de cartões (só decoração) */
   --borda-campo: #9C867E;      /* borda de campos e botões de contorno (contraste 3:1) */
   --tinta: #3B2A26;            /* texto principal */
@@ -44,7 +53,16 @@
   --lilas: #CA98E2;
   --menta: #95F4DB;
   --menta-claro: #DDF7EF;
-  --lima: #BBE173;
+  --lima: #BBE073;             /* o pistache da paleta do redesign */
+  --manteiga: #FFF7C4;         /* amarelo manteiga da paleta: bandeja dos indicadores e enfeites */
+  --marrom: #885F32;           /* o marrom-brigadeiro da paleta: ícones e detalhes (como texto só com 4,5:1 ou mais: confira no tema escuro) */
+
+  /* Bandejas: o fundo tingido de cada área de trabalho (as colunas da Produção, as caixas de Vendas). Texto em cima: --tinta e --tinta-suave (4,5:1 ou mais). */
+  --bandeja-lilas: #F6ECFB;
+  --bandeja-rosa: #FDEAF1;
+  --bandeja-lima: #F0F8E0;
+  --bandeja-menta: #E2FAF3;
+  --bandeja-manteiga: #FFF6CF;
 
   /* Ação principal: o rosa da logo, mais fundo para o texto branco ficar legível */
   --primaria: #B83A72;         /* botão principal, links */
@@ -77,6 +95,7 @@
   /* Letras */
   --fonte-titulo: "Fredoka Variable", "Segoe UI", system-ui, sans-serif;
   --fonte-texto: "Figtree Variable", "Segoe UI", system-ui, sans-serif;
+  --fonte-enfeite: "Style Script", "Segoe Script", cursive;   /* só enfeite grande (a frase da Entrada), nunca texto de leitura */
   --fs-pequeno: 0.875rem;      /* 14px: selos e legendas (o menor tamanho permitido) */
   --fs-corpo: 1.0625rem;       /* 17px: texto de leitura, campos e botões */
   --fs-destaque: 1.25rem;      /* 20px */
@@ -96,17 +115,35 @@
   --esp-8: 4rem;
   --largura-conteudo: 90rem;   /* 1440px: a barra do topo e todas as telas usam a mesma largura, assim a logo e o título ficam sempre alinhados */
 
-  /* Formas e profundidade: bordas finas; sombra só em quem flutua (janela de confirmação) */
-  --raio: 0.75rem;             /* botões e campos */
-  --raio-grande: 1.25rem;      /* cartões e janelas */
+  /* Formas e profundidade. Três níveis de sombra quente (marrom e rosa, sempre com deslocamento para baixo, como luz vinda de cima):
+     1 = repousa na mesa (cartões, barra); 2 = levantado (passar o mouse, cartão que viaja de coluna); --sombra = flutua (janelas, faixa de versão). */
+  --raio: 0.875rem;            /* botões e campos */
+  --raio-grande: 1.5rem;       /* cartões, colunas e janelas */
   --raio-pilula: 999px;        /* selos e abas */
-  --sombra: 0 8px 28px rgba(95, 55, 45, 0.16);
+  --sombra-1: 0 1px 2px rgba(136, 95, 50, 0.08), 0 3px 10px -4px rgba(136, 95, 50, 0.16);
+  --sombra-2: 0 2px 4px rgba(136, 95, 50, 0.08), 0 14px 28px -10px rgba(184, 58, 114, 0.30);
+  --sombra: 0 24px 56px -16px rgba(95, 55, 45, 0.36), 0 4px 12px rgba(95, 55, 45, 0.08);
+  --brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 3px 8px -3px rgba(184, 58, 114, 0.55);   /* o botão principal parece um confeito: luz em cima, sombra rosada embaixo */
+
+  /* Fundo da janela (só na tela, nunca no papel): "confeitos" (bolas de cor bem suaves, paradas, feitas de gradiente: sem blur, que
+     pesa no computador simples) e o poá (bolinhas do tecido de vestido e da toalha de festa) bem fraquinho. */
+  --confeitos:
+    radial-gradient(38rem 30rem at 4% -4%, rgba(244, 157, 192, 0.30), transparent 70%),
+    radial-gradient(34rem 28rem at 102% 8%, rgba(202, 152, 226, 0.22), transparent 70%),
+    radial-gradient(40rem 32rem at 96% 104%, rgba(149, 244, 219, 0.26), transparent 70%),
+    radial-gradient(30rem 26rem at -6% 96%, rgba(187, 224, 115, 0.22), transparent 70%);
+  --poa: radial-gradient(circle, rgba(184, 58, 114, 0.07) 1.5px, transparent 2px);
 
   /* Barra do topo e movimento */
   --altura-barra: 4.5rem;      /* altura da barra do topo, que fica presa no alto da janela quando a tela rola */
-  --duracao-marcador: 450ms;   /* o tempo de TODOS os movimentos do programa: o fundo rosa das abas, o círculo do tema e os cartões do quadro. Em milissegundos (o js/animacoes.js lê este valor) */
+  --duracao-marcador: 450ms;   /* o tempo dos DESLIZES do programa: o fundo rosa das abas, o círculo do tema e os cartões do quadro (pedido do Johan). Em milissegundos (o js/animacoes.js lê este valor) */
   --suavizar: cubic-bezier(0.645, 0.045, 0.355, 1);   /* "ease-in-out": parte devagar, acelera no meio e chega devagar (a curva de algo que já está na tela e muda de lugar) */
   --entrada: cubic-bezier(0.215, 0.61, 0.355, 1);   /* "ease-out": parte rápido e chega devagar (a curva de algo que ENTRA na tela, como o cartão do pedido novo) */
+  /* Interações pequenas (redesign): curtas, para o programa responder na hora. Curva "ease-out" forte (Emil Kowalski). */
+  --rapido: 140ms;             /* aperto do botão */
+  --medio: 200ms;              /* passar o mouse, cor, sombra */
+  --chegada: 240ms;            /* o conteúdo da tela que aparece ao trocar de aba */
+  --solta: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* ---------- Tema escuro ----------
@@ -120,14 +157,32 @@
   :root[data-tema="escuro"] {
     color-scheme: dark;          /* o navegador escurece também o que não é nosso: calendário, lista de escolha, barra de rolagem */
 
-    --papel: #1E1512;
-    --superficie: #382A26;
-    --superficie-suave: #2B201C;
-    --linha: #4F3E38;
-    --borda-campo: #A58F87;
-    --tinta: #F7EAE4;
-    --tinta-suave: #D2BDB5;
-    --bloqueado: #4A4442;
+    /* "Festa à noite": cacau com um toque de ameixa. */
+    --papel: #1C1418;
+    --superficie: #33262E;
+    --superficie-suave: #261C22;
+    --linha: #4A3A44;
+    --borda-campo: #A8929E;
+    --tinta: #F8ECEF;
+    --tinta-suave: #D4C0C8;
+    --bloqueado: #4A4247;
+    --marrom: #E2BE8F;           /* o brigadeiro "aceso": no escuro o marrom da paleta sumiria */
+
+    --bandeja-lilas: #2B2440;
+    --bandeja-rosa: #3A2231;
+    --bandeja-lima: #283220;
+    --bandeja-menta: #1C3430;
+    --bandeja-manteiga: #352E1C;
+
+    --sombra-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 3px 10px -4px rgba(0, 0, 0, 0.45);
+    --sombra-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 30px -10px rgba(0, 0, 0, 0.65);
+    --brilho-botao: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 3px 10px -3px rgba(0, 0, 0, 0.6);
+    --confeitos:
+      radial-gradient(38rem 30rem at 4% -4%, rgba(244, 157, 192, 0.13), transparent 70%),
+      radial-gradient(34rem 28rem at 102% 8%, rgba(202, 152, 226, 0.12), transparent 70%),
+      radial-gradient(40rem 32rem at 96% 104%, rgba(149, 244, 219, 0.09), transparent 70%),
+      radial-gradient(30rem 26rem at -6% 96%, rgba(187, 224, 115, 0.08), transparent 70%);
+    --poa: radial-gradient(circle, rgba(244, 157, 192, 0.07) 1.5px, transparent 2px);
 
     --rosa-claro: #4D2B3C;       /* aba ativa, passar o mouse: um rosa bem escuro */
     --primaria: #F28DB6;         /* no escuro a primária é CLARA (texto de link e botão de contorno precisam de contraste com o fundo escuro) */
@@ -144,7 +199,7 @@
     --erro-borda: #FF7A6A;
 
     --cortina: rgba(0, 0, 0, 0.6);
-    --sombra: 0 8px 28px rgba(0, 0, 0, 0.5);
+    --sombra: 0 24px 56px -16px rgba(0, 0, 0, 0.75), 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 }
 
@@ -169,6 +224,24 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
+
+/* A toalha da mesa: os confeitos e o poá ficam numa camada PRESA atrás de tudo (position: fixed), para não serem redesenhados a cada
+   rolagem (o computador da mãe é simples). Só na tela: no papel o fundo é branco. */
+@media screen {
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--confeitos), var(--poa) 0 0 / 22px 22px;
+    pointer-events: none;
+  }
+}
+
+/* O que o navegador desenha sozinho também segue a paleta: texto selecionado, cursor de digitação e barra de rolagem */
+::selection { background: var(--rosa); color: var(--tinta-sobre-marca); }
+input, textarea { caret-color: var(--primaria); }
+html { scrollbar-color: var(--borda-campo) transparent; }
 
 h1, h2, h3, h4, p { margin: 0; }
 h1, h2, h3, h4 { font-family: var(--fonte-titulo); font-weight: 600; line-height: 1.2; }
@@ -254,16 +327,41 @@ button, input, select, textarea { font: inherit; color: inherit; }
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+  box-shadow: var(--brilho-botao);
+  /* Redesign: cor e sombra mudam em 200 ms; o aperto (abaixo) em 140 ms. Nunca "transition: all". */
+  transition:
+    background-color var(--medio) var(--solta),
+    border-color var(--medio) var(--solta),
+    color var(--medio) var(--solta),
+    box-shadow var(--medio) var(--solta),
+    transform var(--rapido) var(--solta);
 }
 .botao:hover { background: var(--primaria-hover); border-color: var(--primaria-hover); color: var(--sobre-primaria); }
-.botao:disabled { opacity: 0.5; cursor: not-allowed; }
+/* Aperto: o botão "afunda" um pouquinho ao ser clicado (resposta na hora, antes de o banco responder) */
+.botao:active:not(:disabled, [aria-disabled="true"]) { transform: scale(0.97); }
+.botao:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 
-.botao--contorno { background: var(--superficie); color: var(--primaria); }
+.botao--contorno { background: var(--superficie); color: var(--primaria); box-shadow: var(--sombra-1); }
 .botao--contorno:hover { background: var(--rosa-claro); border-color: var(--primaria-hover); color: var(--primaria-forte); }
 
-.botao--discreto { background: transparent; border-color: transparent; color: var(--primaria); }
+.botao--discreto { background: transparent; border-color: transparent; color: var(--primaria); box-shadow: none; }
 .botao--discreto:hover { background: var(--rosa-claro); border-color: transparent; color: var(--primaria-forte); }
+
+/* Gravando (o cartão do quadro de Produção, js/producao.js): o botão que ela apertou ganha uma rodinha girando no lugar do ícone
+   e fica com a cor cheia (os outros botões do cartão ficam desativados e mais fracos). Assim ela vê que o clique foi recebido. */
+.botao--carregando:disabled { opacity: 1; cursor: progress; }
+.botao--carregando .icone { display: none; }
+.botao--carregando::before {
+  content: "";
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(1turn); } }
 
 .botao--perigo { background: var(--erro); border-color: var(--erro); color: #fff; }   /* branco nos dois temas (o texto do botão principal muda no escuro, este não) */
 .botao--perigo:hover { background: var(--erro-hover); border-color: var(--erro-hover); color: #fff; }
@@ -292,9 +390,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 1.5px solid var(--borda-campo);
   border-radius: var(--raio);
   background: var(--superficie);
+  transition: border-color var(--medio) var(--solta), box-shadow var(--medio) var(--solta);
 }
 .campo__entrada::placeholder { color: var(--tinta-suave); }
-.campo__entrada:focus-visible { border-color: var(--primaria); }
+.campo__entrada:hover:not(:disabled) { border-color: var(--tinta-suave); }
+/* No foco, além do anel do teclado, um halo rosa por dentro da borda: o campo "acende" */
+.campo__entrada:focus-visible { border-color: var(--primaria); box-shadow: 0 0 0 4px var(--rosa-claro); }
 .campo__dica { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
 .campo--erro .campo__entrada { border-color: var(--erro-borda); }
 .campo--erro .campo__dica { color: var(--erro-texto); font-weight: 600; }
@@ -347,7 +448,10 @@ select.campo__entrada { cursor: pointer; }
   background: var(--superficie);
   font-weight: 600;
   cursor: pointer;
+  transition: background-color var(--medio) var(--solta), border-color var(--medio) var(--solta), transform var(--rapido) var(--solta);
 }
+.opcao:hover { border-color: var(--primaria); }
+.opcao:active { transform: scale(0.97); }
 .opcao input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--primaria); }
 .opcao input:focus-visible { outline: none; }   /* o anel de foco aparece na etiqueta inteira (abaixo) */
 .opcao:has(input:focus-visible) { outline: 3px solid var(--primaria-forte); outline-offset: 2px; }
@@ -363,7 +467,11 @@ select.campo__entrada { cursor: pointer; }
   padding: var(--esp-3) var(--esp-4);
   border-radius: var(--raio);
   font-weight: 600;
+  /* Aparece descendo um pouquinho (a animação roda de novo toda vez que a mensagem sai do `hidden`) */
+  animation: descer var(--chegada) var(--solta);
 }
+@keyframes descer { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes subir { from { opacity: 0; transform: translateY(12px); } }
 .mensagem .icone { margin-top: 0.1875rem; }   /* alinha o ícone com a primeira linha do texto */
 .mensagem .botao { align-self: center; margin-left: auto; }   /* "Tentar de novo": no canto direito da mensagem */
 .mensagem--ok { background: var(--ok-fundo); color: var(--ok-texto); }
@@ -375,11 +483,12 @@ select.campo__entrada { cursor: pointer; }
    navegador e passam por cima dela. */
 .atualizacao {
   position: fixed;
-  left: 50%;
+  inset-inline: 0;       /* centralizada pelas margens (e não por transform: a animação de entrada usa o transform) */
+  margin-inline: auto;
   bottom: var(--esp-4);
   z-index: 40;
-  transform: translateX(-50%);
   width: min(calc(100% - 2 * var(--esp-5)), 56rem);
+  animation-name: subir;  /* a faixa vem de baixo, do pé da janela */
   background: var(--rosa-claro);
   color: var(--primaria-forte);
   border: 2px solid var(--primaria);
@@ -434,6 +543,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   border: 1px solid var(--linha);
   border-radius: var(--raio-grande);
   padding: var(--esp-5);
+  box-shadow: var(--sombra-1);   /* a forminha repousa na mesa */
 }
 
 
@@ -471,6 +581,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   z-index: 10;        /* por cima de tudo o que rola por baixo (os indicadores de Vendas criam camadas próprias e, sem isto, passariam na frente) */
   background: var(--superficie);
   border-bottom: 1px solid var(--linha);
+  box-shadow: var(--sombra-1);
 }
 .barra::after {   /* a "costura": tracejado rosa, lembra a linha do carretel da logo */
   content: "";
@@ -509,8 +620,9 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   font-weight: 600;
   text-decoration: none;
   /* A cor do texto muda no mesmo ritmo do marcador: o texto da aba nova não "acende" antes de o fundo rosa chegar */
-  transition: background-color 0.12s, color var(--duracao-marcador) var(--suavizar);
+  transition: background-color var(--medio) var(--solta), color var(--duracao-marcador) var(--suavizar), transform var(--rapido) var(--solta);
 }
+.aba:active { transform: scale(0.97); }
 .aba:not([aria-current="page"]):hover { background: var(--superficie-suave); color: var(--tinta); }   /* a aba atual não ganha este fundo: ela já tem o rosa */
 .aba[aria-current="page"] { color: var(--primaria-forte); }
 
@@ -525,6 +637,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   height: 100%;
   border-radius: var(--raio-pilula);
   background: var(--rosa-claro);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--primaria) 30%, transparent);   /* um fio rosa por dentro: a forma da aba atual, não só a cor */
   transform: translateX(var(--marca-x, 0));
   transition: transform var(--duracao-marcador) var(--suavizar), width var(--duracao-marcador) var(--suavizar);
   pointer-events: none;   /* só enfeite: o clique passa para a aba */
@@ -533,7 +646,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
    (a primeira vez, e quando as letras ou a janela mudam o tamanho das abas). */
 .abas--parado .marcador { transition: none; }
 
-/* Janela estreita (o programa abre a partir de 960 px): o nome do ateliê, que a logo já traz escrito, sai da barra
+/* Janela estreita (o programa abre a partir de 860 px): o nome do ateliê, que a logo já traz escrito, sai da barra
    (continua para o leitor de tela) para as abas e o botão de tema caberem. */
 @media (max-width: 1099px) {
   .barra__nome { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -592,6 +705,16 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* Na tela de Entrada o mesmo par de botões fica solto no canto de cima, à direita (o cartão continua no meio). Vem depois do
    .tema, que diz position: relative. */
 .entrada__tema { position: absolute; top: var(--esp-4); right: var(--esp-5); }
+
+/* Troca de tema sem piscar (redesign): o js/tema.js troca as cores dentro de uma "view transition" do navegador, que tira uma foto
+   da janela, aplica o tema novo e passa de uma imagem para a outra suavemente (300 ms). O par sol/lua fica de fora da foto: ele
+   aparece "ao vivo", para o círculo continuar deslizando como antes. Ao abrir o programa nada disso roda (o js/tema-inicial.js
+   aplica o tema antes de a janela aparecer). */
+.tema { view-transition-name: seletor-tema; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 300ms; animation-timing-function: ease; }
+::view-transition-old(seletor-tema) { display: none; }
+::view-transition-new(seletor-tema) { animation: none; }
 
 
 /* ---------- Controle de Produção: quadro com 4 colunas e os cartões de pedido ---------- */
@@ -734,7 +857,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .indicador__valor { font-family: var(--fonte-titulo); font-size: min(var(--fs-numero), 16cqi); font-weight: 600; line-height: 1.1; }
 .indicador__apoio { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
 
-/* Janela abaixo de 1280 px (o programa abre a partir de 960 px): 5 caixas lado a lado ficariam apertadas, então viram
+/* Janela abaixo de 1280 px (o programa abre a partir de 860 px): 5 caixas lado a lado ficariam apertadas, então viram
    3 em cima e 2 embaixo. A grade passa a ter 6 colunas: cada caixa de cima ocupa 2 e cada caixa de baixo ocupa 3, assim as
    duas linhas ficam completas (sem buraco) e os números voltam a caber grandes. */
 @media (max-width: 1279px) {
@@ -793,7 +916,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .tabela td.tabela__vazio { padding-block: var(--esp-6); color: var(--tinta-suave); text-align: center; }
 /* No canto do título do histórico: a frase com a contagem e o "Limpar filtros". A altura fixa evita que a tabela pule quando o botão aparece. */
 .tabela-topo { display: flex; align-items: center; gap: var(--esp-3); min-height: 2.75rem; }
-/* Os botões da última coluna ("Recibo" e "Cancelar"): lado a lado, encostados à direita. Com a janela estreita (o mínimo é 960 px)
+/* Os botões da última coluna ("Recibo" e "Cancelar"): lado a lado, encostados à direita. Com a janela estreita (o mínimo é 860 px)
    eles passam a ficar um embaixo do outro: sem o `wrap` a tabela não caberia e a tela inteira ganharia rolagem para o lado. */
 .tabela__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-1); }
 
@@ -942,6 +1065,11 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 }
 dialog.dialogo:not([open]) { display: none; }   /* sem isto o "display: grid" acima mostraria o <dialog> fechado (só vale para <dialog>: na prévia o .dialogo é uma <div>) */
 dialog.dialogo::backdrop { background: var(--cortina); }
+/* A janela chega crescendo de 96% (nunca do zero) enquanto o fundo escurece; ao fechar ela some na hora (sair é mais rápido que chegar) */
+dialog.dialogo[open] { animation: chegar-janela 220ms var(--solta); }
+dialog.dialogo[open]::backdrop { animation: escurecer 220ms ease; }
+@keyframes chegar-janela { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+@keyframes escurecer { from { opacity: 0; } }
 .dialogo__acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--esp-3); }
 /* Janela com conteúdo próprio (medidas, materiais): mais larga, e rola por dentro se não couber na altura da tela */
 .dialogo--larga { width: min(100%, 40rem); max-height: calc(100vh - var(--esp-6) * 2); overflow-y: auto; }

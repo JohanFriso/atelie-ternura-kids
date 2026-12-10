@@ -11,6 +11,12 @@
         ],
         "createdAt": "2026-12-10T04:28:23.475Z",
         "reason": "Claude: o <img id=logo-imagem> nasce hidden e sem src de propósito; o js/conta.js põe o blob: da logo do Storage e só então o mostra (Etapa 8)"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "style script",
+        "createdAt": "2026-12-10T04:44:32.860Z",
+        "reason": "Fonte decorativa decidida na Etapa 2 do redesign (no lugar da Intro Script); o DESIGN.md é reescrito no fim da Etapa 4"
       }
     ]
   }

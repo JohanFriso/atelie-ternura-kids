@@ -38,7 +38,11 @@ for (const botao of botoes) {
     } catch {
       // Sem como guardar: o tema vale até fechar o programa.
     }
-    aplicarTema(tema);
+    // Redesign: a troca de cores passa de uma imagem para a outra suavemente (a "view transition" do navegador; as regras de
+    // tempo estão no styles.css, perto do .tema). Sem esse recurso, ou já no tema pedido, a troca é na hora, como antes.
+    const jaEsta = (document.documentElement.dataset.tema === "escuro") === (tema === "escuro");
+    if (document.startViewTransition && !jaEsta) document.startViewTransition(() => aplicarTema(tema));
+    else aplicarTema(tema);
   });
 }
 

@@ -67,6 +67,7 @@ function mostrarTela() {
     else aba.removeAttribute("aria-current");
   }
   posicionarMarcador(true); // o marcador rosa desliza até a aba nova
+  animarChegada(nome);
 
   // Cada tela que busca dados no banco é avisada quando passa a aparecer (só com login: sem ele
   // o banco recusa tudo): Vendas, Produção, Clientes e Minha conta.
@@ -77,6 +78,23 @@ function mostrarTela() {
     mostrarConta();
     mostrarCopia(); // o cartão "Cópia de segurança" fica na mesma tela
   }
+}
+
+// Redesign: o conteúdo da tela que aparece chega subindo 8 px e clareando, um bloco depois do outro (30 ms entre eles). É curto
+// (240 ms, o --chegada do styles.css) porque ela troca de aba muitas vezes por dia. Clicar de novo antes de terminar recomeça do
+// jeito que está, sem pular. O bloco do quadro de Produção só clareia (sem subir): os cartões dele medem a própria posição para
+// deslizar entre as colunas (js/animacoes.js), e o quadro andando junto atrapalharia a medida.
+function animarChegada(nome) {
+  const secao = document.querySelector(`[data-tela="${nome}"]`);
+  const vista = secao.querySelector(":scope > [data-vista]:not([hidden])") ?? secao;
+  const blocos = [...vista.children].filter((bloco) => !bloco.hidden).slice(0, 6); // os de baixo já estão fora da vista
+  blocos.forEach((bloco, ordem) => {
+    for (const animacao of bloco.getAnimations()) if (animacao.id === "chegada") animacao.cancel();
+    const comQuadro = bloco.matches(".quadro") || bloco.querySelector(".quadro");
+    const de = comQuadro ? { opacity: 0 } : { opacity: 0, transform: "translateY(8px)" };
+    const para = comQuadro ? { opacity: 1 } : { opacity: 1, transform: "none" };
+    bloco.animate([de, para], { id: "chegada", duration: 240, delay: ordem * 30, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "backwards" });
+  });
 }
 
 // Clicar numa aba muda o "#" do endereço, e este evento avisa que ele mudou.
