@@ -30,6 +30,46 @@ const valores = {
   vendas: $("#vendas-quantidade"),
   aReceber: $("#vendas-a-receber"),
 };
+
+// Redesign: quando os números mudam (ela trocou o período, ou uma venda nova entrou), cada um CORRE do valor que estava até o novo, em
+// menos de meio segundo. Na primeira vez (e se o número não mudou) ele aparece direto: ela consulta a tela toda hora e não precisa
+// esperar contagem nenhuma. `mostrado` guarda o número que está na tela (centavos, ou a quantidade de vendas); `alvo`, onde vai parar.
+const DURACAO_DA_CONTAGEM = 450;
+const mostrado = {};
+const alvo = {};
+const contagens = {}; // o pedido de quadro (requestAnimationFrame) de cada número que está correndo
+
+function escreverNumero(chave, numero, formatar) {
+  cancelAnimationFrame(contagens[chave]);
+  alvo[chave] = numero;
+  const de = mostrado[chave];
+  if (de === undefined || de === numero) {
+    mostrado[chave] = numero;
+    valores[chave].textContent = formatar(numero);
+    return;
+  }
+  const inicio = performance.now();
+  const passo = (agora) => {
+    const t = Math.min(1, (agora - inicio) / DURACAO_DA_CONTAGEM);
+    const andou = 1 - (1 - t) ** 3; // começa rápido e chega devagar
+    mostrado[chave] = t < 1 ? Math.round(de + (numero - de) * andou) : numero; // se ela mudar de novo no meio, o próximo parte daqui
+    valores[chave].textContent = formatar(mostrado[chave]);
+    if (t < 1) contagens[chave] = requestAnimationFrame(passo);
+  };
+  contagens[chave] = requestAnimationFrame(passo);
+}
+
+// Para as contagens que estão correndo. `terminar`: escreve já o número final (antes de imprimir o relatório, que lê a tela).
+function pararContagens(terminar) {
+  for (const chave of Object.keys(contagens)) {
+    cancelAnimationFrame(contagens[chave]);
+    if (terminar && alvo[chave] !== undefined) {
+      mostrado[chave] = alvo[chave];
+      valores[chave].textContent = chave === "vendas" ? String(alvo[chave]) : formatarReais(alvo[chave]);
+    }
+  }
+}
+
 const tituloDoHistorico = $("#vendas-titulo-historico");
 const historico = $("#vendas-historico");
 const contagem = $("#vendas-contagem"); // "5 vendas, 1 cancelada." ou, com filtro, "Mostrando 2 de 5 vendas."
@@ -118,6 +158,7 @@ function semTabela(frase) {
 // Deixa os 5 números em "—" e põe uma frase no lugar do histórico.
 function esvaziar(frase) {
   naTela = null;
+  pararContagens(false); // senão uma contagem no meio escreveria por cima do "—"
   for (const valor of Object.values(valores)) valor.textContent = "—";
   semTabela(frase);
   ajustarBotaoDoRelatorio();
@@ -146,11 +187,11 @@ async function carregar() {
 
 // Escreve os 5 números e a tabela. O banco devolve reais (350, 80.5); a tela trabalha em centavos (formatos.js).
 function desenhar(dados) {
-  valores.faturamento.textContent = formatarReais(centavos(dados.faturamento));
-  valores.lucro.textContent = formatarReais(centavos(dados.lucro));
-  valores.materiais.textContent = formatarReais(centavos(dados.materiais));
-  valores.vendas.textContent = String(dados.vendas);
-  valores.aReceber.textContent = formatarReais(centavos(dados.a_receber));
+  escreverNumero("faturamento", centavos(dados.faturamento), formatarReais);
+  escreverNumero("lucro", centavos(dados.lucro), formatarReais);
+  escreverNumero("materiais", centavos(dados.materiais), formatarReais);
+  escreverNumero("vendas", dados.vendas, String);
+  escreverNumero("aReceber", centavos(dados.a_receber), formatarReais);
   if (dados.historico.length) historico.replaceChildren(tabela(dados.historico));
   else semTabela("Nenhuma venda neste período.");
   ajustarBotaoDoRelatorio(); // já há números à vista (o `naTela` foi marcado por quem chamou)
@@ -373,6 +414,7 @@ function linha(venda) {
 // HTML), a frase da contagem e as linhas da tabela na ordem da tela (com os filtros que estiverem ligados).
 botaoRelatorio.addEventListener("click", () => {
   if (naTela === null) return;
+  pararContagens(true); // o relatório leva os números finais, nunca um do meio da contagem
   const [de, ate] = naTela.split("|");
   tela.imprimindo(botaoRelatorio, () =>
     imprimirRelatorio({
@@ -462,5 +504,6 @@ export function resetarVendas() {
   marcarCampo(campoAte, false);
   mostrarResultados(true);
   esvaziar("Carregando…");
+  for (const chave of Object.keys(mostrado)) delete mostrado[chave]; // a próxima pessoa vê os números dela aparecerem direto, sem contagem
   tela.limparAviso();
 }

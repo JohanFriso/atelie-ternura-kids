@@ -31,9 +31,19 @@ function aplicarTema(tema) {
   }
 }
 
+// Redesign: o ícone escolhido gira para o lugar. O sol dá um quarto de volta (os raios giram), a lua balança de lado. Começam pequenos
+// e crescem. Só no clique que troca de tema (clicar no que já está valendo não faz nada). Um clique no meio do giro começa outro.
+function girarIcone(botao, tema) {
+  const icone = botao.querySelector(".icone");
+  const css = getComputedStyle(document.documentElement);
+  const de = tema === "escuro" ? "rotate(-40deg) scale(0.6)" : "rotate(-90deg) scale(0.6)";
+  icone?.animate([{ transform: de }, { transform: "none" }], { duration: parseFloat(css.getPropertyValue("--duracao-marcador")), easing: css.getPropertyValue("--solta").trim() });
+}
+
 for (const botao of botoes) {
   botao.addEventListener("click", () => {
     const tema = botao.dataset.temaBotao;
+    if (botao.getAttribute("aria-pressed") !== "true") girarIcone(botao, tema);
     try {
       localStorage.setItem(CHAVE_DO_TEMA, tema);
     } catch {

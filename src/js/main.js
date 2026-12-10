@@ -41,6 +41,7 @@ function posicionarMarcador(deslizar) {
   }
   // A primeira medida e os ajustes de tamanho acontecem "parados": o marcador aparece já no lugar certo, sem deslizar.
   const parado = !deslizar || !marcadorColocado;
+  if (!parado) costurar(Math.sign(atual.offsetLeft - parseFloat(grupoDasAbas.style.getPropertyValue("--marca-x"))));
   if (parado) grupoDasAbas.classList.add("abas--parado");
   grupoDasAbas.style.setProperty("--marca-x", `${atual.offsetLeft}px`);
   grupoDasAbas.style.setProperty("--marca-largura", `${atual.offsetWidth}px`);
@@ -50,6 +51,24 @@ function posicionarMarcador(deslizar) {
   }
   marcadorColocado = true;
 }
+// A costura (o tracejado rosa embaixo da barra) dá dois pontos na direção da aba nova, como a agulha andando: `direcao` 1 = para a
+// direita, -1 = para a esquerda, 0 = não anda. Anima só a posição do desenho do tracejado (uma faixa de 3 px). Se ela trocar de aba no
+// meio, a costura continua de onde está, sem pular: lê a posição de agora antes de começar o passo novo.
+const barra = document.querySelector(".barra");
+const PONTO_DA_COSTURA = 18; // um ponto + um vão, em px: o mesmo 10px + 8px do repeating-linear-gradient do .barra::after
+let passoDaCostura = null;
+function costurar(direcao) {
+  if (!direcao || !barra) return;
+  const de = (parseFloat(getComputedStyle(barra, "::after").backgroundPositionX) || 0) % PONTO_DA_COSTURA; // o desenho se repete a cada ponto
+  passoDaCostura?.cancel();
+  const css = getComputedStyle(document.documentElement);
+  passoDaCostura = barra.animate(
+    [{ backgroundPosition: `${de}px 0, 0 0` }, { backgroundPosition: `${de + direcao * 2 * PONTO_DA_COSTURA}px 0, 0 0` }],
+    { duration: parseFloat(css.getPropertyValue("--duracao-marcador")), easing: css.getPropertyValue("--suavizar").trim(), pseudoElement: "::after", fill: "forwards" },
+    // fill "forwards": a costura fica onde o passo terminou (sem voltar ao zero, o que daria um pulinho se o passo começou no meio)
+  );
+}
+
 // As abas mudam de tamanho sem ela clicar em nada: quando o programa aparece depois do login (antes elas estavam escondidas e
 // mediam zero) e quando a fonte do programa termina de carregar. Nesses casos o marcador acompanha na hora, sem deslizar.
 new ResizeObserver(() => posicionarMarcador(false)).observe(grupoDasAbas);

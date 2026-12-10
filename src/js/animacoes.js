@@ -2,6 +2,8 @@
 // ser criado CHEGA aparecendo aos poucos e o corpo do cartão ABRE e FECHA quando ela usa a setinha de minimizar. (Os outros
 // movimentos do programa, o fundo rosa das abas e o círculo do tema, são só CSS: veja .marcador e .tema no styles.css.)
 //
+// Ao chegar na coluna nova, o cartão dá um brilho rápido na cor dela; na coluna Entregue, solta também uns confeitos (redesign).
+//
 // O deslize usa uma técnica chamada FLIP. O quadro é desenhado de novo do zero a cada mudança, então os cartões já nascem no lugar
 // certo; para parecer que andaram, fazemos assim:
 //   1) ANTES de desenhar, anotamos onde cada cartão está (anotarPosicoes);
@@ -84,7 +86,53 @@ function deslizar(cartao, dx, dy, mudouDeColuna) {
   // Quem muda de coluna passa por cima dos outros cartões, que também estão deslizando (uns para cima, outros para baixo).
   if (mudouDeColuna) cartao.classList.add("pedido--viajando");
   const animacao = cartao.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }], tempo("--suavizar"));
-  animacao.onfinish = () => cartao.classList.remove("pedido--viajando");
+  animacao.onfinish = () => {
+    cartao.classList.remove("pedido--viajando");
+    if (!mudouDeColuna) return;
+    // Chegou na coluna nova: um brilho rápido na cor dela. E, se a coluna é a Entregue, uma chuvinha de confeitos (o momento de festa).
+    brilhar(cartao);
+    if (cartao.closest("[data-etapa]")?.dataset.etapa === "entregue") soltarConfeitos(cartao);
+  };
+}
+
+// O brilho: um anel na cor da coluna (o ::after do cartão, no styles.css) acende e apaga uma vez. Só a transparência dele é animada,
+// que é leve. Se o cartão for desenhado de novo no meio, o brilho some junto com o cartão velho.
+function brilhar(cartao) {
+  cartao.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 0 }], { duration: 900, easing: "ease-out", pseudoElement: "::after" });
+}
+
+// Os confeitos: 9 bolinhas e tirinhas nas cores da paleta saem do alto do cartão, sobem um pouco, caem e somem (cerca de 1 segundo).
+// Ficam numa camada à parte, presa à janela (position: fixed), para nenhuma coluna cortá-las; a camada é apagada no fim.
+// Sorteio fixo (não aleatório): a festa é sempre bonita do mesmo jeito.
+const CORES_DOS_CONFEITOS = ["--rosa", "--menta", "--lima", "--lilas", "--primaria"]; // sem o manteiga: sobre o cartão branco ele sumia
+const VOO_DOS_CONFEITOS = [
+  [-70, -60, -200], [-45, -85, 160], [-20, -70, -120], [5, -95, 220], [30, -75, -180],
+  [55, -90, 140], [80, -55, -240], [-60, -40, 200], [65, -45, -150],
+]; // [para o lado, para cima, giro em graus] de cada um
+
+function soltarConfeitos(cartao) {
+  const { left, top, width } = cartao.getBoundingClientRect();
+  const camada = document.createElement("div");
+  camada.className = "festa";
+  camada.setAttribute("aria-hidden", "true");
+  camada.style.setProperty("left", `${left + width / 2}px`);
+  camada.style.setProperty("top", `${top + 16}px`);
+  const voos = VOO_DOS_CONFEITOS.map(([x, y, giro], i) => {
+    const confeito = document.createElement("span");
+    confeito.className = i % 3 === 1 ? "festa__confeito festa__confeito--tira" : "festa__confeito";
+    confeito.style.setProperty("background", `var(${CORES_DOS_CONFEITOS[i % CORES_DOS_CONFEITOS.length]})`);
+    camada.append(confeito);
+    return confeito.animate(
+      [
+        { transform: "translate(0, 0) rotate(0deg) scale(0.4)", opacity: 1 },
+        { transform: `translate(${x}px, ${y}px) rotate(${giro / 2}deg) scale(1)`, opacity: 1, offset: 0.4, easing: "ease-in" },
+        { transform: `translate(${x * 1.3}px, ${y + 110}px) rotate(${giro}deg) scale(0.9)`, opacity: 0 },
+      ],
+      { duration: 950 + (i % 4) * 60, easing: "cubic-bezier(0.23, 1, 0.32, 1)" },
+    ).finished;
+  });
+  document.body.append(camada);
+  Promise.allSettled(voos).then(() => camada.remove());
 }
 
 // O pedido novo: começa transparente, um pouco menor e mais para baixo, e chega ao lugar dele (curva de quem ENTRA na tela).

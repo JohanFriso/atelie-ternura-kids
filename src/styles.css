@@ -338,6 +338,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Redesign: o "+" dos botões de criar (Novo pedido, Nova cliente, Adicionar criança, material) dá um quarto de volta com o mouse em cima */
+.botao > .icone:has(use[href="#i-mais"]) { transition: transform var(--medio) var(--solta); }
+.botao:hover:not(:disabled, [aria-disabled="true"]) > .icone:has(use[href="#i-mais"]) { transform: rotate(90deg); }
 
 
 /* ---------- Botões ---------- */
@@ -547,6 +550,13 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   white-space: nowrap;
 }
 .selo--ok { background: var(--ok-fundo); color: var(--ok-texto); }
+/* O "Pago" da Produção leva a marquinha de certo (redesign). No pedido que ACABOU de ser quitado, o selo chega com um estalo (cresce
+   um pouco além e volta) e a marquinha se desenha, traço por traço; o js/producao.js liga o selo--estalo só nesse desenho. */
+.selo > .icone { width: 1em; height: 1em; margin-right: 0.25em; stroke-width: 3; }
+.selo--estalo { animation: estalo 420ms var(--solta) both; }
+.selo--estalo > .icone { stroke-dasharray: 24; animation: desenhar-certo 360ms var(--solta) 180ms backwards; }
+@keyframes estalo { 0% { opacity: 0; transform: scale(0.5); } 55% { opacity: 1; transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes desenhar-certo { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
 .selo--aviso { background: var(--aviso-fundo); color: var(--aviso-texto); }
 .selo--erro { background: var(--erro-fundo); color: var(--erro-texto); }
 
@@ -646,6 +656,22 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
    rosa, o pistache no fim menta (sobre o lilás ele virava um cáqui barrento). */
 .entrada__vitrine::before { width: 9rem; height: 9rem; top: -2.5rem; left: -2.5rem; background: var(--manteiga); opacity: 0.75; }
 .entrada__vitrine::after { width: 6rem; height: 6rem; bottom: -1.5rem; right: 2.5rem; background: var(--lima); opacity: 0.6; }
+/* Redesign: os dois confeitos flutuam bem devagar, indo e voltando (14 s e 18 s). Só existem enquanto a tela de Entrar está à vista
+   (escondida, a animação para), não têm desfoque e só o transform anda: o navegador faz isso sem redesenhar a vitrine. */
+.entrada__vitrine::before { animation: flutuar-manteiga 14s ease-in-out infinite alternate; }
+.entrada__vitrine::after { animation: flutuar-pistache 18s ease-in-out infinite alternate; }
+@keyframes flutuar-manteiga { to { transform: translate(1.75rem, 1.25rem) scale(1.06); } }
+@keyframes flutuar-pistache { to { transform: translate(-2rem, -1.5rem) scale(0.94); } }
+/* O formulário chega em sequência, um pouco depois do palco: título, frase, e-mail, senha, botão e a frase de ajuda, 60 ms um do
+   outro. Só esses: um aviso ou erro que aparece depois (no meio dos campos) não espera ninguém. */
+.entrada__cartao > :where(.entrada__titulo, .centralizado, .campo, #botao-entrar) { animation: subir-leve 380ms var(--solta) backwards; }
+.entrada__cartao > .entrada__titulo { animation-delay: 140ms; }
+.entrada__cartao > .entrada__titulo + .centralizado { animation-delay: 200ms; }
+.entrada__cartao > .campo:nth-of-type(1) { animation-delay: 260ms; }
+.entrada__cartao > .campo:nth-of-type(2) { animation-delay: 320ms; }
+.entrada__cartao > #botao-entrar { animation-delay: 380ms; }
+.entrada__cartao > #botao-entrar + .centralizado { animation-delay: 440ms; }
+@keyframes subir-leve { from { opacity: 0; transform: translateY(8px); } }
 .entrada__prato {
   display: grid;
   place-items: center;
@@ -926,6 +952,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .coluna--alvo { outline: 3px dashed var(--primaria); outline-offset: -3px; background: var(--rosa-claro); }
 
 .pedido {
+  position: relative;   /* o anel do brilho (::after, abaixo) se mede pelo cartão */
   display: grid;
   gap: 0;   /* o espaço entre o topo, a data e o corpo vem das margens e do recuo deles (abaixo): se viesse da grade, sobraria uma faixa quando o corpo some */
   padding: var(--esp-4);
@@ -945,6 +972,22 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* Cartão que muda de coluna, enquanto desliza (a classe é ligada e desligada pelo js/animacoes.js): passa por cima dos outros cartões,
    que também estão se mexendo. O cartão é item de uma grade, então o z-index vale sem precisar de position. */
 .pedido--viajando { z-index: 2; box-shadow: var(--sombra-2); transition: none; }   /* levantado enquanto viaja de uma bandeja para a outra (a sombra entra de uma vez: animá-la redesenharia o cartão durante o deslize) */
+/* Brilho de chegada (redesign): quando o cartão termina de deslizar para outra coluna, este anel na cor dela acende e apaga uma vez.
+   Quem acende é o js/animacoes.js (brilhar), animando só a transparência: o anel já está desenhado, parado e invisível. */
+.pedido::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--cor-etapa, var(--rosa)), 0 0 22px 4px color-mix(in srgb, var(--cor-etapa, var(--rosa)) 65%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+/* Confeitos (redesign): quando um pedido chega em Entregue, o js/animacoes.js (soltarConfeitos) cria esta camada presa à janela, com
+   9 bolinhas e tirinhas que voam do alto do cartão e somem. A camada é apagada no fim. */
+.festa { position: fixed; z-index: 20; width: 0; height: 0; pointer-events: none; }
+.festa__confeito { position: absolute; left: -0.375rem; top: -0.375rem; width: 0.75rem; height: 0.75rem; border-radius: 50%; }
+.festa__confeito--tira { width: 0.4375rem; height: 1rem; border-radius: var(--raio-pilula); }
 /* Redesign: o selo do prazo ("No prazo", "Atrasado") fica numa linha só dele, embaixo do nome. Ao lado do nome ele apertava a linha e,
    com 4 colunas, nomes de duas palavras quebravam em uns cartões e não em outros (as datas de entrega ficavam desalinhadas). */
 .pedido__topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-1) var(--esp-2); align-items: start; }

@@ -47,6 +47,7 @@ const CHAVE_DOS_MINIMIZADOS = "ternura-cartoes-minimizados"; // onde, neste comp
 const minimizados = lerMinimizados(); // os pedidos com o cartão minimizado (veja "Minimizar o cartão", mais abaixo)
 let gravacoes = 0; // sobe a cada gravação que deu certo: uma busca que estava a caminho ficou velha e é refeita
 let pedidoNovo = null; // o número do pedido que ela acabou de criar: quando o cartão dele aparecer no quadro, ele chega com animação
+let recemQuitado = null; // o pedido que ela acabou de marcar como quitado: o "Pago" dele chega com um estalo (só no próximo desenho)
 let posicoesDeAntes = null; // onde os cartões estavam antes do último desenho do quadro, até a animação deles começar (js/animacoes.js)
 
 const novoPedido = iniciarNovoPedido(tela, (nomeDaCrianca, idDoPedido) => {
@@ -112,6 +113,7 @@ function desenharQuadro() {
   // duas vezes seguidas, vale o lugar de antes do PRIMEIRO desenho: o do segundo já é o lugar novo.
   posicoesDeAntes ??= anotarPosicoes(quadro);
   quadro.replaceChildren(...ETAPAS.map(coluna));
+  recemQuitado = null; // o estalo do "Pago" acontece uma vez só
   // A animação começa um instante depois, quando quem chamou esta função já terminou o que tinha a fazer. Por exemplo, levar o teclado
   // ao botão do cartão: se o cartão foi parar fora da janela, é esse foco que rola a página até ele, e o deslize já conta com isso.
   queueMicrotask(() => {
@@ -193,7 +195,7 @@ function cartao(pedido) {
         "dl",
         { class: "pedido__valores" },
         h("div", {}, h("dt", {}, "Valor total"), h("dd", {}, formatarReais(centavos(pedido.valor_total)))),
-        h("div", {}, h("dt", {}, "Falta pagar"), h("dd", {}, falta > 0 ? formatarReais(falta) : h("span", { class: "selo selo--ok" }, "Pago"))),
+        h("div", {}, h("dt", {}, "Falta pagar"), h("dd", {}, falta > 0 ? formatarReais(falta) : seloPago(pedido))),
       ),
       falta > 0
         ? h(
@@ -243,6 +245,12 @@ function cartao(pedido) {
 }
 
 // "Voltar" (passo -1) e "Avançar" (passo +1). Na primeira e na última coluna um deles fica desativado.
+// O selo "Pago", com a marquinha de certo. No pedido que ACABOU de ser quitado ele chega com um estalo e a marquinha se desenha (selo--estalo no
+// styles.css); nos outros, aparece parado.
+function seloPago(pedido) {
+  return h("span", { class: pedido.id === recemQuitado ? "selo selo--ok selo--estalo" : "selo selo--ok" }, icone("check"), "Pago");
+}
+
 function botaoMover(pedido, indice, passo) {
   const alvo = ETAPAS[indice + passo]; // sem alvo = não há para onde ir
   const voltar = passo < 0;
@@ -389,6 +397,7 @@ async function quitar(pedido) {
     async () => {
       await esperar(banco.from("pagamentos").insert({ pedido_id: pedido.id, valor: emReais(falta), tipo: "quitacao" }));
       pedido.pagamentos.push({ valor: emReais(falta) });
+      recemQuitado = pedido.id; // o próximo desenho mostra o "Pago" chegando com um estalo
     },
     true,
   );

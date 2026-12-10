@@ -341,6 +341,18 @@ O programa sempre anima, mesmo com os efeitos do Windows desligados: decisão re
 
 Pontuais: janela 220ms (sobe 8px, de 0,96; fecha na hora); troca de tema 300ms; Entrada: palco 560ms, prato 620ms (+80ms), frase "se escreve" 900ms (+260ms); "Abrindo…" só aparece após 0,5s.
 
+Momentos (segunda rodada de animações, pedida pelo Johan; todos só com `transform` e `opacity`, sem desfoque):
+- **Brilho de chegada:** o cartão que termina de deslizar para outra coluna acende um anel na cor dela (`.pedido::after`), 900ms, uma vez.
+- **Confeitos:** ao chegar em Entregue, 9 bolinhas e tirinhas (rosa, menta, pistache, lilás, framboesa) voam do alto do cartão e somem (~1s), numa camada presa à janela (`.festa`). É o único momento de festa: raro, por isso não cansa.
+- **"Pago" com estalo:** o selo do pedido recém-quitado cresce além e volta (420ms) e a marquinha de certo se desenha (360ms, +180ms). Nos outros pedidos o selo aparece parado.
+- **Sol/lua:** o ícone escolhido gira para o lugar (sol um quarto de volta, lua balança), `--duracao-marcador`.
+- **Costura:** ao trocar de aba, o tracejado anda dois pontos na direção da aba nova, no ritmo do marcador; interrompida, continua de onde está.
+- **Números de Vendas:** quando mudam, correm do valor de antes até o novo (450ms, chegando devagar). Na primeira vez aparecem direto. O relatório sempre leva o número final.
+- **Entrada:** o formulário chega em sequência (título, frase, campos, botão, ajuda; 60ms entre eles, a partir de 140ms); os dois confeitos da vitrine flutuam indo e voltando (14s e 18s), só enquanto a tela está à vista.
+- **"+":** nos botões de criar, o "+" dá um quarto de volta com o mouse em cima (`--medio`).
+
+Não fazer (avaliado e recusado): bolinhas com desfoque se mexendo sem parar atrás das telas de trabalho (pesa no notebook e distrai dos números); selo "No prazo" mexendo com o mouse (parece botão); linha da tabela subindo com o mouse (foge do cursor); cascata ao filtrar clientes (a busca responde na hora).
+
 ## Do's and Don'ts
 
 ### Do:
