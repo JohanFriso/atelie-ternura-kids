@@ -61,7 +61,7 @@ Diário do redesign pedido no [PROMPT_REDESIGN.md](PROMPT_REDESIGN.md). Branch: 
 | Impeccable `audit` e `polish` | Revisor separado, capturas das 5 telas nos 2 temas | Nota ~18/20. Corrigidos: seletor de tema encostando no palco em 150%, faixa da ficha cortando a bolinha, título fora do centro na faixa da Minha conta, palavra sozinha na última linha (`8d95c92`). "Cartões dentro de bandeja" acusado pelo detector é a própria direção |
 | Acessibilidade e usabilidade (`audit-as-a11y-eng`, `audit-as-ux-eng`, `web-design-guidelines`) | Revisor separado, lendo o diff do redesign | A11y: nada a corrigir (estado "gravando" sempre some, rodinha escondida do leitor de tela, ordem do Tab certa). UX: o item da lista de clientes subia e fugia do cursor, e um aperto perto da borda podia não abrir a ficha: não sobe mais. Guias: a frase cursiva ficava recortada nas pontas depois da animação: corrigido (`8d95c92`) |
 | Testes automáticos | `package.json` | O projeto não tem script de teste nem de lint (só `tauri`): a conferência das funções foi pelas interações acima e pela lista "O que você deve testar" |
-| Console | Durante todos os testes | Sem erros (o aviso de "transição pulada" foi silenciado em `9c4e1b0`) |
+| Console | Percurso completo no código final: Entrada, login, as 4 abas, tema 2×, editor da logo (setas e Centralizar), ficha de uma cliente | Sem erros do programa (só o `favicon.ico` que o navegador de teste pede sozinho; no programa ele não existe). O aviso de "transição pulada" foi silenciado em `9c4e1b0`. O editor da logo segue funcionando depois da mudança nos cartões da Minha conta |
 
 ## O que falta
 
@@ -96,5 +96,6 @@ Rode o programa a partir da branch (`npm run tauri dev`, com o programa instalad
 6. **Minha conta:** duas colunas, com o cartão "Cópia de segurança" e a versão na direita (no teste do navegador eles não aparecem). Escolha e ajuste uma logo, depois salve.
 7. **Tamanhos:** mude a escala do Windows para 125% e depois 150% (Configurações → Sistema → Tela), e diminua a janela até o mínimo. Nada deve ficar cortado nem com rolagem para o lado. Em 150%, veja se a janela abre maior que a tela. Se abrir, me peça a opção de abrir maximizada.
 8. **Novo pedido / Nova cliente:** as janelas abrem com o leve crescer, e o Esc fecha.
+9. **Velocidade:** troque de aba várias vezes e abra a Minha conta logo depois de entrar. Se alguma troca der um engasgo visível, me avise. No teste sem placa de vídeo, a primeira abertura da Minha conta ainda é um pouco mais lenta que antes (~90–160 ms contra ~50 ms); no PC dela, com placa de vídeo, deve ser menos.
 
 Se algo estiver estranho, anote a tela, o tema e o tamanho da janela.

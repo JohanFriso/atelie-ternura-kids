@@ -20,6 +20,12 @@
         "value": "style script",
         "createdAt": "2026-12-10T04:44:32.860Z",
         "reason": "Fonte decorativa decidida na Etapa 2 do redesign (no lugar da Intro Script); o DESIGN.md é reescrito no fim da Etapa 4"
+      },
+      {
+        "rule": "design-system-font-size",
+        "value": "1rem",
+        "createdAt": "2026-12-10T05:39:14.869Z",
+        "reason": "Rótulo do botão pequeno (.botao--pequeno), valor da versão 0.2.3 anterior ao redesign"
       }
     ]
   }

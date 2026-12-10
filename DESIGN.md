@@ -3,6 +3,9 @@ name: Ateliê Ternura Kids
 description: Programa de Windows do ateliê de vestidos infantis. Sistema visual do redesign "mesa de doces de festa infantil", tirado do código entregue (src/styles.css).
 colors:
   papel: "#FFFAEC"
+  vitrine-escuro-ameixa: "#6B3552"
+  vitrine-escuro-uva: "#4E3866"
+  vitrine-escuro-hortela: "#1F5248"
   superficie: "#FFFFFF"
   superficie-suave: "#FBF1EA"
   linha: "#EBDCD3"
@@ -321,7 +324,7 @@ Mensagem: ícone + frase 600 no par de estado, `raio`, chega descendo 6px. Selo:
 
 ### Textura e assinatura
 - **Toalha:** `--confeitos` (4 gradientes radiais pastel, sem blur) + `--poa` (bolinha de 1,5px a cada 22px) numa camada fixa atrás de tudo. A camada tem `will-change: transform` (desenhada uma vez). As faixas coloridas no alto dos cartões (Minha conta, ficha da cliente) são uma camada lisa (`::before`), nunca gradiente: medido, gradiente em cartão alto pesa muito para desenhar.
-- **Vitrine da Entrada:** gradiente rosa → lilás → menta (versão funda no escuro) com poá, dois confeitos parados (manteiga e pistache) e o prato branco com costura tracejada.
+- **Vitrine da Entrada:** gradiente rosa → lilás → menta (versão funda no escuro: `vitrine-escuro-ameixa` #6B3552 → `vitrine-escuro-uva` #4E3866 → `vitrine-escuro-hortela` #1F5248, só nesse gradiente) com poá, dois confeitos parados (manteiga e pistache) e o prato branco com costura tracejada.
 - **Costura:** tracejado rosa sob a barra (10px de ponto, 8px de vão) e nas ações do cartão.
 
 ### Movimento
