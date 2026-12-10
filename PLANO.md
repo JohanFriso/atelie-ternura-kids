@@ -144,7 +144,7 @@ O sistema é um programa de Windows feito com Tauri, com os dados e o login no S
 - **No meu computador** (onde o programa é desenvolvido): Node.js, Rust, as ferramentas de compilação C++ do Visual Studio e o Tauri. Tudo grátis.
 - **No computador da minha mãe:** só o instalador final do programa. O Windows mostra o aviso de "aplicativo desconhecido" na primeira instalação, e basta clicar em "Executar mesmo assim".
 
-**Atualizações:** quando eu lançar uma versão nova no GitHub, o programa dela avisa e se atualiza sozinho.
+**Atualizações:** quando eu lançar uma versão nova no GitHub, o programa dela **avisa** (uma faixa no pé da janela, com o botão "Atualizar agora") e, **na primeira vez do dia em que ela abrir o programa**, **se atualiza sozinho** e mostra um aviso na tela (a atualização sozinha vale a partir da versão 0.2.3).
 
 ## Perguntas em aberto
 
