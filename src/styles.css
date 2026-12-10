@@ -617,8 +617,10 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   z-index: -1;
   border-radius: 50%;
 }
-.entrada__vitrine::before { width: 9rem; height: 9rem; top: -2.5rem; right: -2rem; background: var(--manteiga); opacity: 0.75; }
-.entrada__vitrine::after { width: 6rem; height: 6rem; bottom: -1.5rem; left: 2rem; background: var(--lima); opacity: 0.6; }
+/* Os confeitos ficam nos cantos de FORA do palco (cortados pela curva dele, não pela divisa com o formulário): o manteiga no canto
+   rosa, o pistache no fim menta (sobre o lilás ele virava um cáqui barrento). */
+.entrada__vitrine::before { width: 9rem; height: 9rem; top: -2.5rem; left: -2.5rem; background: var(--manteiga); opacity: 0.75; }
+.entrada__vitrine::after { width: 6rem; height: 6rem; bottom: -1.5rem; right: 2.5rem; background: var(--lima); opacity: 0.6; }
 .entrada__prato {
   display: grid;
   place-items: center;
@@ -658,7 +660,9 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* Janela bem baixa (notebook com o Windows em 150%): o palco ocupa a altura toda e o sol/lua iria por cima do título "Entrar";
    ele passa para o canto da esquerda, em cima da vitrine (que é só enfeite). */
 @media (max-height: 560px) and (min-width: 760px) {
-  .entrada .entrada__tema { top: var(--esp-2); left: var(--esp-4); right: auto; }   /* .entrada na frente: ganha da regra do .entrada__tema, que vem mais abaixo */
+  /* No canto direito, sobre a ponta vazia do formulário (o título "Entrar" é centralizado); à esquerda ele cobria o confeito da vitrine.
+     .entrada na frente: ganha da regra do .entrada__tema, que vem mais abaixo. */
+  .entrada .entrada__tema { top: var(--esp-2); right: var(--esp-4); left: auto; }
   .entrada__palco .entrada__cartao { gap: var(--esp-2); padding-block: var(--esp-4); }
 }
 /* Janela estreita (só no navegador de teste: o programa abre a partir de 860 px): a vitrine sai e a logo volta para o cartão */
@@ -911,7 +915,11 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* Cartão que muda de coluna, enquanto desliza (a classe é ligada e desligada pelo js/animacoes.js): passa por cima dos outros cartões,
    que também estão se mexendo. O cartão é item de uma grade, então o z-index vale sem precisar de position. */
 .pedido--viajando { z-index: 2; box-shadow: var(--sombra-2); }   /* levantado enquanto viaja de uma bandeja para a outra */
-.pedido__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); }
+/* Redesign: o selo do prazo ("No prazo", "Atrasado") fica numa linha só dele, embaixo do nome. Ao lado do nome ele apertava a linha e,
+   com 4 colunas, nomes de duas palavras quebravam em uns cartões e não em outros (as datas de entrega ficavam desalinhadas). */
+.pedido__topo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--esp-1) var(--esp-2); align-items: start; }
+.pedido__topo > .selo { grid-column: 1; grid-row: 2; justify-self: start; }
+.pedido__topo > .pedido__minimizar { grid-column: 2; grid-row: 1; }
 .pedido__nome { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--fonte-titulo); font-size: var(--fs-destaque); font-weight: 600; line-height: 1.2; }   /* ocupa o que sobra da linha (o selo e a setinha ficam à direita); nome comprido quebra em vez de empurrar os dois */
 .pedido__entrega { margin-top: var(--esp-3); font-weight: 700; }   /* a data de entrega é o dado mais importante depois do nome */
 /* O corpo: tudo o que vem depois da data de entrega, que a setinha do alto esconde. O espaço de cima é recuo DELE (e não da grade do cartão) para
@@ -930,6 +938,22 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .pedido__valores dt { font-size: var(--fs-pequeno); color: var(--tinta-suave); }
 .pedido__valores dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pedido__materiais summary { cursor: pointer; font-weight: 600; }
+/* Redesign: o triângulo do navegador (▶) nos "Materiais" e "Ver medidas" destoava dos ícones de traço e ficava branco no tema
+   escuro. Vira uma setinha desenhada com borda (sem imagem: a CSP não deixa usar "data:"), que gira ao abrir. */
+:is(.pedido__materiais, .crianca__medidas) > summary { list-style: none; display: flex; align-items: center; gap: var(--esp-2); min-height: 2.75rem; }
+:is(.pedido__materiais, .crianca__medidas) > summary::-webkit-details-marker { display: none; }
+:is(.pedido__materiais, .crianca__medidas) > summary::before {
+  content: "";
+  flex: none;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-inline: 0.15rem;
+  border-right: 2px solid var(--primaria);
+  border-bottom: 2px solid var(--primaria);
+  transform: rotate(-45deg);
+  transition: transform var(--rapido) var(--solta);
+}
+:is(.pedido__materiais, .crianca__medidas)[open] > summary::before { transform: rotate(45deg); }
 .pedido__materiais ul { margin: var(--esp-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--esp-1); font-size: var(--fs-pequeno); }
 .pedido__materiais li { display: flex; justify-content: space-between; gap: var(--esp-2); font-variant-numeric: tabular-nums; }
 .pedido__acoes {
@@ -1069,6 +1093,14 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 
 /* Lista de clientes: cada uma é um botão inteiro (clicar abre a ficha). Em janela larga, vários por linha. */
 .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(26rem, 1fr)); gap: var(--esp-3); margin: 0; padding: 0; list-style: none; }   /* 26rem: o nome precisa de espaço; num notebook (1366 px) ficam 3 por linha */
+/* Redesign: as clientes ficam numa bandeja lilás (as áreas do programa são bandejas). Lilás, e não rosa, porque o item fica rosa ao
+   passar o mouse. A lista começa vazia e o js a enche: sem nenhuma cliente (ou busca sem resultado), não aparece bandeja vazia. */
+[data-tela="clientes"] .lista:not(:empty) {
+  padding: var(--esp-3);
+  border: 1px solid color-mix(in srgb, var(--lilas) 40%, transparent);
+  border-radius: var(--raio-grande);
+  background: var(--bandeja-lilas);
+}
 .lista__item {
   display: flex;
   align-items: center;
@@ -1178,6 +1210,10 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 }
 .conta__principal > .cartao:first-child { --cor: var(--lilas); }
 #cartao-copia { --cor: var(--menta); }
+/* A faixa da cor do cartão no alto, atrás do título (como a ficha da cliente), em vez do cartão branco direto no chão */
+[data-tela="conta"] .cartao {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cor, var(--rosa)) 22%, var(--superficie)) 0 4rem, var(--superficie) 4rem);
+}
 
 /* ---------- Minha conta: a identidade do ateliê e o quadro da logo (Etapa 8) ---------- */
 /* O quadro é QUADRADO e a imagem entra inteira dentro dele (object-fit: contain). O que ela ajusta vira
