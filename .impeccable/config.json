@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "src/index.html"
+        ],
+        "createdAt": "2026-12-10T04:28:23.475Z",
+        "reason": "Claude: o <img id=logo-imagem> nasce hidden e sem src de propósito; o js/conta.js põe o blob: da logo do Storage e só então o mostra (Etapa 8)"
+      }
+    ]
+  }
+}

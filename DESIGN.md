@@ -123,6 +123,20 @@ components:
 
 # Design System: Ateliê Ternura Kids
 
+## Direção nova (redesign, em construção)
+
+> Escrita na Etapa 2 do redesign (10/12/2026). Esta seção manda; o resto do arquivo, abaixo, ainda é o retrato da 0.2.3 e será reescrito a partir do programa pronto no fim da Etapa 4 (a regra do Impeccable é documentar o que foi construído, não o que se pretendia).
+
+**Frase-guia: "O caderno do ateliê", posto na mesa de doces.** O programa é a mesa de doces de uma festa infantil: cada área de trabalho é uma *bandeja* da sua cor pastel, cada pedido é uma *forminha* branca pousada nela, e o marrom-brigadeiro da paleta é a tinta. Continua um programa de trabalho (modo *Operate*): a pessoa precisa saber onde está tudo antes de reparar no enfeite. O mundo entra só por quatro portas: cor, letra, densidade e um gesto próprio (o poá e o cartão que pousa na bandeja nova).
+
+- **Paleta (fixada no pedido do redesign).** Rosa `#F49DC0`, menta `#95F4DB`, pistache `#BBE073`, amarelo manteiga `#FFF7C4`, marrom `#885F32` e o lilás `#CA98E2`. *Escolha minha:* o lilás é o das próprias letras da logo (medido em 2026), em vez de inventar outra lavanda: fica em harmonia com a logo que aparece ao lado dele e passa no contraste (texto cacau sobre ele: 5,9:1). Pastel nunca é cor de texto; texto sempre ≥ 4,5:1 nos dois temas (conferido por script).
+- **Chão.** Claro: manteiga bem clarinho (`#FFFAEC`) com "confeitos" (orbes pastel parados, feitos com gradiente radial, sem blur, que pesa no PC simples) e um poá bem fraco. Escuro: "festa à noite", cacau-ameixa (`#1C1418`), os mesmos confeitos com brilho baixo. Tudo isso só na tela (`@media screen`): o papel impresso continua branco e igual.
+- **Bandejas.** As colunas da Produção, os indicadores de Vendas e os blocos de Minha conta ganham fundo tingido da sua cor (lilás = Aprovado, rosa = Em produção, pistache = Finalizado, menta = Entregue).
+- **Profundidade.** Três níveis de sombra quente (marrom/rosa, com deslocamento e desfoque, nunca halo sem deslocamento): repouso, elevado (passar o mouse, cartão que viaja) e flutuante (janelas).
+- **Letras.** Fredoka (títulos e números) e Figtree (texto), as mesmas de antes: *Rencana não está no projeto*, e a Fredoka já é a alternativa livre (OFL) mais próxima dela, redonda e brincalhona. *Intro Script não está no projeto* (é paga): no lugar dela, **Style Script** (OFL, Google Fonts), só como enfeite grande na Entrada, nunca em texto de leitura.
+- **Movimento.** Deslizes de 450 ms mantidos (marcador das abas, círculo do tema, cartões do quadro: pedido do Johan). Interações pequenas curtas: aperto 140 ms (scale .97), passar o mouse 160–200 ms, entrada de tela 240 ms com escalonamento de 30 ms, janelas 220 ms. Curvas: `ease-out` forte para o que entra, `ease-in-out` para o que muda de lugar; nunca `ease-in`, nunca `transition: all`. Só `transform` e `opacity` no que se mexe.
+- **Gravando.** O cartão do pedido mostra "salvando" (botão com rodinha, cartão `aria-busy`) enquanto o banco responde. Os cliques extras durante a gravação continuam recusados de propósito: é a proteção que impede gravar a mesma mudança duas vezes.
+
 > **Retrato do visual da versão 0.2.3**, guardado antes do redesign (branch `redesign-visual`, 10/12/2026). A Etapa 2 do redesign escreve a direção nova por cima deste arquivo; o histórico do git guarda esta versão. Os valores vivem em `src/styles.css` como variáveis com nome (por exemplo `var(--primaria)`): as telas usam só os nomes, nunca um valor solto. Os tokens com `-escuro` no topo são os do tema escuro. Para ver tudo junto, abra `design/guia-visual.html` no navegador (só o tema claro).
 
 ## Overview
