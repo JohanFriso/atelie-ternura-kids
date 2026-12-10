@@ -6,7 +6,7 @@ Diário do redesign pedido no [PROMPT_REDESIGN.md](PROMPT_REDESIGN.md). Branch: 
 
 - [x] Etapa 1 — Inspeção e diagnóstico (commit `fd20862`)
 - [x] Etapa 2 — Planejamento visual
-- [ ] Etapa 3 — Implementação (base, Entrada, Vendas, Produção, Clientes, Minha conta)
+- [x] Etapa 3 — Implementação: base `15f3318`, Entrada `377579d`, Vendas `4c9cfa3`, Produção `4e35386`, Clientes `eb13941`, Minha conta `dc7bcdc`
 - [ ] Etapa 4 — Revisão e validação
 - [ ] Resumo final e lista do que testar
 
@@ -28,10 +28,16 @@ Diário do redesign pedido no [PROMPT_REDESIGN.md](PROMPT_REDESIGN.md). Branch: 
 | Etapa 2 | **Tamanho da janela:** o mínimo cai de 960×600 para 860×460 (no `src-tauri/tauri.conf.json`), e as telas passam a funcionar nesse tamanho. | Num notebook 1366×768 com o Windows em 125% a área útil é ~1093×576, e em 150% ~911×472: com o mínimo antigo a janela não cabia na tela. | Claude |
 | Etapa 2 | **DESIGN.md:** agora só ganhou a seção "Direção nova (em construção)" no alto; a reescrita completa (e o `.impeccable/design.json`) vem no fim da Etapa 4, a partir do programa pronto. | O pedido manda atualizar o DESIGN.md na Etapa 2; o Impeccable manda documentar o que foi construído, não o que se pretendia. Assim valem os dois. | Claude |
 | Etapa 2 | Para testar sem o banco de verdade, o servidor de teste (fora do projeto, na pasta temporária do Claude) ganha **dados inventados** (pedidos, clientes, vendas). Nada disso vai para o repositório. | Sem dados, as telas apareceriam vazias e não daria para conferir cartões, deslizes, tabela e indicadores. | Claude |
+| Etapa 3 | **Troca de tema** por "view transition" do navegador (crossfade de 300 ms); o par sol/lua fica fora da foto para o círculo continuar deslizando ao vivo. | Trocar as cores com `transition` em todos os elementos pesaria no PC simples e não pega os gradientes do fundo; a view transition é uma foto só. Sem o recurso, a troca é na hora, como antes. | Claude |
+| Etapa 3 | **Entrada** ganhou a frase "Bem-vinda ao ateliê" (texto novo, enfeite) e a logo num pratinho. | O pedido pede a Entrada em modo expressivo; a frase é saudação, não promete nada. A logo da vitrine leva o nome do ateliê para o leitor de tela. | Claude |
+| Etapa 3 | **Botões do cartão de pedido:** Avançar/Arquivar viraram o botão cheio; Voltar ficou de contorno. Só mudou a classe no `producao.js`. | No diagnóstico, os três botões rosa de contorno competiam. | Claude |
+| Etapa 3 | **Indicador Materiais** passou de rosa para manteiga (havia dois rosas). | Usar a manteiga da paleta, que estava sem papel nenhum. | Claude |
+| Etapa 3 | **Minha conta** em duas colunas (só agrupei os cartões em dois `div`; ids, textos e ordem do Tab iguais). | A metade da direita sobrava vazia. | Claude |
 
 ## Problemas e pendências
 
-_(nada ainda)_
+- **Tamanho inicial da janela** (1200×760) continua o mesmo. Num notebook 1366×768 com o Windows em 150%, ela abre maior que a tela (dá para maximizar; o mínimo novo, 860×460, cabe). Não mudei porque o tamanho inicial foi escolha sua; se quiser, dá para abrir maximizada (`"maximized": true` no `tauri.conf.json`).
+- No navegador de teste a captura de tela às vezes sai "atrasada" (mostra um quadro de antes): o painel fica em segundo plano. Conferi as posições pelo código (getBoundingClientRect), não só pela imagem.
 
 ## O que falta
 

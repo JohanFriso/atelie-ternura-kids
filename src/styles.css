@@ -103,6 +103,8 @@
   --fs-titulo-2: 1.875rem;     /* 30px */
   --fs-titulo-1: 2.375rem;     /* 38px: título da página */
   --fs-numero: 2.75rem;        /* 44px: números dos indicadores */
+  --fs-enfeite: 3rem;          /* 48px: a frase cursiva da Entrada (a Style Script é miúda: precisa ser grande) */
+  --fs-enfeite-baixa: 2.5rem;  /* a mesma frase em janela baixa */
 
   /* Espaços (múltiplos de 4px) */
   --esp-1: 0.25rem;
@@ -118,7 +120,9 @@
   /* Formas e profundidade. Três níveis de sombra quente (marrom e rosa, sempre com deslocamento para baixo, como luz vinda de cima):
      1 = repousa na mesa (cartões, barra); 2 = levantado (passar o mouse, cartão que viaja de coluna); --sombra = flutua (janelas, faixa de versão). */
   --raio: 0.875rem;            /* botões e campos */
+  --raio-medio: 1.125rem;      /* cartão de pedido (a forminha, dentro da bandeja de raio grande) */
   --raio-grande: 1.5rem;       /* cartões, colunas e janelas */
+  --raio-palco: 2rem;          /* o palco da Entrada, a maior peça do programa */
   --raio-pilula: 999px;        /* selos e abas */
   --sombra-1: 0 1px 2px rgba(136, 95, 50, 0.08), 0 3px 10px -4px rgba(136, 95, 50, 0.16);
   --sombra-2: 0 2px 4px rgba(136, 95, 50, 0.08), 0 14px 28px -10px rgba(184, 58, 114, 0.30);
@@ -575,7 +579,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
   width: min(100%, 60rem);
-  border-radius: 2rem;
+  border-radius: var(--raio-palco);
   background: var(--superficie);
   box-shadow: var(--sombra);
   overflow: hidden;   /* a vitrine colorida acompanha a curva dos cantos */
@@ -629,7 +633,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .entrada__logo-vitrine { width: 11rem; height: auto; }
 .entrada__boas-vindas {
   font-family: var(--fonte-enfeite);
-  font-size: 3rem;
+  font-size: var(--fs-enfeite);
   line-height: 1.1;
   color: var(--tinta-sobre-marca);   /* cacau sobre o rosa, o lilás e a menta: 5,9:1 ou mais */
   text-align: center;
@@ -647,7 +651,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 @media (max-height: 640px) {
   .entrada__prato { width: 10.5rem; }
   .entrada__logo-vitrine { width: 7.5rem; }
-  .entrada__boas-vindas { font-size: 2.5rem; }
+  .entrada__boas-vindas { font-size: var(--fs-enfeite-baixa); }
   .entrada__vitrine, .entrada__palco .entrada__cartao { padding-block: var(--esp-5); }
 }
 /* Janela bem baixa (notebook com o Windows em 150%): o palco ocupa a altura toda e o sol/lua iria por cima do título "Entrar";
@@ -891,7 +895,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   gap: 0;   /* o espaço entre o topo, a data e o corpo vem das margens e do recuo deles (abaixo): se viesse da grade, sobraria uma faixa quando o corpo some */
   padding: var(--esp-4);
   border: 1px solid var(--linha);
-  border-radius: 1.125rem;
+  border-radius: var(--raio-medio);
   background: var(--superficie);
   box-shadow: var(--sombra-1);   /* a forminha pousada na bandeja */
   cursor: grab;   /* o cartão pode ser arrastado para outra coluna; os botões dentro dele continuam com a mãozinha de clicar */

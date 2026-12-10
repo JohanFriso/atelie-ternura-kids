@@ -9,6 +9,7 @@
 const CHAVE_DO_TEMA = "ternura-tema";
 
 const botoes = document.querySelectorAll("[data-tema-botao]");
+let temaPedido; // o último tema clicado (veja os cliques rápidos, lá embaixo)
 
 // Aplica o tema na página, marca o botão certo e avisa a janela.
 function aplicarTema(tema) {
@@ -39,10 +40,14 @@ for (const botao of botoes) {
       // Sem como guardar: o tema vale até fechar o programa.
     }
     // Redesign: a troca de cores passa de uma imagem para a outra suavemente (a "view transition" do navegador; as regras de
-    // tempo estão no styles.css, perto do .tema). Sem esse recurso, ou já no tema pedido, a troca é na hora, como antes.
-    const jaEsta = (document.documentElement.dataset.tema === "escuro") === (tema === "escuro");
-    if (document.startViewTransition && !jaEsta) document.startViewTransition(() => aplicarTema(tema));
-    else aplicarTema(tema);
+    // tempo estão no styles.css, perto do .tema). Sem esse recurso, a troca é na hora, como antes.
+    // Cliques rápidos ("escuro" e logo "claro"): o navegador pula a troca anterior, mas ainda a roda, e não garante a ordem.
+    // Por isso a troca aplica sempre o ÚLTIMO tema clicado (temaPedido), qualquer que seja a ordem: o fim é sempre o último.
+    temaPedido = tema;
+    if (document.startViewTransition) {
+      // O catch só cala o aviso de "transição pulada" que o navegador escreve no console nesses cliques rápidos.
+      document.startViewTransition(() => aplicarTema(temaPedido)).ready.catch(() => {});
+    } else aplicarTema(tema);
   });
 }
 
