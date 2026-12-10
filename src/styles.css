@@ -1131,7 +1131,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* Ficha da cliente */
 .ficha-mae__topo { display: flex; align-items: center; gap: var(--esp-4); }
 /* Redesign: o cartão da cliente tem uma faixa rosa-bandeja no alto, atrás da bolinha e do nome (o resto do cartão continua branco) */
-.cartao:has(> .ficha-mae__topo) { background: linear-gradient(180deg, var(--bandeja-rosa) 0 5.25rem, var(--superficie) 5.25rem); }
+/* (a faixa rosa no alto do cartão da cliente fica junto da faixa de Minha conta, mais abaixo: uma camada lisa, não gradiente) */
 .ficha-mae__topo .avatar { box-shadow: 0 0 0 4px var(--superficie), var(--sombra-1); }   /* a bolinha grande com aro branco, como a forminha */
 .avatar--grande { width: 4rem; height: 4rem; font-family: var(--fonte-titulo); font-size: var(--fs-destaque); }
 
@@ -1210,10 +1210,23 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 }
 .conta__principal > .cartao:first-child { --cor: var(--lilas); }
 #cartao-copia { --cor: var(--menta); }
-/* A faixa da cor do cartão no alto, atrás do título (como a ficha da cliente), em vez do cartão branco direto no chão */
-[data-tela="conta"] .cartao {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--cor, var(--rosa)) 22%, var(--superficie)) 0 4rem, var(--superficie) 4rem);
+/* A faixa da cor do cartão no alto, atrás do título (como a ficha da cliente), em vez do cartão branco direto no chão.
+   É uma camada lisa atrás do conteúdo, não um gradiente: medido, o gradiente no cartão alto da logo deixava a primeira abertura
+   da tela ~5x mais lenta para desenhar. (Uma sombra interna também é barata, mas arredondava a borda de baixo da faixa.) */
+[data-tela="conta"] .cartao,
+.cartao:has(> .ficha-mae__topo) { position: relative; isolation: isolate; }
+[data-tela="conta"] .cartao::before,
+.cartao:has(> .ficha-mae__topo)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 4rem;
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: color-mix(in srgb, var(--cor, var(--rosa)) 22%, var(--superficie));
 }
+.cartao:has(> .ficha-mae__topo)::before { height: 5.25rem; background: var(--bandeja-rosa); }
 
 /* ---------- Minha conta: a identidade do ateliê e o quadro da logo (Etapa 8) ---------- */
 /* O quadro é QUADRADO e a imagem entra inteira dentro dele (object-fit: contain). O que ela ajusta vira
