@@ -1153,6 +1153,27 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .historico--janela .historico__item { padding-block: var(--esp-2); }
 
 
+/* ---------- Minha conta: duas colunas (redesign) ---------- */
+.conta { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--esp-5); align-items: start; }
+.conta .formulario { max-width: none; }   /* dentro da grade, cada coluna já tem a largura certa */
+.conta__lado { align-content: start; }
+@media (max-width: 1099px) {
+  .conta { grid-template-columns: minmax(0, 1fr); }
+  .conta .formulario { max-width: 44rem; }
+}
+/* Os cartões de Minha conta ganham uma bolinha de cor antes do título, como os indicadores de Vendas (rosa, lilás, menta) */
+[data-tela="conta"] .cartao > h2 { display: flex; align-items: center; gap: var(--esp-3); font-size: var(--fs-titulo-3); }
+[data-tela="conta"] .cartao > h2::before {
+  content: "";
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--cor, var(--rosa));
+}
+.conta__principal > .cartao:first-child { --cor: var(--lilas); }
+#cartao-copia { --cor: var(--menta); }
+
 /* ---------- Minha conta: a identidade do ateliê e o quadro da logo (Etapa 8) ---------- */
 /* O quadro é QUADRADO e a imagem entra inteira dentro dele (object-fit: contain). O que ela ajusta vira
    três números, guardados no banco e escritos aqui pelo js/conta.js:
