@@ -1,8 +1,135 @@
-# Design | Ateliê Ternura Kids
+---
+name: Ateliê Ternura Kids
+description: Programa de Windows do ateliê de vestidos infantis (retrato do visual da versão 0.2.3, antes do redesign)
+colors:
+  papel: "#FFF9F4"
+  superficie: "#FFFFFF"
+  superficie-suave: "#FBF0EB"
+  linha: "#EBDCD3"
+  borda-campo: "#9C867E"
+  tinta: "#3B2A26"
+  tinta-suave: "#6B544D"
+  bloqueado: "#E4DFDC"
+  rosa: "#F49DC0"
+  rosa-claro: "#FDE6EE"
+  lilas: "#CA98E2"
+  menta: "#95F4DB"
+  menta-claro: "#DDF7EF"
+  lima: "#BBE173"
+  primaria: "#B83A72"
+  primaria-hover: "#9E2F61"
+  primaria-forte: "#832551"
+  sobre-primaria: "#FFFFFF"
+  ok-texto: "#1C6650"
+  aviso-fundo: "#FBEFC9"
+  aviso-texto: "#7A5200"
+  erro-fundo: "#FDE4E0"
+  erro-texto: "#A32B1E"
+  erro: "#C0392B"
+  papel-escuro: "#1E1512"
+  superficie-escuro: "#382A26"
+  superficie-suave-escuro: "#2B201C"
+  linha-escuro: "#4F3E38"
+  borda-campo-escuro: "#A58F87"
+  tinta-escuro: "#F7EAE4"
+  tinta-suave-escuro: "#D2BDB5"
+  rosa-claro-escuro: "#4D2B3C"
+  primaria-escuro: "#F28DB6"
+  primaria-hover-escuro: "#F8A9C8"
+  primaria-forte-escuro: "#FFC4DB"
+  sobre-primaria-escuro: "#2B1420"
+typography:
+  display:
+    fontFamily: "Fredoka Variable, Segoe UI, system-ui, sans-serif"
+    fontSize: "2.75rem"
+    fontWeight: 600
+    lineHeight: 1.1
+  headline:
+    fontFamily: "Fredoka Variable, Segoe UI, system-ui, sans-serif"
+    fontSize: "2.375rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  title:
+    fontFamily: "Fredoka Variable, Segoe UI, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 600
+    lineHeight: 1.2
+  body:
+    fontFamily: "Figtree Variable, Segoe UI, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Figtree Variable, Segoe UI, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.7
+rounded:
+  campo: "0.75rem"
+  cartao: "1.25rem"
+  pilula: "999px"
+spacing:
+  esp-1: "0.25rem"
+  esp-2: "0.5rem"
+  esp-3: "0.75rem"
+  esp-4: "1rem"
+  esp-5: "1.5rem"
+  esp-6: "2rem"
+  esp-7: "3rem"
+  esp-8: "4rem"
+components:
+  button-primary:
+    backgroundColor: "{colors.primaria}"
+    textColor: "{colors.sobre-primaria}"
+    rounded: "{rounded.campo}"
+    padding: "0 1.5rem"
+    height: "3rem"
+  button-primary-hover:
+    backgroundColor: "{colors.primaria-hover}"
+  button-outline:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.primaria}"
+    rounded: "{rounded.campo}"
+    height: "3rem"
+  button-outline-hover:
+    backgroundColor: "{colors.rosa-claro}"
+    textColor: "{colors.primaria-forte}"
+  button-danger:
+    backgroundColor: "{colors.erro}"
+    textColor: "#FFFFFF"
+    rounded: "{rounded.campo}"
+    height: "3rem"
+  input:
+    backgroundColor: "{colors.superficie}"
+    textColor: "{colors.tinta}"
+    rounded: "{rounded.campo}"
+    padding: "0 1rem"
+    height: "3rem"
+  card:
+    backgroundColor: "{colors.superficie}"
+    rounded: "{rounded.cartao}"
+    padding: "1.5rem"
+  chip:
+    backgroundColor: "{colors.superficie-suave}"
+    textColor: "{colors.tinta-suave}"
+    rounded: "{rounded.pilula}"
+    typography: "{typography.label}"
+  nav-tab-active:
+    backgroundColor: "{colors.rosa-claro}"
+    textColor: "{colors.primaria-forte}"
+    rounded: "{rounded.pilula}"
+    height: "2.75rem"
+---
 
-Como o programa deve parecer. Os valores abaixo vivem em `src/styles.css` como variáveis com nome (por exemplo `var(--primaria)`): as telas usam só os nomes, nunca um valor solto. Para ver tudo junto, abra `design/guia-visual.html` no navegador (ela mostra só o tema claro; o escuro foi desenhado direto no programa e está na seção **Tema escuro**).
+# Design System: Ateliê Ternura Kids
 
-## Direção
+> **Retrato do visual da versão 0.2.3**, guardado antes do redesign (branch `redesign-visual`, 10/12/2026). A Etapa 2 do redesign escreve a direção nova por cima deste arquivo; o histórico do git guarda esta versão. Os valores vivem em `src/styles.css` como variáveis com nome (por exemplo `var(--primaria)`): as telas usam só os nomes, nunca um valor solto. Os tokens com `-escuro` no topo são os do tema escuro. Para ver tudo junto, abra `design/guia-visual.html` no navegador (só o tema claro).
+
+## Overview
+
+**Creative North Star: "O caderno do ateliê"**
+
+Organizado como o caderno de pedidos de uma costureira: folhas creme, letra cacau, tudo escrito em palavras e nada gritando. As superfícies são chapadas e separadas por bordas finas, quase sem sombra; a hierarquia vem do tamanho e do peso das letras, não de efeito. A cor da marca aparece como as fitinhas coloridas que separam as partes do caderno: o cabeçalho de cada etapa, o marcador de cada indicador, a bolinha das iniciais.
 
 Acolhedor e limpo, para quem não é de tecnologia. A base é papel creme, branco e cacau (um marrom bem escuro e quente, nunca preto). As cores da logo (rosa, lilás, menta e lima) entram em pontos pequenos: etapas do quadro, marcadores, bolinhas com iniciais. Nunca como fundo grande. Assim a tela fica calma e a marca aparece sem cansar.
 
@@ -13,14 +140,30 @@ Regras de tom:
 - Dois temas, claro e escuro (o escuro foi pedido pelo Johan na Etapa 9; veja a seção **Tema escuro**). O claro é o padrão, e o programa não segue o tema do Windows: ela escolhe num botão da barra do topo.
 - A única "decoração" é a **costura**: um tracejado rosa embaixo da barra do topo e acima das ações do cartão de pedido. Lembra a linha do carretel da logo.
 
-## Referências olhadas
+**Key Characteristics:**
+- Base neutra quente (creme, branco e cacau), nunca preto puro nem branco frio como fundo da janela.
+- Cores da marca só em pontos pequenos: cabeçalhos das etapas, marcadores, bolinhas de iniciais.
+- Superfícies chapadas, bordas de 1 px, uma única sombra (a da janela de confirmação).
+- Estado sempre escrito em palavra, nunca só com cor.
+- A costura (tracejado rosa) é a única decoração.
+
+### Referências olhadas
 
 - **Petit Cherie** e **Bonpoint** (lojas de roupa infantil): serviram só para a sensação (calma, muito espaço, letras suaves). Nada foi copiado.
 - **Actana** (sistema de gestão para lojas de artesanato): software do mesmo tipo; serviu como exemplo do que evitar.
 - Não deu para ver: *Gestão Arteira Pro* (não achei o site), *Meu Ateliê Pro* (a página no Hotmart não mostra as telas) e *Elo7* (fora do ar).
 - O conector de referências da UXKIN não estava ligado, então a direção **não** se apoia em exemplos dele.
 
-## Cores
+### Em aberto
+
+- **Ícone do programa** (barra de tarefas e instalador): hoje são os ícones provisórios do Tauri. A logo inteira não se lê em 32 px; opções: o rosto da menina ou o "T" rosa. Decidir na Etapa 12 (instalador).
+- **Tamanho inicial da janela:** hoje 1200 × 760 (mínimo 960 × 600). Num PC de 1366 × 768 a altura de 760 não cabe com a barra de tarefas do Windows. A sua tela é 1366 × 768 (vista nas capturas) e a janela foi usada maximizada. A resolução do PC da sua mãe ainda não se sabe. Opções: abrir já maximizada (uma linha no `tauri.conf.json`) ou diminuir a altura inicial; falta decidir.
+- **Barra de título do Windows:** é a barra do próprio Windows. Ela acompanha o tema escolhido no seletor da barra do topo: o programa pede ao Windows, pelo Tauri (`setTheme`, com a permissão `core:window:allow-set-theme`), a barra clara ou escura. O `"theme": "Light"` do `tauri.conf.json` continua sendo o tema de partida da janela (antes de o JavaScript rodar), por isso quem escolheu o escuro pode ver a barra clara por um instante ao abrir; isso ainda não foi conferido no programa de verdade (se incomodar, dá para guardar o tema também do lado do Rust e abrir a janela já escura). Antes do tema escuro a janela ficava fixada no claro, porque com o Windows em modo escuro a barra aparecia preta. Uma barra própria (rosa, com a logo e as abas na mesma linha, ganhando uns 30 px de altura para as telas) é possível, mas exige desenhar e manter os botões de minimizar, maximizar e fechar e a área de arrastar. Só fazer se a barra do Windows não agradar.
+- **Impressão** (recibo, ficha do pedido e relatório, seção "Papel impresso"): o visual está pronto e foi conferido em PDF gerado pelo mesmo motor de navegador do programa; o botão Imprimir do cartão de pedido, que tinha ficado de fora da Etapa 7, veio junto. Falta ver a janela de impressão do Windows **dentro do programa de verdade** (o "Salvar como PDF" e uma impressora de papel), que só o Johan consegue testar.
+
+## Colors
+
+Cacau e creme como base, com o rosa fundo da ação e quatro cores claras da logo marcando as etapas.
 
 **Base neutra**
 
@@ -69,7 +212,7 @@ Por quê: o rosa da logo é claro demais para texto branco. A ação usa o mesmo
 
 Todos os pares de texto e fundo conferidos passam de 4,5:1, nos dois temas (checagem por script).
 
-## Tema escuro
+### Tema escuro
 
 Pedido do Johan na rodada de ajustes da Etapa 9. O programa tem **dois temas**: o claro (o padrão, descrito acima) e o escuro. Ela escolhe no seletor de sol e lua, no canto da barra do topo (veja "Barra do topo"); a escolha fica guardada neste computador e o programa **não** segue o tema do Windows. As telas não sabem em que tema estão: usam só os nomes das variáveis, e o bloco `:root[data-tema="escuro"]` do `styles.css` troca os valores.
 
@@ -106,7 +249,18 @@ Outros detalhes do escuro:
 - A barra de título do Windows acompanha o tema (veja "Em aberto").
 - O recibo, a ficha do pedido e o relatório saem sempre no tema claro, em papel branco (veja "Papel impresso"). O bloco do tema escuro do `styles.css` vale só `@media screen`, então no papel valem os valores do claro.
 
-## Letras
+### Named Rules
+
+**The Ponto Pequeno Rule.** As cores da marca (rosa, lilás, lima e menta) nunca são fundo grande nem cor de texto: aparecem em faixas, marcadores e bolinhas.
+
+**The Palavra Antes da Cor Rule.** Nenhum estado depende só da cor: "Atrasado", "Pago", "Cancelada" sempre escritos.
+
+## Typography
+
+**Display Font:** Fredoka Variable (com Segoe UI)
+**Body Font:** Figtree Variable (com Segoe UI)
+
+**Character:** letras redondas como as da logo nos títulos e números soltos; uma sem serifa clara e calorosa para ler, preencher e conferir valores.
 
 - **Fredoka** (peso 600): títulos e números grandes dos indicadores. É redonda, como as letras da logo.
 - **Figtree** (400, 600 e 700): texto, botões, campos, tabelas e valores em reais.
@@ -115,17 +269,37 @@ Outros detalhes do escuro:
 - Valores em dinheiro usam Figtree com `tabular-nums`: conferido na prévia, "1111", "0000" e "8888" ficam com a mesma largura, então as casas alinham em coluna. A Fredoka **não** tem esse recurso, por isso só aparece em número solto (indicadores), nunca em coluna.
 - Acentos (ã, é, ç, ê, õ e as maiúsculas) conferidos nas duas fontes.
 
-## Espaço e largura
+**The Coluna Alinhada Rule.** Dinheiro em coluna é sempre Figtree com `tabular-nums`; a Fredoka só aparece em número solto.
+
+## Layout
 
 - Espaços em múltiplos de 4 px: 4, 8, 12, 16, 24, 32, 48, 64 (`--esp-1` a `--esp-8`).
 - A barra do topo e todas as telas usam a mesma largura máxima, 1440 px, centralizada. Assim a logo e o título ficam alinhados em qualquer tela, e o quadro de produção ganha ar numa janela larga. Formulários usam uma coluna mais estreita dentro dessa largura.
+- Pontos de quebra usados: 1279 px (indicadores de Vendas viram 3 + 2), 1099 px (quadro de Produção vira 2 colunas por linha e o nome do ateliê sai da barra), 820 px de altura (tela de Entrada mais justa) e 599 px (campos lado a lado viram um embaixo do outro).
 
-## Forma e profundidade
+### Telas (propostas aprovadas na época)
+
+- **Navegação em barra no topo**, e não em menu lateral: sobra largura para o quadro de produção.
+- **Nomes curtos nas abas:** *Vendas* (o "Dashboard & Vendas" do plano), *Produção* (o "Controle de Produção"), *Clientes* e *Minha conta*. "Novo pedido" é o botão principal da tela Produção.
+- **Indicadores em uma faixa só**, com 5 células (a prévia tinha 4; o Materiais veio a pedido do Johan), e não em cartões soltos.
+- Telas de exemplo na prévia: Entrada, Produção, Vendas e a janela de confirmação. As telas de Clientes (lista, ficha da cliente, formulários da cliente e da criança) foram desenhadas direto no programa (Etapa 6), com os mesmos componentes; não estão na prévia. O mesmo vale, na Etapa 7, para o formulário Novo pedido, o editor de materiais, as janelas "Medidas de…" e "Materiais de…" e o histórico de pedidos da ficha da cliente. Na Etapa 8, a tela Minha conta (identidade do ateliê e quadro da logo); na Etapa 10, o cartão "Cópia de segurança" dela e a faixa de aviso do alto das telas. O quadro de Produção e o cartão de pedido seguem a prévia aprovada, com as diferenças listadas nos componentes acima. A tela Vendas (Etapa 9, parte A) também segue a prévia, com as diferenças listadas nos componentes: o filtro De/Até, o quinto indicador (Materiais), a frase pequena embaixo de cada indicador, o ordenar e filtrar da tabela, os botões Recibo e Cancelar em cada linha do histórico (com a janela estreita, abaixo de uns 1100 px, ficam um embaixo do outro) e o botão Imprimir relatório ao lado do título da tela (partes B e C). O tema escuro e o seletor de tema, que a prévia não tem, foram desenhados direto no programa.
+
+## Elevation & Depth
+
+Plano e em camadas de tom, sem sombra. A profundidade vem da diferença entre o papel da janela, as áreas recuadas (`superficie-suave`) e os cartões (`superficie`), mais bordas finas de 1 px. No tema escuro vale a mesma escada: quanto mais perto de quem olha, mais clara a superfície.
+
+### Shadow Vocabulary
+- **Janela flutuante** (`box-shadow: 0 8px 28px rgba(95, 55, 45, 0.16)`; no escuro `0 8px 28px rgba(0, 0, 0, 0.5)`): só a janela de confirmação e a faixa de atualização, que flutuam sobre o resto.
+
+**The Borda no Lugar da Sombra Rule.** Superfície parada não tem sombra; quem separa é a borda fina.
+
+## Shapes
 
 - Cantos: 12 px (botões e campos), 20 px (cartões e janelas), pílula (selos e abas).
-- Bordas finas de 1 px no lugar de sombras. A única sombra é a da janela de confirmação, que flutua sobre o resto.
+- Bordas finas de 1 px nos cartões; 1,5 px nos campos e opções; 2 px nos botões.
+- **A costura:** tracejado rosa (10 px de traço, 8 px de vão, 3 px de altura) embaixo da barra do topo; tracejado de 2 px acima das ações do cartão de pedido e nos papéis impressos. Lembra a linha do carretel da logo.
 
-## Componentes
+## Components
 
 - **Botões:** principal (rosa-escuro com texto branco; no tema escuro, rosa claro com texto cacau; 48 px de altura), contorno, discreto (só texto), perigo (vermelho, só dentro da confirmação) e pequeno (44 px, usado nos cartões). Desativado = metade da opacidade. **Ainda não liberado** (cinza): o botão que só vale depois de a pessoa fazer algo antes (hoje, o "Sim, excluir tudo" até digitar "confirmar"). Fundo `bloqueado` (um cinza, `#E4DFDC` no claro e `#4A4442` no escuro) e texto `tinta-suave` (5,3:1 nos dois temas), sem mudar de cor ao passar o mouse; o ponteiro vira "proibido". Diferente do desativado, ele continua clicável de propósito: clicar (ou apertar Enter no campo) antes da hora só mostra, embaixo do campo, a frase que diz o que falta. Marcado com `aria-disabled="true"`, que o leitor de tela lê como "indisponível".
 - **Campos:** o rótulo fica sempre visível em cima; 48 px de altura; borda de 1,5 px. Erro = borda vermelha **e** mensagem escrita embaixo.
@@ -158,7 +332,7 @@ Outros detalhes do escuro:
 - **Cópia de segurança** (tela Minha conta, Etapa 10; desenhada direto no programa, não está na prévia): um cartão depois da "Identidade do ateliê", com o título "Cópia de segurança", dois parágrafos de texto suave (o que o programa faz todo dia, e que quem cuida do programa é quem restaura; os arquivos têm dados das clientes), a linha "Última cópia: **hoje às 08:20**" (o valor em negrito; "ontem às…", "08/12/2026 às…" ou "ainda não foi feita nenhuma"; "conferindo…" enquanto pergunta), a pasta escrita em letra pequena e suave (o caminho quebra em qualquer ponto, para um caminho comprido não estourar o cartão), a caixa de mensagem e o botão de contorno **Fazer cópia agora**, que diz "Fazendo a cópia…" e fica desativado enquanto trabalha (o foco do teclado volta a ele no fim). A caixa usa a "Mensagem fora de um campo": verde, com visto ("Cópia feita: 6 clientes, 7 crianças, 7 pedidos, 6 pagamentos, 10 materiais."; some em 6 segundos) ou vermelha, com alerta ("A cópia de segurança não foi feita. <o motivo>"; fica até uma cópia dar certo). O cartão só aparece dentro do programa.
 - **Faixa de aviso do alto** (Etapa 10): quando a cópia de hoje não pôde ser feita, uma caixa vermelha (a mesma "Mensagem fora de um campo", com o ícone de alerta) aparece **no alto de todas as telas**, acima do título, com a frase "A cópia de segurança de hoje não foi feita." e, à direita, o botão pequeno de contorno **Ver em Minha conta**. Não aparece em Minha conta (o cartão já conta tudo) e some sozinha quando existe uma cópia de hoje. O leitor de tela a lê na hora (`role="alert"`). Não estava na prévia: escolha minha, porque uma cópia que falha sem ninguém ver é pior do que nenhuma.
 
-## Movimento
+### Movimento
 
 - **Os movimentos de tela do programa** (pedidos do Johan, rodadas de ajustes da Etapa 9): o fundo `rosa-claro` da aba atual, na barra do topo; o círculo do seletor de tema (sol e lua); o **cartão do pedido que muda de coluna**, no quadro de Produção; o **cartão do pedido novo**, que chega aparecendo; e o **corpo do cartão**, que minimiza e expande. O resto do programa continua parado, fora as trocas rápidas de cor ao passar o mouse (0,12 s) e o "Abrindo o programa…", que aparece suavemente. Abrir uma tela (como o formulário Novo pedido) não anima.
 - **Tempo e curva:** 450 ms em todos (o Johan pediu "cerca de 450 ms"; é mais devagar do que os uns 300 ms que se usam para movimento de tela, e ficou como ele pediu). Quem já está na tela e muda de lugar (as abas, o círculo e o cartão que muda de coluna) usa `--suavizar`, `cubic-bezier(0.645, 0.045, 0.355, 1)`, uma "ease-in-out": sai devagar, acelera e chega devagar. Quem **entra** na tela (o cartão do pedido novo) usa `--entrada`, `cubic-bezier(0.215, 0.61, 0.355, 1)`, uma "ease-out": sai depressa e chega devagar, para responder logo. O tempo é o token `--duracao-marcador` (em milissegundos) e muda todos os movimentos de uma vez.
@@ -169,16 +343,16 @@ Outros detalhes do escuro:
 - **Abrir o programa não anima:** o fundo já nasce embaixo da aba certa e o círculo do lado certo do tema.
 - **Sempre anima (decisão do Johan, 08/12/2026):** os movimentos acontecem mesmo com os "Efeitos de animação" do Windows desligados (*Configurações → Acessibilidade → Efeitos visuais*), que é o caso do PC dele. O programa não consulta `prefers-reduced-motion`. Voltar a respeitar a opção do Windows é possível: o começo do `styles.css` explica como.
 
-## Imagens, ícones e logo
+### Ícones e logo
 
 - **Ícones:** Lucide (licença ISC, em `design/LICENSE-Lucide-icones.txt`). Traço de 2 px, pontas redondas, 20 px, sempre ao lado de uma palavra (as duas exceções, pedidas pelo Johan: o seletor de tema e a setinha de minimizar do cartão). Entram nas telas como SVG; sem biblioteca externa.
 - **Logo:** `src/img/logo-atelie.png` (1000 × 853 px, fundo transparente). A original que sua mãe mandou (4000 × 4000) fica em `design/logo-original.png`, para gerar ícone e outros tamanhos. Use sempre na proporção original, sem cortar, esticar nem trocar as cores. Sobre branco ou creme. Na barra do topo com 56 px de altura (menos que isso as letras somem); na tela de entrada com cerca de 280 px de largura (em janela baixa, até 820 px de altura, comum em notebook, ela cai para 160 px para o cartão caber sem barra de rolagem).
 - **Logo enviada pela mãe** (Minha conta, Etapa 8): PNG, JPG ou WEBP de até 2 MB, mostrada num quadro quadrado com zoom de 1 a 4 e posição ajustável (a regra exata está em `styles.css`, em `.logo-quadro`, e no README). Enquanto nada foi enviado vale a logo do programa. A barra do topo e a tela de Entrada continuam com a logo do programa.
 - Sem fotos de banco de imagens nem ilustrações extras: a logo já é a ilustração.
 
-## Papel impresso (Etapa 9, partes B e C)
+### Papel impresso
 
-O recibo, a ficha do pedido e o relatório de vendas. Não estavam na prévia (ela só tinha o botão Recibo): foram desenhados direto no programa com as mesmas peças (Fredoka nos títulos, Figtree no resto, a cor de texto `tinta`, o `rosa` da marca), e é bom o Johan olhar. O código é a seção "Impressão" do `styles.css` e o `js/impressao.js`.
+O recibo, a ficha do pedido e o relatório de vendas. Não estavam na prévia (ela só tinha o botão Recibo): foram desenhados direto no programa com as mesmas peças (Fredoka nos títulos, Figtree no resto, a cor de texto `tinta`, o `rosa` da marca), e é bom o Johan olhar. O código é a seção "Impressão" do `styles.css` e o `src/js/impressao.js`.
 
 - **Folha:** A4 em pé, sempre no tema claro. O recibo e a ficha têm margem de impressora zero (o navegador então não escreve data, endereço e número de página nas bordas) e a folga vem do próprio papel (14 mm em cima e embaixo, 16 mm dos lados); como a ficha pode passar de uma folha, nela a folga de cima e de baixo se repete em cada folha (o conteúdo fica numa tabela de uma célula, cujo cabeçalho e rodapé são vãos de 14 mm); o relatório pode ter várias páginas e usa margem de página (12 mm em cima e embaixo, 10 mm dos lados). Uma linha da tabela nunca é cortada ao meio, e o cabeçalho da tabela se repete em cada página.
 - **Medidas:** no papel a escala é de milímetros e pontos (texto 11 pt, tabelas 10 pt, rótulos 9 pt, título do documento 22 pt, nome do ateliê 19 pt), as variáveis `--folha-*` do `.papel`. A tela continua usando `rem` e `px`.
@@ -187,16 +361,18 @@ O recibo, a ficha do pedido e o relatório de vendas. Não estavam na prévia (e
 - **Sem materiais e sem lucro no recibo:** é o papel que vai para a cliente; materiais e lucro são contas internas do ateliê. A ficha, que fica na mesa de costura, traz os materiais.
 - **Recibo de venda cancelada:** sai com a faixa "Venda cancelada" e o selo no lugar do "Falta pagar".
 
-## Telas (propostas que precisam do seu ok)
+## Do's and Don'ts
 
-- **Navegação em barra no topo**, e não em menu lateral: sobra largura para o quadro de produção.
-- **Nomes curtos nas abas:** *Vendas* (o "Dashboard & Vendas" do plano), *Produção* (o "Controle de Produção"), *Clientes* e *Minha conta*. "Novo pedido" é o botão principal da tela Produção.
-- **Indicadores em uma faixa só**, com 5 células (a prévia tinha 4; o Materiais veio a pedido do Johan), e não em cartões soltos.
-- Telas de exemplo na prévia: Entrada, Produção, Vendas e a janela de confirmação. As telas de Clientes (lista, ficha da cliente, formulários da cliente e da criança) foram desenhadas direto no programa (Etapa 6), com os mesmos componentes; não estão na prévia. O mesmo vale, na Etapa 7, para o formulário Novo pedido, o editor de materiais, as janelas "Medidas de…" e "Materiais de…" e o histórico de pedidos da ficha da cliente. Na Etapa 8, a tela Minha conta (identidade do ateliê e quadro da logo); na Etapa 10, o cartão "Cópia de segurança" dela e a faixa de aviso do alto das telas. O quadro de Produção e o cartão de pedido seguem a prévia aprovada, com as diferenças listadas nos componentes acima. A tela Vendas (Etapa 9, parte A) também segue a prévia, com as diferenças listadas nos componentes: o filtro De/Até, o quinto indicador (Materiais), a frase pequena embaixo de cada indicador, o ordenar e filtrar da tabela, os botões Recibo e Cancelar em cada linha do histórico (com a janela estreita, abaixo de uns 1100 px, ficam um embaixo do outro) e o botão Imprimir relatório ao lado do título da tela (partes B e C). O tema escuro e o seletor de tema, que a prévia não tem, foram desenhados direto no programa.
+### Do:
+- **Do** usar só os nomes das variáveis do `src/styles.css` nas telas, nunca um valor solto.
+- **Do** escrever o estado em palavra ao lado da cor (selo "Atrasado", "Pago", "Ativa").
+- **Do** manter alvos de clique de 44 px ou mais e o anel de foco de 3 px em `primaria-forte`.
+- **Do** usar `tabular-nums` em todo valor em dinheiro que aparece em coluna.
+- **Do** conferir o contraste nos dois temas: texto 4,5:1, bordas de campo e foco 3:1.
 
-## Em aberto
-
-- **Ícone do programa** (barra de tarefas e instalador): hoje são os ícones provisórios do Tauri. A logo inteira não se lê em 32 px; opções: o rosto da menina ou o "T" rosa. Decidir na Etapa 12 (instalador).
-- **Tamanho inicial da janela:** hoje 1200 × 760 (mínimo 960 × 600). Num PC de 1366 × 768 a altura de 760 não cabe com a barra de tarefas do Windows. A sua tela é 1366 × 768 (vista nas capturas) e a janela foi usada maximizada. A resolução do PC da sua mãe ainda não se sabe. Opções: abrir já maximizada (uma linha no `tauri.conf.json`) ou diminuir a altura inicial; falta decidir.
-- **Barra de título do Windows:** é a barra do próprio Windows. Ela acompanha o tema escolhido no seletor da barra do topo: o programa pede ao Windows, pelo Tauri (`setTheme`, com a permissão `core:window:allow-set-theme`), a barra clara ou escura. O `"theme": "Light"` do `tauri.conf.json` continua sendo o tema de partida da janela (antes de o JavaScript rodar), por isso quem escolheu o escuro pode ver a barra clara por um instante ao abrir; isso ainda não foi conferido no programa de verdade (se incomodar, dá para guardar o tema também do lado do Rust e abrir a janela já escura). Antes do tema escuro a janela ficava fixada no claro, porque com o Windows em modo escuro a barra aparecia preta. Uma barra própria (rosa, com a logo e as abas na mesma linha, ganhando uns 30 px de altura para as telas) é possível, mas exige desenhar e manter os botões de minimizar, maximizar e fechar e a área de arrastar. Só fazer se a barra do Windows não agradar.
-- **Impressão** (recibo, ficha do pedido e relatório, seção "Papel impresso"): o visual está pronto e foi conferido em PDF gerado pelo mesmo motor de navegador do programa; o botão Imprimir do cartão de pedido, que tinha ficado de fora da Etapa 7, veio junto. Falta ver a janela de impressão do Windows **dentro do programa de verdade** (o "Salvar como PDF" e uma impressora de papel), que só o Johan consegue testar.
+### Don't:
+- **Don't** usar as cores claras da marca como cor de texto ou como fundo grande.
+- **Don't** usar `transition: all`; anime só `transform` e `opacity` (as exceções estão em Movimento).
+- **Don't** depender de cor de fundo no papel impresso.
+- **Don't** colocar ícone sem palavra (fora as duas exceções: seletor de tema e setinha do cartão).
+- **Don't** usar o vermelho de perigo fora da janela que confirma apagar ou cancelar.

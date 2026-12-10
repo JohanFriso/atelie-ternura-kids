@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T04:23:48.405Z",
+  "title": "Design System: Ateliê Ternura Kids",
+  "extensions": {
+    "colorMeta": {
+      "primaria": {
+        "role": "primary",
+        "displayName": "Rosa Framboesa (ação)",
+        "tonalRamp": [
+          "#22000C",
+          "#4B0227",
+          "#771C46",
+          "#A63767",
+          "#D3578B",
+          "#F486AF",
+          "#FFAFD2",
+          "#FFD2EF"
+        ]
+      },
+      "rosa": {
+        "role": "secondary",
+        "displayName": "Rosa Chiclete da logo",
+        "tonalRamp": [
+          "#1B010D",
+          "#401529",
+          "#672F48",
+          "#924C6A",
+          "#BC6C8D",
+          "#DD95B2",
+          "#FCBCD4",
+          "#FFDCF1"
+        ]
+      },
+      "lilas": {
+        "role": "tertiary",
+        "displayName": "Lilás da logo",
+        "tonalRamp": [
+          "#14031C",
+          "#33193F",
+          "#563566",
+          "#7C5290",
+          "#A274B8",
+          "#C59BD9",
+          "#E5C1F7",
+          "#FFE1FF"
+        ]
+      },
+      "menta": {
+        "role": "tertiary",
+        "displayName": "Menta da logo",
+        "tonalRamp": [
+          "#00110A",
+          "#003025",
+          "#005243",
+          "#1A7663",
+          "#3E9C86",
+          "#73BFAB",
+          "#A0E1CF",
+          "#C5FCEC"
+        ]
+      },
+      "lima": {
+        "role": "tertiary",
+        "displayName": "Lima da logo",
+        "tonalRamp": [
+          "#050F00",
+          "#1C2D00",
+          "#384E00",
+          "#557200",
+          "#76972A",
+          "#9CBB63",
+          "#C1DD92",
+          "#E1FAB8"
+        ]
+      },
+      "tinta": {
+        "role": "neutral",
+        "displayName": "Cacau (texto)",
+        "tonalRamp": [
+          "#100908",
+          "#2E2421",
+          "#4F413E",
+          "#73615D",
+          "#98847F",
+          "#BCA9A5",
+          "#DDCDC9",
+          "#F9EBE7"
+        ]
+      },
+      "papel": {
+        "role": "neutral",
+        "displayName": "Papel Creme (fundo)",
+        "tonalRamp": [
+          "#0D0B09",
+          "#292624",
+          "#484441",
+          "#6A6561",
+          "#8D8884",
+          "#B2ADA9",
+          "#D4D0CD",
+          "#F1EEEB"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Número dos indicadores",
+        "purpose": "Os 5 números de Vendas; encolhe com a caixa (min(2.75rem, 16cqi))."
+      },
+      "headline": {
+        "displayName": "Título da página",
+        "purpose": "Vendas, Controle de Produção, Clientes, Minha conta."
+      },
+      "title": {
+        "displayName": "Destaque",
+        "purpose": "Nome no cartão de pedido, cabeçalho das colunas, nome do ateliê na barra."
+      },
+      "body": {
+        "displayName": "Texto",
+        "purpose": "Leitura, campos e botões (17 px)."
+      },
+      "label": {
+        "displayName": "Selo e legenda",
+        "purpose": "Selos, legendas e cabeçalho de tabela (14 px, o mínimo)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "janela-flutuante",
+        "value": "0 8px 28px rgba(95, 55, 45, 0.16)",
+        "purpose": "Só a janela de confirmação e a faixa de atualização. No tema escuro: 0 8px 28px rgba(0, 0, 0, 0.5)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "duracao-marcador",
+        "value": "450ms",
+        "purpose": "O tempo de todos os movimentos (abas, tema, cartões do quadro), pedido do Johan."
+      },
+      {
+        "name": "suavizar",
+        "value": "cubic-bezier(0.645, 0.045, 0.355, 1)",
+        "purpose": "Quem já está na tela e muda de lugar (ease-in-out)."
+      },
+      {
+        "name": "entrada",
+        "value": "cubic-bezier(0.215, 0.61, 0.355, 1)",
+        "purpose": "Quem entra na tela, como o cartão do pedido novo (ease-out)."
+      },
+      {
+        "name": "hover",
+        "value": "120ms",
+        "purpose": "Trocas de cor ao passar o mouse."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "estreita",
+        "value": "599px"
+      },
+      {
+        "name": "quadro-2-colunas",
+        "value": "1099px"
+      },
+      {
+        "name": "indicadores-3-2",
+        "value": "1279px"
+      },
+      {
+        "name": "entrada-baixa",
+        "value": "820px (altura)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A ação principal da tela (Entrar, Novo pedido, Salvar).",
+      "html": "<button class=\"ds-botao\">Novo pedido</button>",
+      "css": ".ds-botao { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border: 2px solid var(--primaria, #B83A72); border-radius: 0.75rem; background: var(--primaria, #B83A72); color: var(--sobre-primaria, #fff); font: 600 1.0625rem/1.2 'Figtree Variable', 'Segoe UI', sans-serif; cursor: pointer; transition: background-color .12s, border-color .12s; } .ds-botao:hover { background: var(--primaria-hover, #9E2F61); border-color: var(--primaria-hover, #9E2F61); } .ds-botao:focus-visible { outline: 3px solid var(--primaria-forte, #832551); outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão de contorno",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Ações secundárias (Voltar, Avançar, Marcar como quitado, Imprimir relatório).",
+      "html": "<button class=\"ds-botao-contorno\">Imprimir relatório</button>",
+      "css": ".ds-botao-contorno { display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.5rem; border: 2px solid var(--primaria, #B83A72); border-radius: 0.75rem; background: var(--superficie, #fff); color: var(--primaria, #B83A72); font: 600 1.0625rem/1.2 'Figtree Variable', 'Segoe UI', sans-serif; cursor: pointer; transition: background-color .12s, color .12s; } .ds-botao-contorno:hover { background: var(--rosa-claro, #FDE6EE); color: var(--primaria-forte, #832551); } .ds-botao-contorno:focus-visible { outline: 3px solid var(--primaria-forte, #832551); outline-offset: 2px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com o rótulo sempre visível em cima.",
+      "html": "<label class=\"ds-campo\"><span>Nome da cliente</span><input placeholder=\"Ex.: Maria\"></label>",
+      "css": ".ds-campo { display: grid; gap: .25rem; font: 400 1.0625rem/1.55 'Figtree Variable', 'Segoe UI', sans-serif; color: var(--tinta, #3B2A26); } .ds-campo span { font-weight: 600; } .ds-campo input { min-height: 3rem; padding: 0 1rem; border: 1.5px solid var(--borda-campo, #9C867E); border-radius: .75rem; background: var(--superficie, #fff); font: inherit; } .ds-campo input:focus-visible { outline: 3px solid var(--primaria-forte, #832551); outline-offset: 2px; border-color: var(--primaria, #B83A72); }"
+    },
+    {
+      "name": "Selo",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Estado escrito em pílula (No prazo, Atrasado, Ativa).",
+      "html": "<span class=\"ds-selo ds-selo--ok\">No prazo</span> <span class=\"ds-selo ds-selo--erro\">Atrasado</span>",
+      "css": ".ds-selo { display: inline-flex; padding: 0 .75rem; border-radius: 999px; font: 600 .875rem/1.7 'Figtree Variable', 'Segoe UI', sans-serif; } .ds-selo--ok { background: #DDF7EF; color: #1C6650; } .ds-selo--erro { background: #FDE4E0; color: #A32B1E; }"
+    },
+    {
+      "name": "Aba da barra do topo",
+      "kind": "nav",
+      "refersTo": "nav-tab-active",
+      "description": "A aba atual com o fundo rosa-claro que desliza.",
+      "html": "<nav class=\"ds-abas\"><a class=\"ds-aba ds-aba--atual\">Vendas</a><a class=\"ds-aba\">Produção</a><a class=\"ds-aba\">Clientes</a></nav>",
+      "css": ".ds-abas { display: flex; gap: .25rem; font: 600 1.0625rem/1 'Figtree Variable', 'Segoe UI', sans-serif; } .ds-aba { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; color: var(--tinta-suave, #6B544D); cursor: pointer; transition: background-color .12s; } .ds-aba:hover { background: var(--superficie-suave, #FBF0EB); color: var(--tinta, #3B2A26); } .ds-aba--atual { background: var(--rosa-claro, #FDE6EE); color: var(--primaria-forte, #832551); }"
+    },
+    {
+      "name": "Cartão de pedido",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "O cartão do quadro de Produção, com a costura acima das ações.",
+      "html": "<article class=\"ds-pedido\"><strong>Helena</strong><span>Entrega 10/12</span><div class=\"ds-pedido__acoes\">Voltar · Avançar</div></article>",
+      "css": ".ds-pedido { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--linha, #EBDCD3); border-radius: .75rem; background: var(--superficie, #fff); color: var(--tinta, #3B2A26); font: 400 1.0625rem/1.55 'Figtree Variable', 'Segoe UI', sans-serif; } .ds-pedido strong { font: 600 1.25rem/1.2 'Fredoka Variable', 'Segoe UI', sans-serif; } .ds-pedido__acoes { padding-top: .75rem; border-top: 2px dashed #F49DC0; font-weight: 600; color: var(--primaria, #B83A72); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "O caderno do ateliê",
+    "overview": "Organizado como o caderno de pedidos de uma costureira: folhas creme, letra cacau, tudo escrito em palavras e nada gritando. As superfícies são chapadas e separadas por bordas finas, quase sem sombra; a hierarquia vem do tamanho e do peso das letras, não de efeito. A cor da marca aparece como as fitinhas coloridas que separam as partes do caderno: o cabeçalho de cada etapa, o marcador de cada indicador, a bolinha das iniciais.",
+    "keyCharacteristics": [
+      "Base neutra quente (creme, branco e cacau), nunca preto puro nem branco frio como fundo da janela.",
+      "Cores da marca só em pontos pequenos: cabeçalhos das etapas, marcadores, bolinhas de iniciais.",
+      "Superfícies chapadas, bordas de 1 px, uma única sombra (a da janela de confirmação).",
+      "Estado sempre escrito em palavra, nunca só com cor.",
+      "A costura (tracejado rosa) é a única decoração."
+    ],
+    "rules": [
+      {
+        "name": "The Ponto Pequeno Rule",
+        "body": "As cores da marca (rosa, lilás, lima e menta) nunca são fundo grande nem cor de texto: aparecem em faixas, marcadores e bolinhas.",
+        "section": "colors"
+      },
+      {
+        "name": "The Palavra Antes da Cor Rule",
+        "body": "Nenhum estado depende só da cor: \"Atrasado\", \"Pago\", \"Cancelada\" sempre escritos.",
+        "section": "colors"
+      },
+      {
+        "name": "The Coluna Alinhada Rule",
+        "body": "Dinheiro em coluna é sempre Figtree com `tabular-nums`; a Fredoka só aparece em número solto.",
+        "section": "typography"
+      },
+      {
+        "name": "The Borda no Lugar da Sombra Rule",
+        "body": "Superfície parada não tem sombra; quem separa é a borda fina.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar só os nomes das variáveis do `src/styles.css` nas telas, nunca um valor solto.",
+      "Do escrever o estado em palavra ao lado da cor (selo \"Atrasado\", \"Pago\", \"Ativa\").",
+      "Do manter alvos de clique de 44 px ou mais e o anel de foco de 3 px em `primaria-forte`.",
+      "Do usar `tabular-nums` em todo valor em dinheiro que aparece em coluna.",
+      "Do conferir o contraste nos dois temas: texto 4,5:1, bordas de campo e foco 3:1."
+    ],
+    "donts": [
+      "Don't usar as cores claras da marca como cor de texto ou como fundo grande.",
+      "Don't usar `transition: all`; anime só `transform` e `opacity` (as exceções estão em Movimento).",
+      "Don't depender de cor de fundo no papel impresso.",
+      "Don't colocar ícone sem palavra (fora as duas exceções: seletor de tema e setinha do cartão).",
+      "Don't usar o vermelho de perigo fora da janela que confirma apagar ou cancelar."
+    ]
+  }
+}
