@@ -925,30 +925,40 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .linha-filtro { display: flex; flex-wrap: wrap; align-items: start; gap: var(--esp-4); }
 .linha-filtro .campo { flex: 0 1 13rem; }
 
+/* Redesign: os 5 indicadores deixam de ser uma faixa única com divisórias e viram 5 bandejas separadas, cada uma tingida da sua cor */
 .indicadores {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));   /* minmax(0, …): as 5 colunas ficam iguais, o que está escrito dentro não as alarga */
-  border: 1px solid var(--linha);
-  border-radius: var(--raio-grande);
-  background: var(--superficie);
+  gap: var(--esp-3);
 }
 /* container-type: o número abaixo mede o tamanho dele pela largura DESTA caixa (unidade cqi), e não pela da janela */
 /* align-content: start — se o vizinho tem uma legenda de duas linhas, esta caixa fica mais alta, e o conteúdo dela não pode se esticar (o rótulo e o número ficam na mesma altura nas 5) */
-.indicador { display: grid; align-content: start; gap: var(--esp-1); padding: var(--esp-5); border-left: 1px solid var(--linha); container-type: inline-size; }
-.indicador:first-child { border-left: 0; }
-.indicador::before {   /* marcador colorido, uma cor da marca por indicador */
-  content: "";
-  width: 2.5rem;
-  height: 0.375rem;
-  margin-bottom: var(--esp-2);
-  border-radius: var(--raio-pilula);
-  background: var(--cor, var(--rosa));
+.indicador {
+  display: grid;
+  align-content: start;
+  gap: var(--esp-1);
+  padding: var(--esp-5);
+  border: 1px solid color-mix(in srgb, var(--cor, var(--rosa)) 45%, transparent);
+  border-radius: var(--raio-grande);
+  background: var(--fundo-indicador, var(--superficie));
+  box-shadow: var(--sombra-1);
+  container-type: inline-size;
 }
-.indicador--rosa { --cor: var(--rosa); }
-.indicador--menta { --cor: var(--menta); }
-.indicador--lilas { --cor: var(--lilas); }
-.indicador--lima { --cor: var(--lima); }
-.indicador__rotulo { color: var(--tinta-suave); }
+.indicador::before {   /* o "docinho": uma bolinha da cor do indicador, ao lado do nome (o nome é que diz o que é; a cor só agrupa) */
+  content: "";
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-bottom: var(--esp-2);
+  border-radius: 50%;
+  background: var(--cor, var(--rosa));
+  box-shadow: 0 0 0 4px var(--superficie);   /* um aro branco em volta, como a forminha */
+}
+.indicador--rosa { --cor: var(--rosa); --fundo-indicador: var(--bandeja-rosa); }
+.indicador--menta { --cor: var(--menta); --fundo-indicador: var(--bandeja-menta); }
+.indicador--lilas { --cor: var(--lilas); --fundo-indicador: var(--bandeja-lilas); }
+.indicador--lima { --cor: var(--lima); --fundo-indicador: var(--bandeja-lima); }
+.indicador--manteiga { --cor: var(--marrom); --fundo-indicador: var(--bandeja-manteiga); }   /* bolinha marrom: a manteiga sumiria no fundo manteiga */
+.indicador__rotulo { color: var(--tinta-suave); font-weight: 600; }
 /* O número tem no máximo o tamanho do design (44px), mas encolhe quando a caixa é estreita: 16cqi é o maior tamanho em
    que um valor como "R$ 123.456,78" (bem mais alto que o mês de um ateliê) ainda cabe inteiro na linha. */
 .indicador__valor { font-family: var(--fonte-titulo); font-size: min(var(--fs-numero), 16cqi); font-weight: 600; line-height: 1.1; }
@@ -960,12 +970,14 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 @media (max-width: 1279px) {
   .indicadores { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .indicador { grid-column: span 2; }
-  .indicador:nth-child(n + 4) { grid-column: span 3; border-top: 1px solid var(--linha); }
-  .indicador:nth-child(4) { border-left: 0; }   /* a primeira caixa da linha de baixo não tem divisória à esquerda */
+  .indicador:nth-child(n + 4) { grid-column: span 3; }
 }
 
 /* overflow-x: auto — se a janela for estreita demais para as colunas, a tabela rola para o lado em vez de esconder o final */
-.tabela-caixa { overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--superficie); }
+.tabela-caixa { overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--superficie); box-shadow: var(--sombra-1); }
+/* A linha sob o mouse ganha um rosa bem clarinho (só ajuda a seguir a linha com os olhos; nada muda de lugar) */
+.tabela tbody tr:not(.tabela__filtros) { transition: background-color var(--medio) var(--solta); }
+.tabela tbody tr:not(.tabela__filtros):hover { background: color-mix(in srgb, var(--rosa-claro) 55%, transparent); }
 /* Sem isto as grades que envolvem a tabela (a tela Vendas) não encolhem abaixo do tamanho dela: a tela inteira ganharia rolagem para o lado
    em vez de só a tabela rolar dentro da própria caixa. */
 [data-tela="vendas"], #vendas-resultados, #vendas-historico { min-width: 0; }
