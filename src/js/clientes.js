@@ -133,9 +133,11 @@ async function carregarLista() {
   try {
     const dados = await esperar(banco.from("maes").select(`${COLUNAS_MAE}, criancas(id)`));
     if (minha !== tela.versao) return; // ela já foi para outra vista: esta resposta não vale mais
+    const primeiraVez = maes === null; // a lista ainda não tinha aparecido nenhuma vez
     maes = dados.sort(porNome);
     tela.limparAvisoDeErro();
     desenharLista();
+    if (primeiraVez) chegarLista();
   } catch (erro) {
     if (minha !== tela.versao) return;
     if (maes === null) textoContagem.textContent = ""; // tira o "Carregando…" (se já havia lista na tela, ela fica como estava)
@@ -189,6 +191,19 @@ function desenharLista() {
       ),
     ),
   );
+}
+
+// Redesign: na PRIMEIRA vez que a lista aparece, as clientes chegam uma depois da outra (subindo 6 px, 25 ms entre elas, no máximo
+// 12, as de baixo já chegam juntas). Não roda a cada letra digitada na busca: aí a lista precisa só mudar, na hora.
+function chegarLista() {
+  [...listaMaes.children].slice(0, 12).forEach((item, ordem) => {
+    item.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
+      duration: 240,
+      delay: ordem * 25,
+      easing: "cubic-bezier(0.23, 1, 0.32, 1)", // o --solta do styles.css
+      fill: "backwards",
+    });
+  });
 }
 
 // Mostra a lista com o que já temos e confere no banco. (Roda também quando ela clica na aba Clientes.)

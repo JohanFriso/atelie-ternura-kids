@@ -1073,17 +1073,29 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   border: 1px solid var(--linha);
   border-radius: var(--raio-grande);
   background: var(--superficie);
+  box-shadow: var(--sombra-1);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.12s, border-color 0.12s;
+  /* Redesign: o item levanta 2 px ao passar o mouse e afunda ao clicar (é um botão inteiro) */
+  transition:
+    background-color var(--medio) var(--solta),
+    border-color var(--medio) var(--solta),
+    box-shadow var(--medio) var(--solta),
+    transform var(--medio) var(--solta);
 }
-.lista__item:hover { background: var(--rosa-claro); border-color: var(--rosa); }
+.lista__item:hover { background: var(--rosa-claro); border-color: var(--rosa); box-shadow: var(--sombra-2); transform: translateY(-2px); }
+.lista__item:active { transform: translateY(0) scale(0.98); transition-duration: var(--rapido); }
+.lista__item > .icone { color: var(--primaria); transition: transform var(--medio) var(--solta); }   /* a setinha da direita */
+.lista__item:hover > .icone { transform: translateX(3px); }   /* ela "aponta" para a ficha */
 .lista__texto { display: grid; flex: 1; min-width: 0; }   /* min-width 0: nome muito comprido encolhe com "…" em vez de empurrar o resto */
 .lista__nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lista__texto .suave { white-space: nowrap; }   /* o telefone não quebra em duas linhas */
 
 /* Ficha da cliente */
 .ficha-mae__topo { display: flex; align-items: center; gap: var(--esp-4); }
+/* Redesign: o cartão da cliente tem uma faixa rosa-bandeja no alto, atrás da bolinha e do nome (o resto do cartão continua branco) */
+.cartao:has(> .ficha-mae__topo) { background: linear-gradient(180deg, var(--bandeja-rosa) 0 5.25rem, var(--superficie) 5.25rem); }
+.ficha-mae__topo .avatar { box-shadow: 0 0 0 4px var(--superficie), var(--sombra-1); }   /* a bolinha grande com aro branco, como a forminha */
 .avatar--grande { width: 4rem; height: 4rem; font-family: var(--fonte-titulo); font-size: var(--fs-destaque); }
 
 /* Cartão de uma criança */
