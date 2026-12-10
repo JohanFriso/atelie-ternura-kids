@@ -305,7 +305,7 @@ Branco, `raio-medio`, borda `linha`, `--sombra-1`, cursor de arrastar. Nome em T
 Cinco bandejas (rosa, menta, lilás, pistache, manteiga) com `--sombra-1`, um "docinho" (bolinha de 0,875rem com aro branco) ao lado do rótulo, número em Display.
 
 ### Itens de lista (clientes)
-Botão inteiro: avatar, nome (reticências), setinha. Hover: `rosa-claro`, borda rosa, `--sombra-2`, sobe 2px e a setinha anda 3px; clique: `scale(0.98)`.
+Botão inteiro: avatar, nome (reticências), setinha. Hover: `rosa-claro`, borda rosa, `--sombra-2` e a setinha anda 3px, sem subir (subir fazia o item fugir do cursor); clique: `scale(0.98)`.
 
 ### Janela (dialog)
 `<dialog>` nativo, 32rem (larga: 40rem, rola por dentro), `raio-grande`, `--sombra`, cortina cacau 50% (60% preto no escuro). Ações à direita.
@@ -320,7 +320,7 @@ Pílula `superficie-suave` com dois botões redondos (sol, lua) de 2,75rem; um c
 Mensagem: ícone + frase 600 no par de estado, `raio`, chega descendo 6px. Selo: pílula 14px. Faixa de versão nova: `rosa-claro` com borda framboesa, presa no pé, sobe ao chegar.
 
 ### Textura e assinatura
-- **Toalha:** `--confeitos` (4 gradientes radiais pastel, sem blur) + `--poa` (bolinha de 1,5px a cada 22px) numa camada fixa atrás de tudo.
+- **Toalha:** `--confeitos` (4 gradientes radiais pastel, sem blur) + `--poa` (bolinha de 1,5px a cada 22px) numa camada fixa atrás de tudo. A camada tem `will-change: transform` (desenhada uma vez). As faixas coloridas no alto dos cartões (Minha conta, ficha da cliente) são uma camada lisa (`::before`), nunca gradiente: medido, gradiente em cartão alto pesa muito para desenhar.
 - **Vitrine da Entrada:** gradiente rosa → lilás → menta (versão funda no escuro) com poá, dois confeitos parados (manteiga e pistache) e o prato branco com costura tracejada.
 - **Costura:** tracejado rosa sob a barra (10px de ponto, 8px de vão) e nas ações do cartão.
 
@@ -330,8 +330,8 @@ O programa sempre anima, mesmo com os efeitos do Windows desligados: decisão re
 | Token | Valor | Onde |
 |---|---|---|
 | `--rapido` | 140ms, `--solta` | aperto (botão, opção, aba), setinha dos `<details>`, clique no item de lista |
-| `--medio` | 200ms, `--solta` | hover de cor/sombra/borda, halo do campo, hover do cartão e da linha de tabela, item de lista sobe 2px |
-| `--chegada` | 240ms, `--solta` | mensagem desce 6px; chegada da tela (sobe 8px, 30ms entre blocos, até 6; o quadro só clareia); lista de clientes na 1ª vez (6px, 25ms, até 12); faixa de versão sobe 12px |
+| `--medio` | 200ms, `--solta` | hover de cor/sombra/borda, halo do campo, hover do cartão e da linha de tabela, hover do item de lista |
+| `--chegada` | 240ms, `--solta` | mensagem desce 6px; chegada da tela (sobe 8px, 30ms entre blocos, até 6; o quadro só clareia); lista de clientes na 1ª vez (6px, 25ms, até 12; a lista fica fora da chegada da tela, e Minha conta entra cartão por cartão); faixa de versão sobe 12px |
 | `--duracao-marcador` | 450ms, `--suavizar` | marcador das abas, círculo do tema, cartão que viaja de coluna (FLIP), abrir/fechar corpo do cartão, giro da setinha |
 | `--entrada` | curva ease-out | cartão de pedido novo chegando (sobe 1,5rem, de 0,96) |
 

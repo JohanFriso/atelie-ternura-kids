@@ -75,7 +75,7 @@ Nada do pedido. Falta só você testar no programa de verdade (lista abaixo) e d
 - **Entrada:** um palco com duas metades. À esquerda a vitrine colorida, com a logo num pratinho e a frase "Bem-vinda ao ateliê" escrevendo-se na letra cursiva (Style Script). À direita o formulário, igual ao de antes.
 - **Vendas:** os cinco números viram bandejas coloridas, cada uma com sua bolinha de cor (Materiais ganhou o manteiga). A tabela ganhou sombra e as linhas se destacam ao passar o mouse.
 - **Produção:** cada coluna é uma bandeja da cor da etapa. "Avançar" e "Arquivar" viraram o botão cheio, e "Voltar" ficou de contorno. O selo do prazo fica embaixo do nome. Enquanto o banco grava, o cartão mostra: contorno rosa, ponteiro de espera e uma rodinha no lugar do ícone do botão apertado.
-- **Clientes:** a lista fica numa bandeja lilás e chega uma cliente depois da outra (só na primeira vez). Cada item sobe um pouquinho ao passar o mouse. A ficha tem uma faixa rosa no alto.
+- **Clientes:** a lista fica numa bandeja lilás e chega uma cliente depois da outra (só na primeira vez). Cada item ganha sombra e cor ao passar o mouse, e a setinha aponta para a ficha. A ficha tem uma faixa rosa no alto.
 - **Minha conta:** duas colunas em janela larga, e cada cartão com uma faixa da sua cor no alto.
 
 **Movimento:** a tela que abre chega subindo de leve (240 ms, um bloco depois do outro). A troca de tema passa de uma cor para a outra suavemente. Os botões afundam um pouquinho ao clicar, e as janelas chegam com um leve crescer. Os deslizes de 450 ms que você pediu continuam iguais. "Materiais" e "Ver medidas" ganharam uma setinha que gira ao abrir.
