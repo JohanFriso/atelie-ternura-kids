@@ -5,10 +5,10 @@ Diário do redesign pedido no [PROMPT_REDESIGN.md](PROMPT_REDESIGN.md). Branch: 
 ## Situação agora
 
 - [x] Etapa 1 — Inspeção e diagnóstico (commit `fd20862`)
-- [x] Etapa 2 — Planejamento visual
+- [x] Etapa 2 — Planejamento visual (commit `3e180e6`)
 - [x] Etapa 3 — Implementação: base `15f3318`, Entrada `377579d`, Vendas `4c9cfa3`, Produção `4e35386`, Clientes `eb13941`, Minha conta `dc7bcdc`
-- [ ] Etapa 4 — Revisão e validação
-- [ ] Resumo final e lista do que testar
+- [x] Etapa 4 — Revisão e validação: tema `9c4e1b0`, rodinha `24881f2`, revisão do Impeccable `4bea46d` (+ DESIGN.md no fim)
+- [x] Resumo final e lista do que testar (abaixo)
 
 ## Decisões e porquês
 
@@ -33,14 +33,63 @@ Diário do redesign pedido no [PROMPT_REDESIGN.md](PROMPT_REDESIGN.md). Branch: 
 | Etapa 3 | **Botões do cartão de pedido:** Avançar/Arquivar viraram o botão cheio; Voltar ficou de contorno. Só mudou a classe no `producao.js`. | No diagnóstico, os três botões rosa de contorno competiam. | Claude |
 | Etapa 3 | **Indicador Materiais** passou de rosa para manteiga (havia dois rosas). | Usar a manteiga da paleta, que estava sem papel nenhum. | Claude |
 | Etapa 3 | **Minha conta** em duas colunas (só agrupei os cartões em dois `div`; ids, textos e ordem do Tab iguais). | A metade da direita sobrava vazia. | Claude |
+| Etapa 4 | **Testes sem janela:** as capturas e os testes de interrupção rodaram num Chromium sem janela que já estava no PC (o do Playwright, em `%LOCALAPPDATA%\ms-playwright`), controlado por um script na pasta temporária. Nada foi instalado. | O painel de navegador do Claude, em segundo plano, não desenha quadros: as animações ficavam paradas e as capturas saíam no meio da troca. | Claude |
+| Etapa 4 | **Selo do prazo** ("No prazo", "Atrasado") numa linha só dele, embaixo do nome do cartão. O cartão fica ~1,5 linha mais alto. | Com 4 colunas o selo apertava o nome: uns quebravam e outros não, e as datas de entrega desalinhavam. Achado pelo revisor e pelo meu teste de nomes longos. | Claude |
+| Etapa 4 | **Clientes** numa bandeja lilás e **Minha conta** com uma faixa da cor no alto de cada cartão. | O revisor apontou que eram as duas telas com cartão branco direto no chão, o que a direção recusa. | Claude (revisor do Impeccable) |
 
 ## Problemas e pendências
 
 - **Tamanho inicial da janela** (1200×760) continua o mesmo. Num notebook 1366×768 com o Windows em 150%, ela abre maior que a tela (dá para maximizar; o mínimo novo, 860×460, cabe). Não mudei porque o tamanho inicial foi escolha sua; se quiser, dá para abrir maximizada (`"maximized": true` no `tauri.conf.json`).
-- No navegador de teste a captura de tela às vezes sai "atrasada" (mostra um quadro de antes): o painel fica em segundo plano. Conferi as posições pelo código (getBoundingClientRect), não só pela imagem.
+- No navegador de teste a captura de tela às vezes sai "atrasada" (mostra um quadro de antes): o painel fica em segundo plano. Por isso as conferências da Etapa 4 rodaram num Chromium sem janela (veja as decisões).
+- **Não testei no WebView2 de verdade** (o programa instalado), nem com o Windows de fato em 125%/150%: simulei os tamanhos (1093×576 e 911×472). O WebView2 é o mesmo motor do Chromium, então deve sair igual, mas vale você conferir (lista no fim).
+- O cartão "Cópia de segurança" e a linha de versão só aparecem dentro do programa: no teste, a coluna direita da Minha conta ficou vazia. Conferir lá.
+
+## Etapa 4: o que foi conferido
+
+| Conferência | Como | Resultado |
+| --- | --- | --- |
+| Rolagem lateral | 1366×768, 1093×576 (125%), 911×472 (150%), 860×460 (mínimo), as 4 telas | Nenhuma |
+| Capturas, dois temas | Chromium sem janela, dados inventados | Revisadas por mim e pelo revisor do Impeccable; 5 ajustes feitos (`4bea46d`) |
+| Detector do Impeccable | `impeccable detect` | Só avisos de "valor ainda não documentado" (viraram tokens) e duas escolhas da marca (fundo creme, costura tracejada), registradas como permitidas |
+| Interromper animações (Emil) | 4 trocas de aba em 120 ms; 5 cliques no tema em 750 ms; 3 cliques no mesmo "Avançar" com o banco lento; 2 cartões andando juntos; minimizar/expandir 5× | Tudo termina no estado do último clique, sem animação presa, uma gravação só. **Corrigido:** cliques rápidos no tema podiam terminar no tema errado (`9c4e1b0`) |
+| Salto de layout (Emil) | Posição do texto e largura do botão antes e durante o "gravando" | A rodinha empurrava o texto do "Avançar ›"; corrigido, agora idênticos (`24881f2`) |
+| Quebrar a interface (Emil) | Nomes e produtos enormes, valor de R$ 12.345,67 | Nada vaza nem cria rolagem lateral |
+| Contraste (acessibilidade) | Cada texto visível contra o fundo real, 4 telas × 2 temas | Todos ≥ 4,5:1 (títulos grandes ≥ 3:1) |
+| Foco do teclado | Regra geral `:focus-visible` | Vale para tudo, inclusive o que é novo |
+| Console | Durante todos os testes | Sem erros (o aviso de "transição pulada" foi silenciado em `9c4e1b0`) |
 
 ## O que falta
 
-- Etapa 3: base (tokens, fontes, temas, botões, campos, cartões, fundos, movimento) → Entrada → Vendas → Produção → Clientes → Minha conta, um commit por parte.
-- Etapa 4: rodar, conferir os dois temas, tamanhos e escalas, interações e console; revisões (Impeccable e Emil); corrigir; reescrever o DESIGN.md.
-- Resumo final e lista do que testar (no fim deste arquivo).
+Nada do pedido. Falta só você testar no programa de verdade (lista abaixo) e decidir se junta na `main`.
+
+## Resumo do que mudou
+
+**A cara nova: "a mesa de doces da festa infantil".** Cada área do programa é uma bandeja da sua cor pastel (lilás, rosa, pistache, menta, manteiga), cada pedido é uma forminha branca pousada nela, e o texto é marrom-brigadeiro. O fundo é creme, com um poá bem fraquinho e alguns "confeitos" parados. A costura rosa tracejada, as fontes Fredoka (títulos) e Figtree (texto) e a logo continuam. No tema escuro, as bandejas viram tons fundos das mesmas cores.
+
+**Por tela:**
+- **Entrada:** um palco com duas metades. À esquerda a vitrine colorida, com a logo num pratinho e a frase "Bem-vinda ao ateliê" escrevendo-se na letra cursiva (Style Script). À direita o formulário, igual ao de antes.
+- **Vendas:** os cinco números viram bandejas coloridas, cada uma com sua bolinha de cor (Materiais ganhou o manteiga). A tabela ganhou sombra e as linhas se destacam ao passar o mouse.
+- **Produção:** cada coluna é uma bandeja da cor da etapa. "Avançar" e "Arquivar" viraram o botão cheio, e "Voltar" ficou de contorno. O selo do prazo fica embaixo do nome. Enquanto o banco grava, o cartão mostra: contorno rosa, ponteiro de espera e uma rodinha no lugar do ícone do botão apertado.
+- **Clientes:** a lista fica numa bandeja lilás e chega uma cliente depois da outra (só na primeira vez). Cada item sobe um pouquinho ao passar o mouse. A ficha tem uma faixa rosa no alto.
+- **Minha conta:** duas colunas em janela larga, e cada cartão com uma faixa da sua cor no alto.
+
+**Movimento:** a tela que abre chega subindo de leve (240 ms, um bloco depois do outro). A troca de tema passa de uma cor para a outra suavemente. Os botões afundam um pouquinho ao clicar, e as janelas chegam com um leve crescer. Os deslizes de 450 ms que você pediu continuam iguais. "Materiais" e "Ver medidas" ganharam uma setinha que gira ao abrir.
+
+**Janela:** o tamanho mínimo caiu de 960×600 para 860×460, para caber num notebook com o Windows em 125% ou 150%.
+
+**O que NÃO mudou:** nenhuma regra de negócio, nada no Supabase, nenhuma função, id ou texto de botão (o único texto novo é a frase de boas-vindas da Entrada). A impressão (recibo, ficha, relatório) sai igual a antes. Nenhuma dependência de programa foi instalada; só a fonte Style Script foi baixada (OFL, com a licença junto).
+
+## O que você deve testar
+
+Rode o programa a partir da branch (`npm run tauri dev`, com o programa instalado fechado) e confira:
+
+1. **Entrada:** a frase "Bem-vinda ao ateliê" aparece com acento e com a letra cursiva. Entre com a conta e confira o tema claro e o escuro (botões sol/lua no canto).
+2. **Tema:** clique sol/lua várias vezes bem rápido. Deve terminar no último clicado, sem piscar branco. A barra de título do Windows também acompanha.
+3. **Produção:** clique "Avançar" e "Voltar" em um pedido. O cartão desliza, e a rodinha aparece por um instante no botão. Clique várias vezes bem rápido: grava uma vez e o cartão não pula. Arraste um cartão de uma coluna para outra. Abra e feche "Materiais" e minimize/expanda um cartão.
+4. **Vendas:** os cinco números nas bandejas coloridas, os filtros de data, ordenar a tabela, "Recibo" e "Imprimir relatório". **A impressão deve sair igual a antes.**
+5. **Clientes:** a lista chega em sequência, a busca filtra na hora (sem animar), e a ficha da cliente, "Adicionar criança" e "Ver medidas" funcionam.
+6. **Minha conta:** duas colunas, com o cartão "Cópia de segurança" e a versão na direita (no teste do navegador eles não aparecem). Escolha e ajuste uma logo, depois salve.
+7. **Tamanhos:** mude a escala do Windows para 125% e depois 150% (Configurações → Sistema → Tela), e diminua a janela até o mínimo. Nada deve ficar cortado nem com rolagem para o lado. Em 150%, veja se a janela abre maior que a tela. Se abrir, me peça a opção de abrir maximizada.
+8. **Novo pedido / Nova cliente:** as janelas abrem com o leve crescer, e o Esc fecha.
+
+Se algo estiver estranho, anote a tela, o tema e o tamanho da janela.
