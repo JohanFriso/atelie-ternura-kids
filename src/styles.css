@@ -133,6 +133,7 @@
     radial-gradient(40rem 32rem at 96% 104%, rgba(149, 244, 219, 0.26), transparent 70%),
     radial-gradient(30rem 26rem at -6% 96%, rgba(187, 224, 115, 0.22), transparent 70%);
   --poa: radial-gradient(circle, rgba(184, 58, 114, 0.07) 1.5px, transparent 2px);
+  --vitrine: linear-gradient(150deg, var(--rosa) 0%, var(--lilas) 55%, var(--menta) 100%);   /* a bandeja colorida da Entrada */
 
   /* Barra do topo e movimento */
   --altura-barra: 4.5rem;      /* altura da barra do topo, que fica presa no alto da janela quando a tela rola */
@@ -183,6 +184,8 @@
       radial-gradient(40rem 32rem at 96% 104%, rgba(149, 244, 219, 0.09), transparent 70%),
       radial-gradient(30rem 26rem at -6% 96%, rgba(187, 224, 115, 0.08), transparent 70%);
     --poa: radial-gradient(circle, rgba(244, 157, 192, 0.07) 1.5px, transparent 2px);
+    /* No escuro a vitrine continua com as cores da paleta, só que mais fundas (a frase passa a ser clara, veja .entrada__boas-vindas) */
+    --vitrine: linear-gradient(150deg, #6B3552 0%, #4E3866 55%, #1F5248 100%);
 
     --rosa-claro: #4D2B3C;       /* aba ativa, passar o mouse: um rosa bem escuro */
     --primaria: #F28DB6;         /* no escuro a primária é CLARA (texto de link e botão de contorno precisam de contraste com o fundo escuro) */
@@ -551,7 +554,7 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 .entrada {
   position: relative;   /* o par de botões de tema (.entrada__tema, mais abaixo) se prende ao canto desta tela */
   display: grid;
-  place-items: center;
+  place-items: safe center;   /* "safe": se o cartão for mais alto que a janela, ele começa no alto (dá para rolar) em vez de ser cortado em cima */
   min-height: 100vh;
   padding: var(--esp-6) var(--esp-5);
 }
@@ -564,6 +567,100 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   .entrada { padding-block: var(--esp-3); }
   .entrada__cartao { gap: var(--esp-3); padding-block: var(--esp-3); }
   .entrada__logo { width: 10rem; }
+}
+
+/* Redesign: o "palco" da Entrada junta a vitrine (esquerda) e o formulário (direita) numa peça só, que flutua sobre a toalha.
+   É a tela mais expressiva do programa (ela a vê uma vez por dia): pode ter um pouco mais de cor e de movimento. */
+.entrada__palco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+  width: min(100%, 60rem);
+  border-radius: 2rem;
+  background: var(--superficie);
+  box-shadow: var(--sombra);
+  overflow: hidden;   /* a vitrine colorida acompanha a curva dos cantos */
+  animation: palco-chega 560ms var(--solta) both;
+}
+.entrada__palco .entrada__cartao {   /* dentro do palco o formulário não é mais um cartão solto: a moldura é a do palco */
+  width: auto;
+  align-content: center;
+  padding: var(--esp-7) var(--esp-6);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.entrada__palco .entrada__logo { display: none; }   /* a logo está na vitrine */
+.entrada__titulo { font-size: var(--fs-titulo-2); }
+
+/* A vitrine: uma bandeja colorida (rosa → lilás → menta) com o poá por cima, a logo num pratinho branco e a frase cursiva */
+.entrada__vitrine {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--esp-5);
+  padding: var(--esp-7) var(--esp-6);
+  background: var(--poa) 0 0 / 18px 18px, var(--vitrine);
+  isolation: isolate;
+  overflow: hidden;   /* os confeitos dos cantos não passam para o lado do formulário */
+}
+/* Dois "confeitos" parados nos cantos da vitrine: um manteiga e um pistache */
+.entrada__vitrine::before,
+.entrada__vitrine::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+}
+.entrada__vitrine::before { width: 9rem; height: 9rem; top: -2.5rem; right: -2rem; background: var(--manteiga); opacity: 0.75; }
+.entrada__vitrine::after { width: 6rem; height: 6rem; bottom: -1.5rem; left: 2rem; background: var(--lima); opacity: 0.6; }
+.entrada__prato {
+  display: grid;
+  place-items: center;
+  width: 15rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--papel-recibo);   /* branco nos dois temas: a logo tem contornos escuros que sumiriam no fundo escuro */
+  box-shadow: var(--sombra-2);
+  outline: 2px dashed var(--rosa);   /* a costura, por dentro da borda do prato */
+  outline-offset: -0.75rem;
+  animation: prato-chega 620ms var(--solta) 80ms both;
+}
+.entrada__logo-vitrine { width: 11rem; height: auto; }
+.entrada__boas-vindas {
+  font-family: var(--fonte-enfeite);
+  font-size: 3rem;
+  line-height: 1.1;
+  color: var(--tinta-sobre-marca);   /* cacau sobre o rosa, o lilás e a menta: 5,9:1 ou mais */
+  text-align: center;
+  /* A frase "se escreve" da esquerda para a direita, uma vez, quando a tela aparece */
+  animation: escrever 900ms var(--solta) 260ms both;
+}
+:root[data-tema="escuro"] .entrada__boas-vindas { color: var(--tinta); }   /* clara sobre a vitrine funda do escuro */
+:root[data-tema="escuro"] .entrada__vitrine::before { background: var(--rosa); opacity: 0.16; }
+:root[data-tema="escuro"] .entrada__vitrine::after { background: var(--menta); opacity: 0.14; }
+@keyframes palco-chega { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+@keyframes prato-chega { from { opacity: 0; transform: scale(0.92) rotate(-6deg); } }
+@keyframes escrever { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* Janela baixa: prato menor */
+@media (max-height: 640px) {
+  .entrada__prato { width: 10.5rem; }
+  .entrada__logo-vitrine { width: 7.5rem; }
+  .entrada__boas-vindas { font-size: 2.5rem; }
+  .entrada__vitrine, .entrada__palco .entrada__cartao { padding-block: var(--esp-5); }
+}
+/* Janela bem baixa (notebook com o Windows em 150%): o palco ocupa a altura toda e o sol/lua iria por cima do título "Entrar";
+   ele passa para o canto da esquerda, em cima da vitrine (que é só enfeite). */
+@media (max-height: 560px) and (min-width: 760px) {
+  .entrada .entrada__tema { top: var(--esp-2); left: var(--esp-4); right: auto; }   /* .entrada na frente: ganha da regra do .entrada__tema, que vem mais abaixo */
+  .entrada__palco .entrada__cartao { gap: var(--esp-2); padding-block: var(--esp-4); }
+}
+/* Janela estreita (só no navegador de teste: o programa abre a partir de 860 px): a vitrine sai e a logo volta para o cartão */
+@media (max-width: 759px) {
+  .entrada__palco { grid-template-columns: minmax(0, 1fr); width: min(100%, 26rem); }
+  .entrada__vitrine { display: none; }
+  .entrada__palco .entrada__logo { display: block; }
 }
 
 /* ---------- Tela "Abrindo…": enquanto o programa confere o login guardado ---------- */

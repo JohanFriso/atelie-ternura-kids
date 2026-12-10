@@ -65,8 +65,18 @@
     <!-- ============ TELA DE ENTRADA: aparece quando não há login ============
          O atributo `hidden` esconde a tela; o js/main.js decide qual das duas telas mostrar. -->
     <main class="entrada" id="tela-entrada" hidden>
+      <!-- Redesign: a Entrada é a única tela "de vitrine". À esquerda, a bandeja colorida com a logo num pratinho branco e a frase de
+           boas-vindas em letra cursiva; à direita, o cartão do formulário. Em janela estreita a vitrine sai e a logo volta para o cartão. -->
+      <div class="entrada__palco">
+      <div class="entrada__vitrine">
+        <div class="entrada__prato">
+          <img class="entrada__logo-vitrine" src="img/logo-atelie.png" alt="Ateliê Ternura Kids" width="280" height="239" />
+        </div>
+        <p class="entrada__boas-vindas">Bem-vinda ao ateliê</p>
+      </div>
       <!-- novalidate: quem confere os campos é o nosso código (js/entrada.js), com frases em português. -->
       <form class="cartao pilha entrada__cartao" id="form-entrada" novalidate>
+        <!-- Só aparece com a vitrine escondida (janela estreita); com ela à vista, esta some (e some também para o leitor de tela). -->
         <img class="entrada__logo" src="img/logo-atelie.png" alt="Ateliê Ternura Kids" width="280" height="239" />
         <h1 class="entrada__titulo">Entrar</h1>
         <p class="centralizado suave">Use o e-mail e a senha do ateliê.</p>
@@ -102,6 +112,7 @@
         <button class="botao botao--cheio" id="botao-entrar" type="submit">Entrar</button>
         <p class="centralizado suave pequeno">Esqueceu a senha? Peça ajuda a quem instalou o programa.</p>
       </form>
+      </div>
 
       <!-- Tema claro/escuro também antes do login: é o mesmo par de botões da barra do programa (o js/tema.js liga os dois
            pares, ele procura todos os [data-tema-botao]). O styles.css o põe no canto de cima, à direita (.entrada__tema).
