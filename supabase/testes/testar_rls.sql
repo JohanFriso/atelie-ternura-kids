@@ -33,6 +33,9 @@ declare
   depois jsonb;
   res jsonb;                     -- o que a função excluir_mae_com_pedidos devolve
   n3 integer;
+  pedido_ad uuid;                -- o pedido da própria cliente (sem criança), no bloco "Pedido da própria cliente"
+  mae_z uuid;                    -- ...uma cliente que só tem pedido assim
+  mae_b uuid;                    -- ...e uma cliente da conta B, para ele tentar ligar um pedido à criança de A
   r text := '';
 begin
   -- Duas contas falsas: só linhas em auth.users (não precisam de senha).
@@ -199,6 +202,26 @@ begin
   exception when check_violation then falhou := true; end;
   r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Anotações com mais de 2000 letras são recusadas\n';
 
+  -- Cliente (adulta): a ficha de medidas dela tem o mesmo formato e tamanho limitados da criança (sem "ficha" e sem anotações)
+  select count(*) into n from public.maes where id = mae_a2 and medidas = '{}'::jsonb and medidas_em is null;
+  ok := (n = 1);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Cliente criada sem medidas começa com {} e sem data (nada marcado)\n';
+
+  falhou := false;
+  begin update public.maes set medidas = '[1, 2]' where id = mae_a2;
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Cliente com medidas que não são um objeto é recusada\n';
+
+  falhou := false;
+  begin update public.maes set medidas = jsonb_build_object('lixo', repeat('x', 5000)) where id = mae_a2;
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Cliente com medidas grandes demais é recusada\n';
+
+  falhou := false;
+  begin update public.maes set medidas = null where id = mae_a2;
+  exception when not_null_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Cliente com medidas nulas é recusada ("nada marcado" é {}, não null)\n';
+
   -- ...e o que o programa realmente grava tem de ser ACEITO (os limites não podem barrar uso normal)
   -- Ficha cheia: as 25 medidas das três fichas (vestido 10 + blusa 9 + calça/short/saia 6), cada uma com 1 casa decimal
   falhou := false;
@@ -212,6 +235,18 @@ begin
       current_date);
   exception when others then falhou := true; end;
   r := r || case when not falhou then 'OK     ' else 'FALHOU ' end || E'Ficha com as 25 medidas preenchidas é aceita\n';
+
+  -- A mesma ficha cheia, agora numa cliente (as 25 medidas das três fichas)
+  falhou := false;
+  begin
+    update public.maes set medidas_em = current_date, medidas =
+      '{"pecas": ["vestido", "blusa", "calca", "short", "saia"],
+        "vestido": {"busto": 299.9, "cintura": 299.9, "circ_braco": 299.9, "tm_manga": 299.9, "corpinho": 299.9, "costas": 299.9, "tm_saia": 299.9, "quadril": 299.9, "circ_pescoco": 299.9, "punho": 299.9},
+        "blusa": {"busto": 299.9, "cintura": 299.9, "circ_braco": 299.9, "circ_pescoco": 299.9, "tm_manga": 299.9, "tm_blusa": 299.9, "costas": 299.9, "manga_longa": 299.9, "punho": 299.9},
+        "calca_short_saia": {"cintura": 299.9, "quadril": 299.9, "comprimento": 299.9, "circ_coxa": 299.9, "gancho_costa": 299.9, "gancho_frente": 299.9}}'
+    where id = mae_a2;
+  exception when others then falhou := true; end;
+  r := r || case when not falhou then 'OK     ' else 'FALHOU ' end || E'Cliente com a ficha das 25 medidas preenchida é aceita\n';
 
   -- Anotação no limite exato (2000 letras)
   falhou := false;
@@ -842,6 +877,96 @@ begin
   r := r || case when ok then 'OK     ' else 'FALHOU ' end || format('Cliente sem pedidos também sai pela função, com a criança (veio %s; sobraram %s e %s)', res, n, n2) || E'\n';
 
   ---------------------------------------------------------------------------
+  -- Pedido da PRÓPRIA CLIENTE (adulta), sem criança: pedidos.crianca_id vazio (migração pedido_da_propria_cliente).
+  -- A regra de acesso da tabela pedidos confere a linha NOVA em todo INSERT e em todo UPDATE: se ela não aceitasse a criança
+  -- vazia, o banco recusaria criar o pedido e também avançar, entregar e arquivar. Já o pedido COM criança continua tendo de
+  -- ter uma criança que a conta enxerga (e que seja da cliente: isso é a chave estrangeira, testada lá em cima).
+  ---------------------------------------------------------------------------
+  antes := public.resumo_vendas(date '2000-01-01', date '2100-12-31');
+  pedido_ad := gen_random_uuid();
+
+  -- O programa manda p_crianca_id nulo (a chave tem de existir: o PostgREST acha a função pelos nomes dos argumentos)
+  falhou := false;
+  begin
+    perform public.criar_pedido(pedido_ad, mae_a, null, 'Vestido da própria cliente', 1, 300.00, 'pix', current_date + 7, 100.00,
+                                '[{"nome": "Tecido", "valor": 50.00}]'::jsonb);
+  exception when others then falhou := true; end;
+  select count(*) into n from public.pedidos where id = pedido_ad and mae_id = mae_a and crianca_id is null and status = 'ativo';
+  select count(*) into n2 from public.pagamentos where pedido_id = pedido_ad and valor = 100.00 and tipo = 'entrada';
+  select count(*) into n3 from public.materiais_pedido where pedido_id = pedido_ad and valor = 50.00;
+  ok := (not falhou and n = 1 and n2 = 1 and n3 = 1);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Pedido da própria cliente (sem criança): criar_pedido aceita o p_crianca_id nulo e grava o pedido, a entrada e o material\n';
+
+  -- A tela Vendas conta esse pedido como qualquer outro (1 venda, a entrada de R$ 100,00 e R$ 200,00 ainda a receber) e o lista com a criança vazia
+  depois := public.resumo_vendas(date '2000-01-01', date '2100-12-31');
+  ok := ((depois ->> 'vendas')::int - (antes ->> 'vendas')::int = 1
+         and (depois ->> 'faturamento')::numeric - (antes ->> 'faturamento')::numeric = 100.00
+         and (depois ->> 'a_receber')::numeric - (antes ->> 'a_receber')::numeric = 200.00
+         and exists (select 1 from jsonb_array_elements(depois -> 'historico') x
+                      where (x ->> 'id')::uuid = pedido_ad and jsonb_typeof(x -> 'crianca') = 'null'
+                        and x ->> 'mae' = (select nome from public.maes where id = mae_a)));
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Vendas conta o pedido sem criança (1 venda, R$ 100,00 de entrada, R$ 200,00 a receber) e o lista no histórico com a criança vazia\n';
+
+  -- Conta B: não cria pedido sem criança na cliente de A (a regra confere que a CLIENTE é da conta, mesmo sem criança)...
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+
+  falhou := false;
+  begin perform public.criar_pedido(gen_random_uuid(), mae_a, null, 'enxerto', 1, 10.00, 'pix', current_date, 0, '[]'::jsonb);
+  exception when insufficient_privilege then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'B não consegue criar um pedido sem criança na cliente de A\n';
+
+  -- ...nem enxerga ou altera o pedido sem criança de A
+  select count(*) into n from public.pedidos where id = pedido_ad;
+  update public.pedidos set produto = 'invadido' where id = pedido_ad;
+  get diagnostics n2 = row_count;
+  ok := (n = 0 and n2 = 0);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || 'B não enxerga nem altera o pedido sem criança de A (viu ' || n || ', alterou ' || n2 || E')\n';
+
+  -- ...e a folga da regra é SÓ para a criança vazia: com a cliente dele, B não liga um pedido a uma criança que não enxerga.
+  -- Tem de ser a regra de acesso a recusar (ela vem antes da chave estrangeira), por isso o erro esperado é o de permissão.
+  insert into public.maes (nome) values ('Mãe de B') returning id into mae_b;
+  falhou := false;
+  begin
+    insert into public.pedidos (mae_id, crianca_id, produto, valor_total, forma_pagamento, prazo_entrega)
+    values (mae_b, crianca_a, 'enxerto', 10, 'pix', current_date);
+  exception when insufficient_privilege then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'B não liga um pedido da cliente dele a uma criança de A (a regra de acesso ainda confere a criança, quando há uma)\n';
+
+  -- De volta à conta A: o pedido sem criança anda pelo quadro, é entregue e arquivado (cada UPDATE passa pela regra de acesso)
+  -- e nada do que B tentou o mudou (o produto continua o mesmo)
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', a::text, true);
+
+  falhou := false;
+  begin
+    update public.pedidos set etapa = 'em_producao' where id = pedido_ad;
+    update public.pedidos set etapa = 'entregue', entregue_em = current_date where id = pedido_ad;
+    update public.pedidos set arquivado_em = current_date where id = pedido_ad;
+  exception when others then falhou := true; end;
+  select count(*) into n from public.pedidos
+   where id = pedido_ad and etapa = 'entregue' and entregue_em = current_date and arquivado_em = current_date and produto = 'Vestido da própria cliente';
+  ok := (not falhou and n = 1);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O pedido sem criança avança de etapa, é entregue e arquivado, e nada do que B tentou o mudou\n';
+
+  -- Excluir o pedido sem criança leva junto a entrada e o material (ON DELETE CASCADE), como em qualquer pedido
+  delete from public.pedidos where id = pedido_ad;
+  get diagnostics n = row_count;
+  select count(*) into n2 from public.pagamentos where pedido_id = pedido_ad;
+  select count(*) into n3 from public.materiais_pedido where pedido_id = pedido_ad;
+  ok := (n = 1 and n2 = 0 and n3 = 0);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O pedido sem criança pode ser excluído, e leva junto a entrada e o material\n';
+
+  -- Uma cliente que só tem pedido da própria cliente (nenhuma criança) também sai pela função excluir_mae_com_pedidos
+  insert into public.maes (nome) values ('Mãe Z') returning id into mae_z;
+  perform public.criar_pedido(gen_random_uuid(), mae_z, null, 'Vestido Z', 1, 100.00, 'pix', current_date, 0, '[]'::jsonb);
+  res := public.excluir_mae_com_pedidos(mae_z);
+  select count(*) into n from public.maes where id = mae_z;
+  select count(*) into n2 from public.pedidos where mae_id = mae_z;
+  ok := ((res ->> 'pedidos')::int = 1 and (res ->> 'criancas')::int = 0 and n = 0 and n2 = 0);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || format('Cliente que só tem pedido sem criança sai pela função excluir_mae_com_pedidos (veio %s; sobraram %s e %s)', res, n, n2) || E'\n';
+
+  ---------------------------------------------------------------------------
   -- Etapa 10: exportar_dados(), a função da cópia de segurança
   ---------------------------------------------------------------------------
   -- Bloco com variáveis próprias: a conta EA tem dados em todas as tabelas e a conta EB tem uma cliente só dela.
@@ -850,7 +975,7 @@ begin
     ea uuid := gen_random_uuid();
     eb uuid := gen_random_uuid();
     e_mae uuid;  e_mae2 uuid;  e_crianca uuid;  e_crianca2 uuid;
-    e_p1 uuid;  e_p2 uuid;  e_p3 uuid;
+    e_p1 uuid;  e_p2 uuid;  e_p3 uuid;  e_p4 uuid;
     tabela text;
     amostra jsonb;
     k integer;
@@ -869,12 +994,13 @@ begin
     insert into public.maes (nome) values ('Cliente de EB');
 
     -- EA cria dados em todas as tabelas, com os casos mais difíceis: dinheiro com centavos, data, JSON dentro do JSON,
-    -- pedido cancelado e pedido entregue e arquivado
+    -- pedido cancelado, pedido entregue e arquivado e pedido da própria cliente (sem criança: crianca_id vazio)
     perform set_config('request.jwt.claims', json_build_object('sub', ea, 'role', 'authenticated')::text, true);
     perform set_config('request.jwt.claim.sub', ea::text, true);
     insert into public.atelie (nome, instagram, logo_caminho, logo_zoom, logo_x, logo_y)
       values ('Ateliê Cópia', 'ateliecopia', ea::text || '/logo-1.png', 1.5, -3.25, 4.75);
-    insert into public.maes (nome, telefone) values ('Mãe Cópia 1', '11999990001') returning id into e_mae;
+    insert into public.maes (nome, telefone, medidas, medidas_em)
+      values ('Mãe Cópia 1', '11999990001', '{"pecas": ["blusa"], "blusa": {"busto": 88.5}}', date '2026-12-03') returning id into e_mae;
     insert into public.maes (nome) values ('Mãe Cópia 2') returning id into e_mae2;
     insert into public.criancas (mae_id, nome, ficha, medidas, medidas_em, anotacoes)
       values (e_mae, 'Criança Cópia 1', 'menina', '{"pecas": ["vestido"], "vestido": {"cintura": 52.5}}', date '2026-12-01', 'Gosta de tecido leve')
@@ -887,6 +1013,8 @@ begin
     insert into public.pedidos (mae_id, crianca_id, produto, valor_total, forma_pagamento, prazo_entrega, etapa, entregue_em, arquivado_em)
       values (e_mae2, e_crianca2, 'Terno cópia (entregue e arquivado)', 80.00, 'cartao', date '2026-12-05', 'entregue', date '2026-12-04', date '2026-12-06')
       returning id into e_p3;
+    insert into public.pedidos (mae_id, produto, valor_total, forma_pagamento, prazo_entrega)
+      values (e_mae, 'Vestido da própria cliente (sem criança)', 200.00, 'pix', date '2026-12-22') returning id into e_p4;
     insert into public.materiais_pedido (pedido_id, nome, valor)
       values (e_p1, 'Tecido', 80.25), (e_p1, 'Botões', 12.00), (e_p3, 'Linha', 3.10);
     insert into public.pagamentos (pedido_id, valor, tipo, data)
@@ -901,11 +1029,11 @@ begin
 
     -- ...com tudo o que é de EA, e nada de EB
     ok := (jsonb_array_length(copia_a -> 'maes') = 2 and jsonb_array_length(copia_a -> 'criancas') = 2
-           and jsonb_array_length(copia_a -> 'pedidos') = 3 and jsonb_array_length(copia_a -> 'materiais_pedido') = 3
+           and jsonb_array_length(copia_a -> 'pedidos') = 4 and jsonb_array_length(copia_a -> 'materiais_pedido') = 3
            and jsonb_array_length(copia_a -> 'pagamentos') = 3 and copia_a -> 'atelie' ->> 'nome' = 'Ateliê Cópia'
            and not exists (select 1 from jsonb_array_elements(copia_a -> 'maes') jm where jm ->> 'nome' = 'Cliente de EB'));
     r := r || case when ok then 'OK     ' else 'FALHOU ' end
-      || format('A cópia de EA traz o que é dela (2 clientes, 2 crianças, 3 pedidos, 3 materiais, 3 pagamentos e o ateliê) e nada de EB (veio %s, %s, %s, %s, %s)',
+      || format('A cópia de EA traz o que é dela (2 clientes, 2 crianças, 4 pedidos, 3 materiais, 3 pagamentos e o ateliê) e nada de EB (veio %s, %s, %s, %s, %s)',
                 jsonb_array_length(copia_a -> 'maes'), jsonb_array_length(copia_a -> 'criancas'), jsonb_array_length(copia_a -> 'pedidos'),
                 jsonb_array_length(copia_a -> 'materiais_pedido'), jsonb_array_length(copia_a -> 'pagamentos')) || E'\n';
 
@@ -926,12 +1054,17 @@ begin
        and exists (select 1 from jsonb_array_elements(copia_a -> 'pedidos') jp where (jp ->> 'id')::uuid = e_p2 and jp ->> 'status' = 'cancelado')
        and exists (select 1 from jsonb_array_elements(copia_a -> 'pedidos') jp
                     where (jp ->> 'id')::uuid = e_p3 and jp ->> 'etapa' = 'entregue' and jp ->> 'entregue_em' = '2026-12-04' and jp ->> 'arquivado_em' = '2026-12-06')
+       and exists (select 1 from jsonb_array_elements(copia_a -> 'pedidos') jp
+                    where (jp ->> 'id')::uuid = e_p4 and (jp ->> 'mae_id')::uuid = e_mae and jsonb_typeof(jp -> 'crianca_id') = 'null'
+                      and (jp ->> 'valor_total')::numeric = 200.00)
        and exists (select 1 from jsonb_array_elements(copia_a -> 'criancas') jc
                     where (jc ->> 'id')::uuid = e_crianca and jc -> 'medidas' -> 'vestido' ->> 'cintura' = '52.5' and jc ->> 'anotacoes' = 'Gosta de tecido leve')
+       and exists (select 1 from jsonb_array_elements(copia_a -> 'maes') jm
+                    where (jm ->> 'id')::uuid = e_mae and jm -> 'medidas' -> 'blusa' ->> 'busto' = '88.5' and jm ->> 'medidas_em' = '2026-12-03')
        and (copia_a -> 'atelie' ->> 'logo_zoom')::numeric = 1.5 and copia_a -> 'atelie' ->> 'logo_caminho' = ea::text || '/logo-1.png'
        and (select sum((jp ->> 'valor')::numeric) from jsonb_array_elements(copia_a -> 'pagamentos') jp) = 430.50
        and (select sum((jm ->> 'valor')::numeric) from jsonb_array_elements(copia_a -> 'materiais_pedido') jm) = 95.35);
-    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Os valores saem como estão no banco: dinheiro com centavos, datas, medidas (JSON dentro do JSON), pedido cancelado e pedido entregue e arquivado\n';
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Os valores saem como estão no banco: dinheiro com centavos, datas, medidas da criança e da cliente (JSON dentro do JSON), pedido cancelado, pedido entregue e arquivado e pedido sem criança (crianca_id vazio)\n';
 
     -- Duas cópias seguidas, sem nenhuma mudança no meio, saem iguais (a ordem das linhas é fixa)
     ok := (public.exportar_dados() = copia_a);
@@ -978,7 +1111,7 @@ begin
     insert into public.pagamentos select * from jsonb_populate_recordset(null::public.pagamentos, copia_a -> 'pagamentos');
     copia_volta := public.exportar_dados();
     ok := (copia_volta = copia_a);
-    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Recolocando as linhas da cópia, os dados voltam idênticos: a cópia tem tudo o que é preciso para restaurar\n';
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Recolocando as linhas da cópia (inclusive o pedido sem criança, que passa pela regra de acesso), os dados voltam idênticos: a cópia tem tudo o que é preciso para restaurar\n';
 
     -- A função roda com os direitos de quem chamou (a RLS vale), só lê (stable), tem search_path vazio e só a conta logada executa
     select count(*) into k from pg_proc
@@ -1018,5 +1151,8 @@ begin
   ok := (n = 1);
   r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O bucket "logos" é privado, tem limite de 2 MB e aceita só PNG, JPG e WEBP\n';
 
-  raise exception E'\n=== RESULTADO DO TESTE DE RLS ===\n%(erro de propósito, para desfazer tudo: nada foi gravado)', r;
+  -- O total vem na última linha: confira que não há nenhum FALHOU e que o número de OK é o esperado (está no README)
+  raise exception E'\n=== RESULTADO DO TESTE DE RLS ===\n%\nTotal: % OK e % FALHOU\n(erro de propósito, para desfazer tudo: nada foi gravado)', r,
+    (select count(*) from regexp_split_to_table(r, E'\n') l where l like 'OK %'),
+    (select count(*) from regexp_split_to_table(r, E'\n') l where l like 'FALHOU %');
 end $$;

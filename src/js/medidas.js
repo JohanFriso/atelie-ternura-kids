@@ -1,6 +1,7 @@
 // Ficha de medidas da criança: as duas fichas de papel da mãe (rosa = menina, azul = menino).
+// A própria cliente (adulta) usa a MESMA ficha, com as cinco peças e sem escolher menina/menino.
 // Este arquivo faz duas coisas, e a tela de Pedidos (Etapa 7) vai usar a segunda:
-//   • montarFichaDeMedidas(): o formulário com as caixinhas e os campos (cadastro da criança);
+//   • montarFichaDeMedidas(): o formulário com as caixinhas e os campos (cadastro da criança e da cliente);
 //   • montarLeitura(): a mesma ficha só para ler ("Ver medidas").
 //
 // Como as medidas ficam no banco (coluna `medidas`, em centímetros), com os nomes do papel:
@@ -41,7 +42,7 @@ const BLOCOS = {
 };
 
 // As caixinhas: cada peça aponta para o bloco onde ficam as medidas dela.
-// `so` = a peça só existe nessa ficha (o menino não tem Vestido nem Saia).
+// `so` = a peça só existe nessa ficha (o menino não tem Vestido nem Saia). A ficha "adulto" tem todas as peças.
 const PECAS = [
   { id: "vestido", rotulo: "Vestido", bloco: "vestido", so: "menina" },
   { id: "blusa", rotulo: "Blusa", bloco: "blusa" },
@@ -76,9 +77,10 @@ function lerNumero(texto) {
 // =============================================================================
 
 // Monta a ficha dentro de `raiz` (uma <div> do index.html) e devolve os controles dela.
-// A ficha começa escondida: ela só aparece depois de escolher Menina ou Menino.
-export function montarFichaDeMedidas(raiz) {
-  let ficha = ""; // "menina", "menino" ou "" (ainda não escolheu)
+// A ficha começa escondida: ela só aparece depois de escolher a ficha (mostrarPara). `prefixo` vem no começo dos ids dos
+// campos, porque a página tem duas fichas (a da criança e a da cliente) e um id não pode se repetir; `titulo` é o título dela.
+export function montarFichaDeMedidas(raiz, { prefixo = "medida", titulo = "Ficha de medidas" } = {}) {
+  let ficha = ""; // "menina", "menino", "adulto" ou "" (ainda não escolheu)
   const caixas = {}; // id da peça → <input> da caixinha
   const rotulosDasCaixas = {}; // id da peça → <label> (para esconder as peças que o menino não tem)
   const blocos = {}; // nome do bloco → <fieldset>
@@ -86,7 +88,7 @@ export function montarFichaDeMedidas(raiz) {
   const campos = {}; // "bloco.chave" → <input> da medida
 
   // A peça existe para a ficha escolhida? E quais estão marcadas (e valem)?
-  const disponivel = (peca) => !peca.so || peca.so === ficha;
+  const disponivel = (peca) => !peca.so || peca.so === ficha || ficha === "adulto";
   const marcadas = () => PECAS.filter((p) => disponivel(p) && caixas[p.id].checked);
 
   // Mostra só os blocos das peças marcadas.
@@ -116,7 +118,7 @@ export function montarFichaDeMedidas(raiz) {
       "div",
       { class: "ficha__campos" },
       bloco.campos.map(([chave, rotulo]) => {
-        const id = `medida-${nome}-${chave}`;
+        const id = `${prefixo}-${nome}-${chave}`;
         // inputmode="decimal" abre o teclado de números no celular/tablet; type="text" porque ela digita vírgula.
         const entrada = h("input", {
           class: "campo__entrada", id, type: "text", inputmode: "decimal", autocomplete: "off",
@@ -137,7 +139,7 @@ export function montarFichaDeMedidas(raiz) {
   }
 
   raiz.replaceChildren(
-    h("h2", {}, "Ficha de medidas"),
+    h("h2", {}, titulo),
     h("p", { class: "suave" }, "Em centímetros, com vírgula (ex.: 52,5). Nenhuma medida é obrigatória: preencha só o que for usar."),
     h("fieldset", { class: "campo grupo" }, h("legend", { class: "campo__rotulo" }, "Quais peças?"), linhaDeCaixas),
     ...Object.values(blocos),
@@ -147,8 +149,8 @@ export function montarFichaDeMedidas(raiz) {
   // --- Enter nas medidas ---
   // O Enter vai para a PRÓXIMA medida à vista (Busto → Cintura → Circ braço → ...), passando de um bloco para o
   // seguinte (Vestido → Blusa → Calça/Short/Saia: só os que estão marcados). Na ÚLTIMA medida da última peça
-  // marcada, o Enter salva a criança, que é o que ele fazia em qualquer campo. Fora das medidas (nome, anotações)
-  // nada muda.
+  // marcada, o Enter salva o cadastro (da criança ou da cliente), que é o que ele fazia em qualquer campo. Fora das
+  // medidas (nome, telefone, anotações) nada muda.
   raiz.addEventListener("keydown", (evento) => {
     const entrada = evento.target;
     if (evento.key !== "Enter" || !entrada.matches(".ficha__campos input")) return;
@@ -165,7 +167,7 @@ export function montarFichaDeMedidas(raiz) {
   });
 
   return {
-    // Escolhe a ficha ("menina", "menino" ou "") e mostra só o que vale para ela.
+    // Escolhe a ficha ("menina", "menino", "adulto" ou "") e mostra só o que vale para ela.
     mostrarPara(nova) {
       ficha = nova;
       raiz.hidden = !ficha;
@@ -183,7 +185,7 @@ export function montarFichaDeMedidas(raiz) {
       atualizarBlocos();
     },
 
-    // Põe nos campos as medidas que vieram do banco (o objeto `medidas` da criança).
+    // Põe nos campos as medidas que vieram do banco (o objeto `medidas` da criança ou da cliente).
     preencher(medidas) {
       this.limpar();
       const pecas = Array.isArray(medidas?.pecas) ? medidas.pecas : [];
@@ -240,7 +242,7 @@ export function montarFichaDeMedidas(raiz) {
 // A LEITURA ("Ver medidas")
 // =============================================================================
 
-// Monta a ficha só para ler, a partir da criança como veio do banco ({ medidas, medidas_em, anotacoes }).
+// Monta a ficha só para ler, a partir da criança ou da cliente como veio do banco ({ medidas, medidas_em, anotacoes }).
 // Mostra só o que foi preenchido. Reaproveitada pelo "Ver medidas" da tela de Pedidos.
 export function montarLeitura({ medidas, medidas_em, anotacoes }) {
   const m = medidas ?? {};

@@ -266,9 +266,9 @@
                 <p class="campo__dica" id="dica-pedido-mae">Se a cliente não aparecer, cadastre-a antes, na aba Clientes.</p>
               </div>
               <div class="campo">
-                <label class="campo__rotulo" for="pedido-crianca">Criança</label>
+                <label class="campo__rotulo" for="pedido-crianca">Para quem é o pedido</label>
                 <select class="campo__entrada" id="pedido-crianca" aria-describedby="dica-pedido-crianca" disabled></select>
-                <p class="campo__dica" id="dica-pedido-crianca">Cada pedido é de uma criança só.</p>
+                <p class="campo__dica" id="dica-pedido-crianca">Cada pedido é de uma pessoa só: uma criança da cliente, ou a própria cliente (uma adulta).</p>
               </div>
               <div class="campo">
                 <label class="campo__rotulo" for="pedido-produto">Produto</label>
@@ -383,6 +383,8 @@
                   <svg class="icone" aria-hidden="true"><use href="#i-excluir" /></svg>Excluir
                 </button>
               </div>
+              <!-- Medidas da própria cliente (adulta): o js/clientes.js só mostra isto quando ela tem alguma medida. -->
+              <div id="mae-medidas" hidden></div>
             </section>
             <section class="pilha">
               <div class="topo-tela">
@@ -426,6 +428,10 @@
                        placeholder="(11) 99999-8888" aria-describedby="dica-mae-telefone" />
                 <p class="campo__dica" id="dica-mae-telefone">Com DDD. É por ele que o botão de WhatsApp abre a conversa.</p>
               </div>
+              <!-- Ficha de medidas da própria cliente (adulta), opcional: a mesma da criança, montada pelo js/medidas.js.
+                   Começa sem nenhuma peça marcada; as cinco peças valem para ela (não há Menina/Menino). -->
+              <div class="pilha" id="ficha-medidas-mae" hidden></div>
+              <p class="suave" id="texto-data-medidas-mae"></p>
               <p class="mensagem mensagem--erro" id="form-mae-erro" role="alert" hidden>
                 <svg class="icone" aria-hidden="true"><use href="#i-alerta" /></svg>
                 <span></span>

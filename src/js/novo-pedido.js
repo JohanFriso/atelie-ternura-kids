@@ -1,6 +1,7 @@
 // Formulário "Novo pedido" (Etapa 7): é uma das vistas da tela de Produção (data-vista="novo").
-// Ela escolhe a cliente e a criança, preenche produto, valores, forma de pagamento, prazo e materiais, e o
-// pedido nasce na coluna Aprovados, junto com o pagamento da entrada (se houve) e a lista de materiais.
+// Ela escolhe a cliente e para quem é o pedido (uma criança dela, ou a própria cliente, quando é uma adulta), preenche
+// produto, valores, forma de pagamento, prazo e materiais, e o pedido nasce na coluna Aprovados, junto com o pagamento
+// da entrada (se houve) e a lista de materiais.
 import { banco } from "./banco.js";
 import { h } from "./dom.js";
 import { esperar } from "./erros.js";
@@ -9,6 +10,9 @@ import { emReais, formatarReais, formatarValor, lerReais, porNome } from "./form
 import { montarEditorDeMateriais } from "./materiais.js";
 
 const $ = (seletor) => document.querySelector(seletor);
+
+// O valor da opção "A própria cliente" da lista de crianças (não é o número de criança nenhuma): no banco, o pedido dela fica SEM criança.
+const PROPRIA_CLIENTE = "propria-cliente";
 
 // `tela` são as peças comuns da tela de Produção (js/tela.js). `voltar(nomeDaCrianca, idDoPedido)` leva de volta ao quadro;
 // sem nome é porque ela cancelou. Devolve { abrir, resetar }.
@@ -75,9 +79,12 @@ export function iniciarNovoPedido(tela, voltar) {
       if (estaVez !== vez || minha !== tela.versao) return;
       tela.limparAvisoDeErro();
       semCriancas = dados.length === 0;
-      preencher(campoCrianca, dados.sort(porNome), semCriancas ? "Nenhuma criança cadastrada" : "Escolha a criança");
+      // As crianças dela e, no fim da lista, "A própria cliente". Com mais de uma opção nada vem escolhido, e com cliente sem criança
+      // também não (nem a própria cliente): quem esqueceu de cadastrar a criança precisa perceber, em vez de lançar o pedido para a mãe sem querer.
+      const opcoes = [...dados.sort(porNome), { id: PROPRIA_CLIENTE, nome: "A própria cliente" }];
+      preencher(campoCrianca, opcoes, semCriancas ? "Nenhuma criança cadastrada" : "Escolha a criança ou a própria cliente");
       campoCrianca.disabled = false;
-      if (dados.length === 1) campoCrianca.value = dados[0].id; // só uma: já vem escolhida
+      if (dados.length === 1) campoCrianca.value = dados[0].id; // só uma criança: já vem escolhida
     } catch (erro) {
       if (estaVez !== vez || minha !== tela.versao) return;
       esperarCrianca("Não foi possível carregar as crianças");
@@ -126,7 +133,7 @@ export function iniciarNovoPedido(tela, voltar) {
     const maeId = campoMae.value;
     const criancaId = campoCrianca.value;
     if (!maeId) marcarCampo(campoMae, true, "Escolha a cliente.");
-    else if (!criancaId) marcarCampo(campoCrianca, true, semCriancas ? "Esta cliente ainda não tem criança cadastrada. Cadastre na aba Clientes." : "Escolha a criança.");
+    else if (!criancaId) marcarCampo(campoCrianca, true, semCriancas ? "Esta cliente ainda não tem criança cadastrada. Escolha “A própria cliente” ou cadastre a criança na aba Clientes." : "Escolha a criança ou a própria cliente.");
 
     const produto = campoProduto.value.trim();
     if (!produto) marcarCampo(campoProduto, true, "Digite o produto. Exemplo: Vestido de festa.");
@@ -163,14 +170,15 @@ export function iniciarNovoPedido(tela, voltar) {
     //    O número do pedido nasce aqui no programa. Se a internet cair DEPOIS de o banco gravar e a resposta se
     //    perder, o "tentar de novo" manda o MESMO número: o banco recusa a duplicata (erro 23505) e nós tratamos
     //    como "já estava salvo", em vez de criar o pedido duas vezes.
-    const nomeDaCrianca = campoCrianca.selectedOptions[0].textContent;
+    // O nome da frase "Pedido de … criado": o da criança ou, no pedido da própria cliente, o dela.
+    const nomeDaCrianca = (criancaId === PROPRIA_CLIENTE ? campoMae : campoCrianca).selectedOptions[0].textContent;
     await tela.salvando(form, caixaDeErro, async () => {
       try {
         await esperar(
           banco.rpc("criar_pedido", {
             p_id: idDoPedido,
             p_mae_id: maeId,
-            p_crianca_id: criancaId,
+            p_crianca_id: criancaId === PROPRIA_CLIENTE ? null : criancaId, // null = pedido da própria cliente (a chave tem de ir: o PostgREST acha a função pelos nomes)
             p_produto: produto,
             p_quantidade: Number(quantidade),
             p_valor_total: emReais(total.centavos),

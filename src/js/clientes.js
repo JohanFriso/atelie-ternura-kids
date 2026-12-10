@@ -1,5 +1,5 @@
 // Tela de Clientes (Etapa 6): lista de clientes (as mães) com busca, a ficha de cada uma
-// e o cadastro das crianças, com a ficha de medidas.
+// e o cadastro das crianças, com a ficha de medidas (a própria cliente, se for atendida, tem a dela).
 //
 // A tela tem 4 "vistas" (blocos <div data-vista="..."> do index.html). Só uma aparece por vez:
 //   lista ─→ mae (ficha da cliente, com as crianças dela) ─→ form-mae  (cadastrar/editar a cliente)
@@ -35,6 +35,7 @@ const blocoAvatarMae = $("#mae-avatar");
 const tituloMae = $("#mae-nome");
 const textoTelefoneMae = $("#mae-telefone");
 const botaoWhatsapp = $("#botao-whatsapp");
+const blocoMedidasMae = $("#mae-medidas"); // as medidas da própria cliente: só aparece quando ela tem alguma
 const textoCriancas = $("#mae-criancas-texto");
 const listaCriancas = $("#lista-criancas");
 const textoPedidos = $("#mae-pedidos-texto");
@@ -48,6 +49,7 @@ const textoVoltarMae = $("#voltar-mae-texto"); // o texto do botão "Voltar" do 
 const campoMaeNome = $("#campo-mae-nome");
 const campoMaeTelefone = $("#campo-mae-telefone");
 const caixaErroMae = $("#form-mae-erro");
+const textoDataMedidasMae = $("#texto-data-medidas-mae");
 
 // vista "form-crianca"
 const formCrianca = $("#form-crianca");
@@ -62,8 +64,13 @@ const caixaErroCrianca = $("#form-crianca-erro");
 // A ficha de medidas (caixinhas e campos), montada dentro do formulário da criança (js/medidas.js).
 const fichaMedidas = montarFichaDeMedidas($("#ficha-medidas"));
 
+// A ficha de medidas da própria cliente (adulta), no cadastro dela: a mesma ficha, com as cinco peças (não há Menina/Menino).
+// Fica sempre à mostra e nasce sem nenhuma peça marcada, então quem não é atendida como adulta nem repara nela.
+const fichaMae = montarFichaDeMedidas($("#ficha-medidas-mae"), { prefixo: "medida-mae", titulo: "Ficha de medidas da cliente (opcional)" });
+fichaMae.mostrarPara("adulto");
+
 // Colunas que pedimos ao banco.
-const COLUNAS_MAE = "id, nome, telefone";
+const COLUNAS_MAE = "id, nome, telefone, medidas, medidas_em";
 const COLUNAS_CRIANCA = "id, nome, ficha, medidas, medidas_em, anotacoes";
 
 // A palavra que ela digita para confirmar que quer excluir a cliente (e tudo o que é dela).
@@ -71,12 +78,13 @@ const PALAVRA_DE_CONFIRMAR = "confirmar";
 
 // ---------- O que a tela sabe no momento ----------
 let maes = null; // as clientes; null = ainda não carregou
-let maeAberta = null; // a cliente da ficha à mostra: { id, nome, telefone }
+let maeAberta = null; // a cliente da ficha à mostra: { id, nome, telefone, medidas, medidas_em }
 let criancas = null; // as crianças dela; null = ainda não carregou
 let pedidosDaMae = null; // os pedidos dela, do mais novo para o mais antigo; null = ainda não carregou
 let maeEditando = null; // cliente no formulário (null = cadastrando uma nova)
 let criancaEditando = null; // criança no formulário (null = cadastrando uma nova)
-let medidasIniciais = "{}"; // as medidas como estavam ao abrir o formulário (para saber se mudaram)
+let medidasIniciais = "{}"; // as medidas da criança como estavam ao abrir o formulário (para saber se mudaram)
+let medidasIniciaisMae = "{}"; // o mesmo, para as medidas da cliente
 
 
 // =============================================================================
@@ -89,6 +97,28 @@ const simples = (texto) => texto.normalize("NFD").replace(/\p{M}/gu, "").toLower
 // Frase para quando o banco recusa apagar porque já existe pedido ligado (código 23503), ou a frase pronta do erro.
 function frasePara(erro, quem) {
   return erro.codigo === "23503" ? `Não dá para excluir ${quem}: já existem pedidos ligados a esse cadastro.` : erro.message;
+}
+
+// Há alguma medida anotada? (`{}` é "nada marcado".) Serve à criança e à cliente.
+const temMedidas = (medidas) => Object.keys(medidas ?? {}).length > 0;
+
+// Medidas digitadas numa peça que ficou de fora (caixinha desmarcada ou peça que a ficha não tem) seriam apagadas ao
+// salvar: ela precisa saber disso antes. Devolve false se ela desistiu. `ficha` é a ficha de medidas do formulário.
+async function podeApagarOsEscondidos(ficha) {
+  const perdidas = ficha.blocosEscondidosComDados();
+  if (!perdidas.length) return true;
+  return confirmar({
+    titulo: "Apagar medidas que ficaram de fora?",
+    texto: `Estas peças têm medidas digitadas, mas a caixinha delas não está marcada: ${new Intl.ListFormat("pt-BR").format(perdidas)}. Se continuar, essas medidas serão apagadas.`,
+    rotulo: "Sim, apagar e salvar",
+  });
+}
+
+// A data das medidas: hoje, se elas são novas ou mudaram; a data antiga, se continuam iguais; nenhuma, se não há medidas.
+// (Não usamos o "salvo em": salvar só o nome não renova a data.) `iniciais` = as medidas como estavam ao abrir o formulário.
+function dataDasMedidas(medidas, iniciais, dataAntiga) {
+  if (!temMedidas(medidas)) return null;
+  return JSON.stringify(medidas) !== iniciais || !dataAntiga ? hoje() : dataAntiga;
 }
 
 
@@ -203,6 +233,13 @@ function desenharMae() {
   blocoAvatarMae.replaceChildren(avatar(maeAberta.nome, true));
   textoTelefoneMae.textContent = maeAberta.telefone ? formatarTelefone(maeAberta.telefone) : "Sem telefone cadastrado.";
   botaoWhatsapp.hidden = !linkDoWhatsApp(maeAberta.telefone); // sem telefone completo, não há com quem conversar
+
+  // As medidas dela mesma: só aparecem se houver alguma (quem não tem nenhuma não ganha nada a mais na tela).
+  const temFicha = temMedidas(maeAberta.medidas);
+  blocoMedidasMae.hidden = !temFicha;
+  blocoMedidasMae.replaceChildren(
+    ...(temFicha ? [h("details", { class: "crianca__medidas" }, h("summary", {}, "Ver medidas"), montarLeitura(maeAberta))] : []),
+  );
 }
 
 async function carregarCriancas() {
@@ -232,7 +269,7 @@ function desenharCriancas() {
 
 // O cartão de uma criança na ficha da cliente: nome, Menina/Menino, Editar, Excluir e "Ver medidas".
 function cartaoDaCrianca(crianca) {
-  const temFicha = Object.keys(crianca.medidas ?? {}).length > 0 || crianca.anotacoes;
+  const temFicha = temMedidas(crianca.medidas) || crianca.anotacoes;
   // aria-label diz de quem é o botão (senão o leitor de tela leria só "Editar, Editar, Editar...").
   return h(
     "article",
@@ -316,7 +353,7 @@ function itemDoPedido(pedido) {
   return h(
     "li",
     { class: "historico__item" },
-    h("div", { class: "historico__texto" }, h("b", {}, `${pedido.criancas.nome} · ${pedido.produto}`), h("span", { class: "suave pequeno" }, detalhes.join(" · "))),
+    h("div", { class: "historico__texto" }, h("b", {}, `${pedido.criancas?.nome ?? "Própria cliente"} · ${pedido.produto}`), h("span", { class: "suave pequeno" }, detalhes.join(" · "))),
     selo,
   );
 }
@@ -457,7 +494,7 @@ async function excluirCrianca(crianca) {
 
 
 // =============================================================================
-// VISTA 3: CADASTRO DA CLIENTE
+// VISTA 3: CADASTRO DA CLIENTE (com a ficha de medidas dela, opcional)
 // =============================================================================
 
 function limparErrosMae() {
@@ -476,6 +513,13 @@ function abrirFormMae(mae) {
   limparErrosMae();
   campoMaeNome.value = mae?.nome ?? "";
   campoMaeTelefone.value = mae ? formatarTelefone(mae.telefone) : "";
+  fichaMae.preencher(mae?.medidas); // cliente nova ou sem medidas: tudo em branco e nenhuma peça marcada
+
+  // Guarda as medidas como estão agora: ao salvar, comparamos para saber se mudaram.
+  medidasIniciaisMae = JSON.stringify(fichaMae.ler().medidas);
+  textoDataMedidasMae.textContent = mae?.medidas_em
+    ? `Medidas de ${formatarData(mae.medidas_em)}. Se você mudar alguma medida, a data passa a ser a de hoje.`
+    : "";
   campoMaeNome.focus();
 }
 
@@ -487,14 +531,18 @@ async function salvarMae(evento) {
   const { numeros, erro: erroDoTelefone } = lerTelefone(campoMaeTelefone.value);
   if (!nome) marcarCampo(campoMaeNome, true, "Digite o nome.");
   if (erroDoTelefone) marcarCampo(campoMaeTelefone, true, erroDoTelefone);
+  const { medidas } = fichaMae.ler(); // marca os campos de medida com problema
   const primeiroComErro = formMae.querySelector(".campo--erro input");
   if (primeiroComErro) {
     primeiroComErro.focus(); // leva o cursor ao primeiro campo que precisa de ajuda
     return;
   }
 
+  // Medidas digitadas numa peça que ficou de fora seriam apagadas ao salvar: ela precisa saber antes.
+  if (!(await podeApagarOsEscondidos(fichaMae))) return;
+
   const editando = maeEditando;
-  const dados = { nome, telefone: numeros };
+  const dados = { nome, telefone: numeros, medidas, medidas_em: dataDasMedidas(medidas, medidasIniciaisMae, editando?.medidas_em) };
   await tela.salvando(formMae, caixaErroMae, async () => {
     if (editando) {
       [maeAberta] = await esperarAlteracao(banco.from("maes").update(dados).eq("id", editando.id).select(COLUNAS_MAE));
@@ -568,24 +616,11 @@ async function salvarCrianca(evento) {
 
   // 2) Medidas digitadas numa peça que ficou de fora (caixinha desmarcada ou peça que a ficha não tem)
   //    seriam apagadas ao salvar: ela precisa saber disso antes.
-  const perdidas = fichaMedidas.blocosEscondidosComDados();
-  if (perdidas.length) {
-    const sim = await confirmar({
-      titulo: "Apagar medidas que ficaram de fora?",
-      texto: `Estas peças têm medidas digitadas, mas a caixinha delas não está marcada: ${new Intl.ListFormat("pt-BR").format(perdidas)}. Se continuar, essas medidas serão apagadas.`,
-      rotulo: "Sim, apagar e salvar",
-    });
-    if (!sim) return;
-  }
+  if (!(await podeApagarOsEscondidos(fichaMedidas))) return;
 
-  // 3) A data das medidas: hoje, se elas são novas ou mudaram; a data antiga, se continuam iguais;
-  //    nenhuma, se não há medidas. (Não usamos o "salvo em": salvar só o nome não renova a data.)
+  // 3) A data das medidas (hoje, a antiga ou nenhuma): ver dataDasMedidas.
   const editando = criancaEditando;
-  let medidasEm = null;
-  if (Object.keys(medidas).length > 0) {
-    const mudaram = JSON.stringify(medidas) !== medidasIniciais;
-    medidasEm = mudaram || !editando?.medidas_em ? hoje() : editando.medidas_em;
-  }
+  const medidasEm = dataDasMedidas(medidas, medidasIniciais, editando?.medidas_em);
 
   // 4) Salvar no banco.
   const dados = { nome, ficha, medidas, medidas_em: medidasEm, anotacoes: campoAnotacoes.value.trim() || null };
@@ -634,5 +669,6 @@ export function resetarClientes() {
   formCrianca.reset();
   fichaMedidas.limpar();
   fichaMedidas.mostrarPara("");
+  fichaMae.limpar();
   tela.ir("lista"); // volta para a lista e descarta respostas que ainda estavam a caminho
 }

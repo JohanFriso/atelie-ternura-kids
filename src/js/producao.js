@@ -32,7 +32,8 @@ const quadro = $("#quadro");
 const resumo = $("#producao-resumo");
 const anuncio = $("#producao-anuncio"); // frase só para o leitor de tela (não aparece)
 
-// O que pedimos ao banco para cada cartão: o pedido; a mãe e a criança (uma de cada); os pagamentos e os materiais (listas).
+// O que pedimos ao banco para cada cartão: o pedido; a mãe e a criança (uma de cada; o pedido da própria cliente não tem criança e o
+// banco manda null no lugar dela: veja `carregarQuadro`); os pagamentos e os materiais (listas).
 const COLUNAS =
   "id, produto, quantidade, valor_total, prazo_entrega, etapa, entregue_em, criado_em, mae_id, crianca_id, " +
   "maes(nome, telefone), criancas(nome), pagamentos(valor), materiais_pedido(id, nome, valor)";
@@ -75,7 +76,12 @@ async function carregarQuadro(manterAviso = false) {
     if (minha !== tela.versao) return; // ela já foi para outra vista: esta resposta não vale mais
     if (marca !== gravacoes) return carregarQuadro(manterAviso); // algo foi gravado enquanto a resposta vinha: ela já está velha
     pedidos = [...emAndamento, ...entregues];
-    for (const pedido of pedidos) pedido.materiais_pedido.sort(porNome); // a lista de materiais sempre em ordem alfabética
+    for (const pedido of pedidos) {
+      pedido.materiais_pedido.sort(porNome); // a lista de materiais sempre em ordem alfabética
+      // Pedido da própria cliente (sem criança): o cartão e as frases usam `criancas.nome`, então o "nome" do pedido passa a ser o da cliente.
+      // Este é o único lugar por onde o quadro recebe pedidos do banco (as gravações mexem nos mesmos objetos), por isso basta aqui.
+      pedido.criancas ??= { nome: pedido.maes.nome };
+    }
     if (!manterAviso) tela.limparAvisoDeErro();
     desenharQuadro();
   } catch (erro) {
@@ -174,7 +180,7 @@ function cartao(pedido) {
       h(
         "div",
         { class: "pedido__mae" },
-        h("p", { class: "pedido__apoio" }, `Mãe: ${mae.nome}`),
+        h("p", { class: "pedido__apoio" }, pedido.crianca_id === null ? "Pedido da própria cliente" : `Mãe: ${mae.nome}`),
         h(
           "button",
           { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "medidas", "aria-label": `Ver medidas de ${crianca}`, disabled: ocupado, onclick: () => verMedidas(pedido) },
@@ -451,7 +457,8 @@ async function arquivarPedido(pedido) {
   if (arquivado) quadro.closest("[data-vista]").querySelector('[tabindex="-1"]')?.focus();
 }
 
-// Ver medidas: abre uma janela com a ficha da criança. As medidas são buscadas na hora (o quadro não as carrega).
+// Ver medidas: abre uma janela com a ficha da criança (ou a da cliente, no pedido da própria cliente). As medidas são buscadas
+// na hora (o quadro não as carrega).
 function verMedidas(pedido) {
   abrirJanela(`Medidas de ${pedido.criancas.nome}`, (conteudo, fechar) => {
     const ficha = h("div", { class: "pilha" });
@@ -460,7 +467,11 @@ function verMedidas(pedido) {
     async function carregar() {
       ficha.replaceChildren(h("p", { class: "suave", role: "status" }, "Carregando…"));
       try {
-        const dados = await esperar(banco.from("criancas").select("medidas, medidas_em, anotacoes").eq("id", pedido.crianca_id).single());
+        // A ficha da cliente não tem anotações (só a da criança).
+        const consulta = pedido.crianca_id === null
+          ? banco.from("maes").select("medidas, medidas_em").eq("id", pedido.mae_id)
+          : banco.from("criancas").select("medidas, medidas_em, anotacoes").eq("id", pedido.crianca_id);
+        const dados = await esperar(consulta.single());
         ficha.replaceChildren(montarLeitura(dados));
       } catch (erro) {
         ficha.replaceChildren(

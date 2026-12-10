@@ -28,7 +28,7 @@ Mantém o dashboard do Gestão Arteira quase inteiro: indicadores do período, h
   - Lucro: valor das vendas menos o custo dos materiais de cada pedido.
   - Quantidade de vendas.
   - A receber: soma do que falta pagar nos pedidos em aberto.
-- **Histórico de vendas:** data, mãe (cliente), criança, produto, forma de pagamento, quantidade, valor total e status (ativa ou cancelada).
+- **Histórico de vendas:** data, mãe (cliente), criança (ou "Própria cliente", quando o pedido é dela mesma), produto, forma de pagamento, quantidade, valor total e status (ativa ou cancelada).
 - **Recibo** de cada venda para imprimir ou salvar em PDF, com a logo e o nome do ateliê.
 - **Cancelar venda**, com confirmação antes.
 
@@ -45,7 +45,7 @@ Quadro com 4 colunas por onde cada pedido passa, da esquerda para a direita. No 
 
 Cada cartão mostra:
 
-- Mãe e criança, com o botão **Ver medidas**, que abre a ficha de medidas da criança para consulta.
+- Mãe e criança, com o botão **Ver medidas**, que abre a ficha de medidas da criança para consulta. Quando o pedido é da própria cliente (uma adulta), o cartão mostra o nome dela, a frase "Pedido da própria cliente", e o **Ver medidas** abre a ficha dela.
 - Produto, quantidade e valor total.
 - **Falta pagar: R$ X**, com o botão "Marcar como quitado". Quando zera, aparece "Pago".
 - Prazo de entrega e selo automático: Entrega hoje, No prazo ou Atrasado.
@@ -59,12 +59,13 @@ Saem do cartão: tipo de entrega (Loja / MotoUber / Correios), endereço e o bot
 
 ## 4. Clientes: mães e crianças
 
-O cadastro é feito em dois níveis: primeiro a mãe, depois as crianças dela. Uma mãe pode ter várias crianças.
+O cadastro é feito em dois níveis: primeiro a mãe, depois as crianças dela. Uma mãe pode ter várias crianças. Quando a cliente é uma adulta atendida por ela mesma, ela não precisa de criança nenhuma: o pedido pode ser da própria cliente (seção "Novo Pedido").
 
 **Cadastro da mãe**
 
 - Nome da mãe
 - Telefone / WhatsApp da mãe
+- **Ficha de medidas da própria cliente** (opcional, para quando a dona do ateliê atende também adultas; pedido do Johan em 09/12/2026): a mesma ficha da criança, com as cinco peças (Vestido, Blusa, Calça, Short e Saia) e sem Menina/Menino. Começa sem nenhuma peça marcada, e só aparece na ficha da cliente quando há alguma medida.
 
 **Cadastro de cada criança** (dentro da ficha da mãe)
 
@@ -81,7 +82,7 @@ O cadastro é feito em dois níveis: primeiro a mãe, depois as crianças dela. 
 **Telas e ações**
 
 - Lista de mães com busca por nome ou telefone, mostrando quantas crianças cada uma tem.
-- Ficha da mãe: dados dela, botão de WhatsApp, lista das crianças (cada uma com a sua ficha de medidas) e histórico de pedidos.
+- Ficha da mãe: dados dela, botão de WhatsApp, as medidas dela mesma (quando houver), lista das crianças (cada uma com a sua ficha de medidas) e histórico de pedidos.
 - Adicionar, editar e excluir criança; editar e excluir mãe. Para excluir a mãe, uma janela mostra os pedidos dela (todos, até os cancelados) e só exclui depois de digitar "confirmar"; a exclusão leva junto as crianças, os pedidos, os pagamentos e os materiais, e não dá para desfazer. Criança que já tem pedido não pode ser excluída sozinha.
 
 Saem desta versão: data de nascimento, endereço e a lista de aniversariantes do mês.
@@ -97,7 +98,7 @@ Só o necessário: os dados da conta e a identidade visual que aparece nos recib
 
 No Gestão Arteira, os pedidos nascem na Calculadora, que ficou de fora. Sem ela, o sistema precisa de outro jeito de criar um pedido. A proposta é um formulário simples de **Novo Pedido**, aberto por um botão no Controle de Produção.
 
-- Mãe (escolhida da lista de clientes) e criança dela.
+- Mãe (escolhida da lista de clientes) e **para quem é o pedido**: uma criança dela ou **a própria cliente** (pedido do Johan em 09/12/2026, para quando a dona do ateliê atende uma adulta, sem precisar cadastrar uma criança). Um pedido continua sendo de **uma pessoa só**. Com a cliente sem nenhuma criança, a lista só tem "A própria cliente", mas nada vem escolhido (para quem esqueceu de cadastrar a criança perceber); com uma criança só, ela já vem escolhida.
 - Produto (ex.: vestido de festa) e quantidade.
 - Valor total cobrado.
 - Valor já pago (entrada), com um atalho "50% do total" (a entrada mais comum). O sistema calcula o "Falta pagar".
@@ -114,9 +115,9 @@ Uma tabela para cada tipo de informação, em vez de um único bloco com tudo co
 | Tabela | Campos | Ligada a |
 | --- | --- | --- |
 | Ateliê | e-mail, nome do ateliê, Instagram, logo, ajuste da logo | – |
-| Mães | nome, telefone | Ateliê |
+| Mães | nome, telefone, medidas dela (opcional, por peça), data das medidas | Ateliê |
 | Crianças | nome, menina ou menino, medidas (por peça), anotações, data das medidas | Mãe |
-| Pedidos | produto, quantidade, valor total, forma de pagamento, prazo de entrega, etapa (Aprovados → Entregue), status (ativo / cancelado), data de criação | Mãe e criança |
+| Pedidos | produto, quantidade, valor total, forma de pagamento, prazo de entrega, etapa (Aprovados → Entregue), status (ativo / cancelado), data de criação | Mãe e, se o pedido for de uma criança, a criança (sem criança = pedido da própria cliente, que usa as medidas da mãe) |
 | Materiais do pedido | nome do material, valor | Pedido |
 | Pagamentos | valor, data, tipo (entrada / quitação) | Pedido |
 

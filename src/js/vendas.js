@@ -169,7 +169,7 @@ function desenhar(dados) {
 //   primeira  para que lado vai o primeiro clique no título: "asc" (A→Z, menor primeiro, o normal) ou "desc".
 const COLUNAS = [
   { id: "data", titulo: "Data", primeira: "desc", procura: (v) => formatarData(v.dia), chave: (v) => v.dia },
-  { id: "pessoa", titulo: "Mãe e criança", procura: (v) => `${v.mae ?? ""} ${v.crianca ?? ""}` },
+  { id: "pessoa", titulo: "Mãe e criança", procura: (v) => `${v.mae ?? ""} ${v.crianca ?? "própria cliente"}` },
   { id: "produto", titulo: "Produto", procura: (v) => (v.quantidade > 1 ? `${v.produto} ${v.quantidade} un.` : v.produto) },
   { id: "pagamento", titulo: "Pagamento", procura: (v) => NOME_DA_FORMA[v.forma_pagamento] ?? v.forma_pagamento },
   { id: "valor", titulo: "Valor total", classe: "direita", procura: (v) => formatarReais(centavos(v.valor_total)), chave: (v) => centavos(v.valor_total) },
@@ -310,6 +310,7 @@ botaoLimpar.addEventListener("click", () => {
 function linha(venda) {
   const cancelada = venda.status === "cancelado";
   const mae = venda.mae ?? "Sem nome"; // o banco garante que existe; é só para a tela nunca quebrar por causa de uma linha
+  const quem = venda.crianca ?? mae; // o pedido da própria cliente não tem criança (`crianca` vem vazio): as frases falam da cliente
   return h(
     "tr",
     { "data-venda": venda.id },
@@ -317,7 +318,7 @@ function linha(venda) {
     h(
       "td",
       {},
-      h("div", { class: "tabela__pessoa" }, avatar(mae), h("div", {}, h("b", {}, mae), h("br"), h("span", { class: "suave pequeno" }, venda.crianca ?? ""))),
+      h("div", { class: "tabela__pessoa" }, avatar(mae), h("div", {}, h("b", {}, mae), h("br"), h("span", { class: "suave pequeno" }, venda.crianca ?? "Própria cliente"))),
     ),
     // A quantidade só aparece quando passa de 1 (o normal é 1 vestido por pedido).
     h("td", {}, venda.produto, venda.quantidade > 1 ? [h("br"), h("span", { class: "suave pequeno" }, `${venda.quantidade} un.`)] : null),
@@ -336,7 +337,7 @@ function linha(venda) {
           {
             class: "botao botao--discreto botao--pequeno",
             type: "button",
-            "aria-label": `Imprimir o recibo da venda de ${venda.crianca}`, // são vários botões "Recibo": o leitor de tela precisa saber de quem
+            "aria-label": `Imprimir o recibo da venda de ${quem}`, // são vários botões "Recibo": o leitor de tela precisa saber de quem
             onclick: (evento) => tela.imprimindo(evento.currentTarget, () => imprimirRecibo(venda.id)),
           },
           icone("imprimir"),
@@ -350,7 +351,7 @@ function linha(venda) {
               {
                 class: "botao botao--discreto botao--pequeno",
                 type: "button",
-                "aria-label": `Cancelar a venda de ${venda.crianca}`, // são vários botões "Cancelar": o leitor de tela precisa saber de quem
+                "aria-label": `Cancelar a venda de ${quem}`, // são vários botões "Cancelar": o leitor de tela precisa saber de quem
                 onclick: (evento) => cancelarVenda(venda, evento.currentTarget),
               },
               icone("cancelar"),
@@ -397,10 +398,11 @@ botaoRelatorio.addEventListener("click", () => {
 // quantidade e "a receber") e do quadro de Produção. Pede confirmação porque o programa não tem como desfazer.
 async function cancelarVenda(venda, botao) {
   const pago = centavos(venda.pago);
+  const quem = venda.crianca ?? venda.mae; // o pedido da própria cliente não tem criança: a frase fala da cliente
   const sim = await confirmar({
     titulo: "Cancelar esta venda?",
     texto:
-      `A venda de ${venda.crianca} (${venda.produto}, ${formatarReais(centavos(venda.valor_total))}) deixa de contar no ` +
+      `A venda de ${quem} (${venda.produto}, ${formatarReais(centavos(venda.valor_total))}) deixa de contar no ` +
       "faturamento, no lucro, na quantidade de vendas e no que falta receber. " +
       (pago > 0 ? `Os ${formatarReais(pago)} já pagos também saem do faturamento. ` : "") +
       "Ela continua no histórico, marcada como cancelada. Não dá para desfazer.",
@@ -420,7 +422,7 @@ async function cancelarVenda(venda, botao) {
   }
 
   esquecerPedidos(); // o quadro de Produção guardava este pedido: na próxima vez ele busca de novo
-  tela.avisar("ok", `A venda de ${venda.crianca} foi cancelada.`);
+  tela.avisar("ok", `A venda de ${quem} foi cancelada.`);
   esvaziar("Carregando…"); // os números de antes ainda contam esta venda
   await carregar();
   tituloDoHistorico.focus({ preventScroll: true }); // o botão que ela apertou deixou de existir
