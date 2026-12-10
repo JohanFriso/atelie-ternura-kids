@@ -357,17 +357,18 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Gravando (o cartão do quadro de Produção, js/producao.js): o botão que ela apertou ganha uma rodinha girando no lugar do ícone
    e fica com a cor cheia (os outros botões do cartão ficam desativados e mais fracos). Assim ela vê que o clique foi recebido. */
 .botao--carregando:disabled { opacity: 1; cursor: progress; }
-.botao--carregando .icone { display: none; }
-.botao--carregando::before {
-  content: "";
-  flex: none;
-  width: 1rem;
-  height: 1rem;
+/* O próprio ícone vira a rodinha (o desenho some, fica o aro girando): mesmo tamanho e mesmo lugar, então o texto não pula,
+   esteja o ícone antes ("‹ Voltar") ou depois ("Avançar ›"). Botão sem ícone: a rodinha entra antes do texto. */
+.botao--carregando .icone,
+.botao--carregando:not(:has(.icone))::before {
+  box-sizing: border-box;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
   animation: girar 0.7s linear infinite;
 }
+.botao--carregando .icone > * { visibility: hidden; }
+.botao--carregando:not(:has(.icone))::before { content: ""; flex: none; width: 1rem; height: 1rem; }
 @keyframes girar { to { transform: rotate(1turn); } }
 
 .botao--perigo { background: var(--erro); border-color: var(--erro); color: #fff; }   /* branco nos dois temas (o texto do botão principal muda no escuro, este não) */
