@@ -249,7 +249,8 @@ function botaoMover(pedido, indice, passo) {
   return h(
     "button",
     {
-      class: "botao botao--contorno botao--pequeno",
+      // Redesign: "Avançar" é a ação principal do cartão (botão cheio); "Voltar" fica de contorno, para os dois não competirem.
+      class: voltar ? "botao botao--contorno botao--pequeno" : "botao botao--pequeno",
       type: "button",
       "data-acao": voltar ? "voltar" : "avancar",
       "aria-label": alvo ? `${voltar ? "Voltar" : "Avançar"} o pedido de ${pedido.criancas.nome} para ${alvo.nome}` : null,
@@ -266,7 +267,7 @@ function botaoArquivar(pedido, quitado) {
   return h(
     "button",
     {
-      class: "botao botao--contorno botao--pequeno",
+      class: "botao botao--pequeno", // redesign: na coluna Entregue, "Arquivar" ocupa o lugar do "Avançar" e é cheio como ele
       type: "button",
       "data-acao": "arquivar",
       "aria-label": `Arquivar o pedido de ${pedido.criancas.nome}`,
@@ -337,6 +338,12 @@ async function agir(pedido, acao, tarefa, recarregarSeFalhar = false) {
   if (ocupados.has(pedido.id)) return;
   ocupados.add(pedido.id);
   for (const botao of cartaoDe(pedido.id)?.querySelectorAll("button") ?? []) botao.disabled = true;
+  // Redesign: o cartão MOSTRA que está gravando (contorno rosa, ponteiro de espera e, no botão apertado, uma rodinha no lugar do
+  // ícone). Só aparência: os cliques continuam recusados até o banco responder. O quadro é desenhado de novo no fim, e o cartão
+  // novo já nasce sem isso.
+  const cartaoAtual = cartaoDe(pedido.id);
+  cartaoAtual?.setAttribute("aria-busy", "true");
+  if (acao) cartaoAtual?.querySelector(`[data-acao="${acao}"]`)?.classList.add("botao--carregando");
   let deuCerto = false;
   try {
     await tarefa();

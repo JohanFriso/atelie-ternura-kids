@@ -831,8 +831,10 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   align-content: start;                    /* o cabeçalho e os cartões ficam no alto; o resto da faixa é área de soltar */
   gap: var(--esp-3);
   padding: var(--esp-3);
+  border: 1px solid color-mix(in srgb, var(--cor-etapa) 40%, transparent);
   border-radius: var(--raio-grande);
-  background: var(--superficie-suave);
+  background: var(--bandeja-etapa);   /* redesign: cada coluna é uma bandeja da cor da sua etapa */
+  transition: background-color var(--medio) var(--solta), outline-color var(--medio) var(--solta);
   /* Mesmo com a coluna vazia, ela vai até perto do pé da janela (100vh menos a barra do topo, o título e as margens):
      assim dá para soltar o cartão em qualquer ponto da faixa, e não só em cima do nome da coluna. */
   min-height: calc(100vh - 16rem);
@@ -862,10 +864,25 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   font-size: var(--fs-pequeno);
   line-height: 1.8;
 }
-.coluna--aprovado { --cor-etapa: var(--etapa-aprovado); }
-.coluna--producao { --cor-etapa: var(--etapa-producao); }
-.coluna--finalizado { --cor-etapa: var(--etapa-finalizado); }
-.coluna--entregue { --cor-etapa: var(--etapa-entregue); }
+.coluna--aprovado { --cor-etapa: var(--etapa-aprovado); --bandeja-etapa: var(--bandeja-lilas); }
+.coluna--producao { --cor-etapa: var(--etapa-producao); --bandeja-etapa: var(--bandeja-rosa); }
+.coluna--finalizado { --cor-etapa: var(--etapa-finalizado); --bandeja-etapa: var(--bandeja-lima); }
+.coluna--entregue { --cor-etapa: var(--etapa-entregue); --bandeja-etapa: var(--bandeja-menta); }
+/* Tema escuro: o cabeçalho cheio de pastel gritava no fundo escuro. Ele vira a mesma bandeja, um pouco mais acesa, com o texto claro e
+   uma bolinha da cor da etapa (a cor continua, só não ocupa a faixa toda). */
+:root[data-tema="escuro"] .coluna__topo {
+  background: color-mix(in srgb, var(--cor-etapa) 22%, var(--superficie));
+  color: var(--tinta);
+}
+:root[data-tema="escuro"] .coluna__topo::before {
+  content: "";
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--esp-2);
+  border-radius: 50%;
+  background: var(--cor-etapa);
+}
+:root[data-tema="escuro"] .coluna__contagem { margin-left: auto; }
 /* Arrastando um cartão: a coluna onde ele cairia ganha tracejado (forma, não só cor) e fundo rosa-claro */
 .coluna--alvo { outline: 3px dashed var(--primaria); outline-offset: -3px; background: var(--rosa-claro); }
 
@@ -874,14 +891,21 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   gap: 0;   /* o espaço entre o topo, a data e o corpo vem das margens e do recuo deles (abaixo): se viesse da grade, sobraria uma faixa quando o corpo some */
   padding: var(--esp-4);
   border: 1px solid var(--linha);
-  border-radius: var(--raio);
+  border-radius: 1.125rem;
   background: var(--superficie);
+  box-shadow: var(--sombra-1);   /* a forminha pousada na bandeja */
   cursor: grab;   /* o cartão pode ser arrastado para outra coluna; os botões dentro dele continuam com a mãozinha de clicar */
+  /* Passar o mouse só muda a sombra e a borda (sem transform): o js/animacoes.js mede a posição dos cartões para o deslize, e um cartão
+     levantado pelo mouse daria um pulinho no começo do movimento. */
+  transition: box-shadow var(--medio) var(--solta), border-color var(--medio) var(--solta);
 }
+.pedido:hover { box-shadow: var(--sombra-2); border-color: color-mix(in srgb, var(--cor-etapa, var(--rosa)) 70%, var(--linha)); }
+/* Gravando no banco (o js/producao.js liga o aria-busy no cartão): o ponteiro mostra "esperando" e o cartão ganha um contorno rosa */
+.pedido[aria-busy="true"] { cursor: progress; border-color: var(--primaria); box-shadow: var(--sombra-2); }
 .pedido--arrastando { opacity: 0.5; }   /* o cartão que está sendo arrastado fica meio apagado no lugar de onde saiu */
 /* Cartão que muda de coluna, enquanto desliza (a classe é ligada e desligada pelo js/animacoes.js): passa por cima dos outros cartões,
    que também estão se mexendo. O cartão é item de uma grade, então o z-index vale sem precisar de position. */
-.pedido--viajando { z-index: 2; }
+.pedido--viajando { z-index: 2; box-shadow: var(--sombra-2); }   /* levantado enquanto viaja de uma bandeja para a outra */
 .pedido__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--esp-2); }
 .pedido__nome { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--fonte-titulo); font-size: var(--fs-destaque); font-weight: 600; line-height: 1.2; }   /* ocupa o que sobra da linha (o selo e a setinha ficam à direita); nome comprido quebra em vez de empurrar os dois */
 .pedido__entrega { margin-top: var(--esp-3); font-weight: 700; }   /* a data de entrega é o dado mais importante depois do nome */
