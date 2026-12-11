@@ -45,7 +45,7 @@
   --superficie: #FFFFFF;       /* cartões, barra do topo e campos */
   --superficie-suave: #F9EEE6; /* cabeçalho de tabela, áreas recuadas */
   --linha: #E2CDBF;            /* divisórias e bordas de cartões (só decoração); a impressão continua com a de antes (veja @media print) */
-  --borda-campo: #9C867E;      /* borda de campos e botões de contorno (contraste 3:1) */
+  --borda-campo: #968077;      /* borda de campos e botões de contorno: 3,12:1 sobre --papel e 3,72:1 sobre branco (antes #9C867E, 2,88:1 sobre --papel) */
   --tinta: #3B2A26;            /* texto principal */
   --tinta-suave: #6B544D;      /* texto secundário */
   --bloqueado: #E4DFDC;        /* fundo do botão "ainda não liberado" (cinza); o texto dele é --tinta-suave */

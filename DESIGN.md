@@ -10,7 +10,7 @@ colors:
   superficie: "#FFFFFF"
   superficie-suave: "#F9EEE6"
   linha: "#E2CDBF"
-  borda-campo: "#9C867E"
+  borda-campo: "#968077"
   tinta: "#3B2A26"
   tinta-suave: "#6B544D"
   bloqueado: "#E4DFDC"
