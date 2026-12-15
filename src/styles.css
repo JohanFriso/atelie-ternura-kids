@@ -1488,3 +1488,12 @@ dialog.dialogo[open]::backdrop { animation: escurecer 220ms ease; }
 .papel__numero-rotulo { font-weight: 600; }
 .papel__numero-valor { font-family: var(--fonte-titulo); font-size: min(var(--folha-numero), 13cqi); font-weight: 600; line-height: 1.15; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .papel__numero-apoio { color: var(--tinta-suave); font-size: 7.5pt; line-height: 1.3; }
+
+/* Janelas "Nova roupa" e "Editar roupa" (js/janela-roupa.js): uma linha por medida, com o ✕ só nas medidas novas */
+.roupa-medidas { display: grid; gap: var(--esp-3); }
+.roupa-medida { display: flex; align-items: flex-start; gap: var(--esp-2); }
+.roupa-medida .campo { flex: 1; min-width: 0; }
+/* Janela Editar roupa: o botão "Remover roupa" fica sozinho à esquerda; Voltar e Salvar continuam à direita. */
+.dialogo__acoes .botao--afastado {
+  margin-inline-end: auto;
+}

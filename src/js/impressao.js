@@ -14,7 +14,7 @@ import { banco } from "./banco.js";
 import { h } from "./dom.js";
 import { ErroDeDados, esperar } from "./erros.js";
 import { carregarIdentidade } from "./identidade.js";
-import { montarLeitura } from "./medidas.js";
+import { carregarRoupas, montarLeitura } from "./medidas.js";
 import { NOME_DA_ETAPA, NOME_DA_FORMA, faltaPagar, totalMateriais, totalPago } from "./pedidos.js";
 import { centavos, formatarData, formatarDataDoInstante, formatarReais, formatarTelefone, hoje, porNome } from "./formatos.js";
 
@@ -94,6 +94,7 @@ async function buscarPedido(id) {
   // Pedido da própria cliente (sem criança, `crianca_id` vazio): o banco manda null no lugar da criança, e o papel usa a cliente
   // no lugar dela, com as medidas dela. É o único lugar por onde os papéis recebem o pedido.
   pedido.criancas ??= { nome: pedido.maes.nome, medidas: pedido.maes.medidas, medidas_em: pedido.maes.medidas_em };
+  await carregarRoupas(); // a ficha impressa usa os nomes da lista de roupas (nunca falha: sem ela vale a padrão)
   return pedido;
 }
 

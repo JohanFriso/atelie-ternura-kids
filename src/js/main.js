@@ -5,6 +5,7 @@
 import { banco, CHAVE_DO_LOGIN } from "./banco.js";
 import { iniciarEntrada, limparEntrada, avisarLoginGuardado, focarEmail } from "./entrada.js";
 import { mostrarClientes, resetarClientes } from "./clientes.js";
+import { carregarRoupas, esquecerRoupas } from "./medidas.js";
 import { mostrarConta, resetarConta } from "./conta.js";
 import { iniciarCopias, mostrarCopia, pararCopias } from "./copia.js";
 import { mostrarProducao, resetarProducao } from "./producao.js";
@@ -143,11 +144,13 @@ function aplicarSessao(sessao) {
   if (logado) {
     mostrarTela();
     iniciarCopias(); // a cópia de segurança do dia (só roda se ainda não houve uma hoje); só entra aqui uma vez por login
+    carregarRoupas(); // a lista de "Tipo de roupas" da ficha de medidas (sem internet, vale a padrão e tenta de novo depois)
   } else {
     resetarClientes(); // os dados das clientes e dos pedidos não ficam esperando na tela depois que ela sai
     resetarProducao();
     resetarVendas();
     resetarConta();
+    esquecerRoupas(); // a lista de roupas é da conta que saiu
     pararCopias();
     location.hash = TELA_INICIAL; // no próximo login ela cai na Produção, não na tela de onde saiu
     focarEmail();

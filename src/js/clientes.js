@@ -14,8 +14,9 @@ import {
   centavos, formatarReais, contar, porNome,
 } from "./formatos.js";
 import { abrirJanela } from "./janela.js";
-import { montarFichaDeMedidas, montarLeitura } from "./medidas.js";
+import { carregarRoupas, montarFichaDeMedidas, montarLeitura } from "./medidas.js";
 import { NOME_DA_ETAPA, totalPago } from "./pedidos.js";
+import { textoComparavel } from "./roupas.js";
 import { esquecerPedidos } from "./producao.js";
 import { criarTela } from "./tela.js";
 
@@ -118,7 +119,7 @@ async function podeApagarOsEscondidos(ficha) {
 // (Não usamos o "salvo em": salvar só o nome não renova a data.) `iniciais` = as medidas como estavam ao abrir o formulário.
 function dataDasMedidas(medidas, iniciais, dataAntiga) {
   if (!temMedidas(medidas)) return null;
-  return JSON.stringify(medidas) !== iniciais || !dataAntiga ? hoje() : dataAntiga;
+  return textoComparavel(medidas) !== iniciais || !dataAntiga ? hoje() : dataAntiga; // (sem depender da ordem das chaves)
 }
 
 
@@ -260,10 +261,12 @@ function desenharMae() {
 async function carregarCriancas() {
   const minha = tela.versao;
   try {
-    const dados = await esperar(banco.from("criancas").select(COLUNAS_CRIANCA).eq("mae_id", maeAberta.id));
+    // Junto com as crianças, espera a lista de roupas (se ainda não chegou do login): o "Ver medidas" usa os nomes dela.
+    const [dados] = await Promise.all([esperar(banco.from("criancas").select(COLUNAS_CRIANCA).eq("mae_id", maeAberta.id)), carregarRoupas()]);
     if (minha !== tela.versao) return;
     criancas = dados.sort(porNome);
     tela.limparAvisoDeErro();
+    desenharMae(); // o "Ver medidas" da própria cliente, agora com a lista de roupas
     desenharCriancas();
   } catch (erro) {
     if (minha !== tela.versao) return;
@@ -529,9 +532,10 @@ function abrirFormMae(mae) {
   campoMaeNome.value = mae?.nome ?? "";
   campoMaeTelefone.value = mae ? formatarTelefone(mae.telefone) : "";
   fichaMae.preencher(mae?.medidas); // cliente nova ou sem medidas: tudo em branco e nenhuma peça marcada
+  carregarRoupas(); // se a lista de roupas não carregou no login, tenta de novo (quando chegar, a ficha se refaz sem perder nada)
 
   // Guarda as medidas como estão agora: ao salvar, comparamos para saber se mudaram.
-  medidasIniciaisMae = JSON.stringify(fichaMae.ler().medidas);
+  medidasIniciaisMae = textoComparavel(fichaMae.ler().medidas);
   textoDataMedidasMae.textContent = mae?.medidas_em
     ? `Medidas de ${formatarData(mae.medidas_em)}. Se você mudar alguma medida, a data passa a ser a de hoje.`
     : "";
@@ -604,9 +608,10 @@ function abrirFormCrianca(crianca) {
     fichaMedidas.preencher(crianca.medidas);
   }
   fichaMedidas.mostrarPara(crianca?.ficha ?? "");
+  carregarRoupas(); // se a lista de roupas não carregou no login, tenta de novo (quando chegar, a ficha se refaz sem perder nada)
 
   // Guarda as medidas como estão agora: ao salvar, comparamos para saber se mudaram.
-  medidasIniciais = JSON.stringify(fichaMedidas.ler().medidas);
+  medidasIniciais = textoComparavel(fichaMedidas.ler().medidas);
   textoDataMedidas.textContent = crianca?.medidas_em
     ? `Medidas de ${formatarData(crianca.medidas_em)}. Se você mudar alguma medida, a data passa a ser a de hoje.`
     : "A data das medidas será a de hoje, quando você salvar.";

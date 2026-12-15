@@ -18,7 +18,7 @@ import { confirmar } from "./dialogo.js";
 import { abrirJanela } from "./janela.js";
 import { imprimirFicha } from "./impressao.js";
 import { criarTela } from "./tela.js";
-import { montarLeitura } from "./medidas.js";
+import { carregarRoupas, montarLeitura } from "./medidas.js";
 import { montarEditorDeMateriais } from "./materiais.js";
 import { iniciarNovoPedido } from "./novo-pedido.js";
 import { centavos, contar, emReais, formatarDataCurta, formatarReais, hoje, linkDoWhatsApp, porNome } from "./formatos.js";
@@ -488,6 +488,7 @@ function verMedidas(pedido) {
           ? banco.from("maes").select("medidas, medidas_em").eq("id", pedido.mae_id)
           : banco.from("criancas").select("medidas, medidas_em, anotacoes").eq("id", pedido.crianca_id);
         const dados = await esperar(consulta.single());
+        await carregarRoupas(); // os nomes das roupas e das medidas vêm da lista (nunca falha: sem ela vale a padrão)
         ficha.replaceChildren(montarLeitura(dados));
       } catch (erro) {
         ficha.replaceChildren(

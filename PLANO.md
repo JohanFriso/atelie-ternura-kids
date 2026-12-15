@@ -76,6 +76,7 @@ O cadastro é feito em dois níveis: primeiro a mãe, depois as crianças dela. 
   - **Blusa** (menina e menino): Busto, Cintura, Circ braço, Circ pescoço, Tm manga, Tm blusa, Costas, Manga longa e Punho.
   - **Calça / Short / Saia** (menina; o menino não tem a Saia): Cintura, Quadril, Comprimento, Circ coxa, Gancho costa e Gancho frente.
   - Cada peça tem a sua caixinha (Vestido, Blusa, Calça, Short e Saia; no menino só Blusa, Calça e Short). Marcar a caixinha mostra o bloco de medidas daquela peça. Vestido e Blusa ficam separados, como no papel, então o Busto aparece nos dois.
+  - **Tipo de roupas** (pedido do Johan em 15/12/2026): a lista de roupas **não é mais fixa**. A seção "Quais peças?" virou "Tipo de roupas" e tem os botões **Criar** (uma roupa nova, com o nome e a lista de medidas dela) e **Editar** (o nome da roupa e das medidas e medidas a mais, nas 5 de sempre e nas novas). **Remover roupa e remover medida** (pedido do Johan, depois do primeiro teste) **só escondem**: nada é apagado, nem as medidas das clientes; pedem confirmação e **não deixam remover se há pedido em andamento** que usa a roupa. A roupa criada vale para todas as clientes e crianças. Detalhes na seção "Tipos de roupas" do `README.md`.
 - **Anotações** da criança, em texto livre.
 - **Data das medidas:** o programa guarda o dia em que as medidas foram salvas e mostra "Medidas de dd/mm/aaaa", porque a criança cresce. Medidas novas substituem as antigas; por enquanto não há histórico.
 

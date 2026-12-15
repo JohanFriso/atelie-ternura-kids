@@ -521,6 +521,32 @@ begin
   ok := (n = 1);
   r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Depois das tentativas de B, o arquivo da logo de A continua no lugar\n';
 
+  -- Tipos de roupas (coluna atelie.roupas): a tela grava a lista por um upsert que manda SÓ essa coluna
+  insert into public.atelie (roupas) values ('{"pecas": [], "grupos": {}}'::jsonb)
+  on conflict (user_id) do update set roupas = excluded.roupas;
+  select count(*) into n from public.atelie where roupas = '{"pecas": [], "grupos": {}}'::jsonb and nome = 'Ateliê A salvo pela tela';
+  ok := (n = 1);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Salvar a lista de roupas (upsert só com ela) não mexe no nome do ateliê de A\n';
+
+  falhou := false;
+  begin update public.atelie set roupas = '[]'::jsonb;
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Lista de roupas que não é um objeto é recusada\n';
+
+  falhou := false;
+  begin update public.atelie set roupas = jsonb_build_object('x', repeat('x', 20000));
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Lista de roupas com mais de 20000 letras é recusada\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  update public.atelie set roupas = '{"pecas": [], "grupos": {"invadido": []}}'::jsonb where user_id = a;
+  get diagnostics n = row_count;
+  ok := (n = 0);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || 'B não consegue alterar a lista de roupas de A (linhas alteradas: ' || n || E')\n';
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', a::text, true);
+
   -- Visitante sem login: não lê nem grava o ateliê, não vê nem envia logo
   set local role anon;
   perform set_config('request.jwt.claims', '', true);
