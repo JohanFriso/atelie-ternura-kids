@@ -66,6 +66,9 @@
   --bandeja-lima: #E5F2C6;
   --bandeja-menta: #CCF4E8;
   --bandeja-manteiga: #FFEFAE;
+  /* As duas séries do gráfico do Financeiro (Entrou e Saiu): azul e rosa-escuro, conferidos para quem enxerga cores de outro jeito (daltonismo) e com 3:1 ou mais sobre a superfície */
+  --serie-entrou: #2B7BB9;
+  --serie-saiu: #C2477F;
 
   /* Ação principal: o rosa da logo, mais fundo para o texto branco ficar legível */
   --primaria: #B83A72;         /* botão principal, links */
@@ -183,6 +186,8 @@
     --bandeja-lima: #283220;
     --bandeja-menta: #1C3430;
     --bandeja-manteiga: #352E1C;
+    --serie-entrou: #5BA0DE;     /* o gráfico do Financeiro no escuro: os mesmos dois matizes, mais claros */
+    --serie-saiu: #E86A9F;
 
     --sombra-1: 0 2px 6px -2px rgba(0, 0, 0, 0.55);   /* uma camada só (veja o tema claro) */
     --sombra-2: 0 2px 4px rgba(0, 0, 0, 0.3), 0 16px 30px -10px rgba(0, 0, 0, 0.65);
@@ -1029,6 +1034,10 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 :is(.pedido__materiais, .crianca__medidas)[open] > summary::before { transform: rotate(45deg); }
 .pedido__materiais ul { margin: var(--esp-2) 0 0; padding: 0; list-style: none; display: grid; gap: var(--esp-1); font-size: var(--fs-pequeno); }
 .pedido__materiais li { display: flex; justify-content: space-between; gap: var(--esp-2); font-variant-numeric: tabular-nums; }
+/* Pedido com mais de um produto: um bloco por produto, com o nome e o subtotal */
+.pedido__grupos { display: grid; gap: var(--esp-3); margin-top: var(--esp-2); }
+.pedido__grupo { display: flex; justify-content: space-between; gap: var(--esp-2); margin: 0; font-size: var(--fs-pequeno); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pedido__grupos ul { margin-top: var(--esp-1); }
 .pedido__acoes {
   display: flex;
   flex-wrap: wrap;
@@ -1099,6 +1108,47 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   .indicador:nth-child(n + 4) { grid-column: span 3; }
 }
 
+/* Financeiro: só 3 indicadores (Entrou, Saiu, Sobrou) ou 4 (a previsão), sempre lado a lado. A bolinha de Entrou e de Saiu tem a cor das colunas do gráfico. */
+.indicadores--tres { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.indicadores--quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }   /* a previsão de entradas: Atrasado, Este mês, Próximo mês, Depois */
+:is(.indicadores--tres, .indicadores--quatro) .indicador { grid-column: auto; }
+.indicador--entrou { --cor: var(--serie-entrou); --fundo-indicador: var(--bandeja-menta); }
+.indicador--saiu { --cor: var(--serie-saiu); --fundo-indicador: var(--bandeja-rosa); }
+
+/* ---------- Financeiro: o gráfico de colunas (Entrou e Saiu nos últimos 12 meses) ---------- */
+.grafico { display: grid; gap: var(--esp-3); margin: 0; padding: var(--esp-5); border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--superficie); box-shadow: var(--sombra-1); }
+.grafico__titulo { font-weight: 600; }
+.grafico__legenda { display: flex; flex-wrap: wrap; gap: var(--esp-4); margin: 0; padding: 0; list-style: none; color: var(--tinta-suave); }
+.grafico__legenda li { display: flex; align-items: center; gap: var(--esp-2); }
+/* A chave de cor: um quadradinho ao lado do nome (o nome fica na cor do texto, nunca na da série) */
+.grafico__chave { display: inline-block; width: 1rem; height: 0.75rem; border-radius: 3px; flex: none; }
+.grafico__chave--entrou { background: var(--serie-entrou); }
+.grafico__chave--saiu { background: var(--serie-saiu); }
+.grafico__area { position: relative; overflow-x: auto; overflow-y: hidden; }
+/* min-width: o texto do desenho é de 14 px na escala de 760 px; mais estreito que isso as letras ficariam pequenas (a caixa rola para o lado) */
+.grafico__svg { display: block; width: 100%; min-width: 40rem; height: auto; }
+.grafico__grade { stroke: var(--linha); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grafico__texto { fill: var(--tinta-suave); font-family: inherit; font-size: var(--fs-pequeno); }
+.grafico__banda { fill: transparent; transition: fill var(--medio) var(--solta); }
+.grafico__mes:hover .grafico__banda { fill: var(--superficie-suave); }
+.grafico__mes[data-atual] .grafico__banda { fill: var(--rosa-claro); }   /* o mês escolhido em cima da tela */
+.grafico__mes[data-atual] .grafico__texto--mes { fill: var(--tinta); font-weight: 700; }
+.grafico__coluna--entrou { fill: var(--serie-entrou); }
+.grafico__coluna--saiu { fill: var(--serie-saiu); }
+/* A dica ao passar o mouse: fica ao lado do mês, sem cobrir as colunas dele (quem não usa o mouse lê a tabela) */
+.grafico__dica { position: absolute; top: 0; left: 0; z-index: 2; display: grid; gap: var(--esp-1); min-width: 12rem; padding: var(--esp-3); border: 1px solid var(--linha); border-radius: var(--raio); background: var(--superficie); box-shadow: var(--sombra-2); font-size: var(--fs-pequeno); pointer-events: none; }
+.grafico__dica-linha { display: flex; justify-content: space-between; gap: var(--esp-4); }
+.grafico__dica-linha > span { display: inline-flex; align-items: center; gap: var(--esp-2); color: var(--tinta-suave); }
+.grafico__dica .grafico__chave { width: 0.75rem; height: 0.25rem; }   /* na dica a chave é um tracinho, não um quadrado */
+.grafico__tabela summary { cursor: pointer; font-weight: 600; color: var(--primaria); min-height: 2.75rem; display: flex; align-items: center; }
+.grafico__tabela[open] summary { margin-bottom: var(--esp-3); }
+/* Contraste forçado do Windows: as cores da paleta somem, então as colunas passam a usar as do sistema (e a posição, Entrou à esquerda de Saiu, continua dizendo qual é qual) */
+@media (forced-colors: active) {
+  .grafico__coluna--entrou { fill: Highlight; }
+  .grafico__coluna--saiu { fill: CanvasText; }
+  .grafico__texto { fill: CanvasText; }
+}
+
 /* overflow-x: auto — se a janela for estreita demais para as colunas, a tabela rola para o lado em vez de esconder o final */
 .tabela-caixa { overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio-grande); background: var(--superficie); box-shadow: var(--sombra-1); }
 /* A linha sob o mouse ganha um rosa bem clarinho (só ajuda a seguir a linha com os olhos; nada muda de lugar) */
@@ -1117,7 +1167,14 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
   text-align: left;
 }
 .tabela td { padding: var(--esp-3) var(--esp-4); border-top: 1px solid var(--linha); vertical-align: middle; }
+.tabela--simples th { padding: var(--esp-2) var(--esp-4); }   /* tabela sem botões nos títulos (a do Financeiro): o título alinha com as células */
+/* O nome da linha (o mês, na tabela do gráfico) é um <th scope="row">: tem de parecer uma célula comum, não o cabeçalho da coluna */
+.tabela tbody th { padding: var(--esp-3) var(--esp-4); border-top: 1px solid var(--linha); background: transparent; color: var(--tinta); font-size: inherit; font-weight: 400; letter-spacing: normal; text-align: left; text-transform: none; }
 .tabela .direita { text-align: right; font-variant-numeric: tabular-nums; }
+.tabela .coluna-cliente { min-width: 9rem; }   /* "Ana Teste" e "Própria cliente" não quebram em duas linhas */
+.tabela .sem-quebra { white-space: nowrap; }   /* valores, datas e "3 dias de atraso": a célula não quebra em duas linhas (a caixa da tabela rola para o lado se faltar espaço) */
+/* "3 dias de atraso" nas contas a receber: a cor ajuda, mas a palavra "atraso" é que diz */
+.situacao--atrasada { color: var(--erro-texto); font-weight: 600; }
 .tabela__curto { white-space: nowrap; }   /* data e forma de pagamento não quebram em duas linhas */
 .tabela__pessoa { display: flex; align-items: center; gap: var(--esp-3); }
 /* Valor de uma venda cancelada: riscado e mais claro (além do selo "Cancelada", que diz com palavras) */
@@ -1159,6 +1216,24 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* ---------- Clientes: título com botão, lista, ficha da cliente, cartões das crianças ---------- */
 /* Título da tela com o botão principal ao lado */
 .topo-tela { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-4); }
+.topo-tela__acoes { display: flex; flex-wrap: wrap; gap: var(--esp-2); }
+
+/* O par "Vendas | Financeiro" no alto da tela Vendas: duas pílulas lado a lado; a da parte que está à mostra fica rosa (aria-pressed). */
+.alternador { display: inline-flex; justify-self: start; gap: var(--esp-1); padding: var(--esp-1); border: 1px solid var(--linha); border-radius: 999px; background: var(--superficie); }
+.alternador__botao {
+  min-height: 2.5rem;
+  padding: 0 var(--esp-5);
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tinta-suave);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--medio) var(--solta), color var(--medio) var(--solta);
+}
+.alternador__botao:hover { color: var(--tinta); }
+.alternador__botao[aria-pressed="true"] { background: var(--rosa-claro); color: var(--primaria-forte); }
 /* Botões lado a lado (quebram de linha se faltar espaço) */
 .acoes { display: flex; flex-wrap: wrap; gap: var(--esp-3); }
 /* Cartão de formulário: coluna mais estreita que a tela, para a linha dos campos não ficar enorme */
@@ -1242,6 +1317,14 @@ body:has(.atualizacao:not([hidden])) .entrada { padding-bottom: 6.5rem; }
 /* Três colunas de larguras fixas (nome, valor, "Remover"): a linha de títulos usa as mesmas e tudo fica alinhado */
 .material { display: grid; grid-template-columns: minmax(0, 1fr) 9rem 7.5rem; gap: var(--esp-2) var(--esp-3); align-items: start; }
 .material .botao { padding: 0 var(--esp-2); }
+/* Na lista de pagamentos da janela "Editar pedido": valor, data e "Remover" */
+.material--pagamento { grid-template-columns: 8rem minmax(0, 1fr) 7.5rem; }
+/* Com o campo "Produto": ele vai para uma segunda linha, com a largura do nome e do valor juntos (ordem na tela: nome, produto, valor, remover) */
+.material--com-produto:not(.material--titulo) > :nth-child(1) { grid-area: 1 / 1; }
+.material--com-produto:not(.material--titulo) > :nth-child(2) { grid-area: 2 / 1 / 3 / 3; }
+.material--com-produto:not(.material--titulo) > :nth-child(3) { grid-area: 1 / 2; }
+.material--com-produto:not(.material--titulo) > :nth-child(4) { grid-area: 1 / 3; }
+.material--com-produto:not(.material--titulo) { padding-bottom: var(--esp-3); border-bottom: 1px dashed var(--linha); }
 .material--titulo { font-size: var(--fs-pequeno); font-weight: 600; color: var(--tinta-suave); }
 .materiais__total { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--esp-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 

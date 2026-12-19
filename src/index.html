@@ -170,70 +170,155 @@
         <section class="pilha" data-tela="vendas" hidden>
           <div class="mensagem" id="vendas-aviso" hidden></div>
 
-          <div class="topo-tela">
-            <h1>Vendas</h1>
-            <!-- Imprime os números e a tabela que estão na tela agora (Etapa 9C). O js/vendas.js o esconde enquanto não há números à vista. -->
-            <button class="botao botao--contorno" id="vendas-imprimir-relatorio" type="button" hidden>
-              <svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir relatório
-            </button>
+          <!-- Duas partes na mesma tela: "Vendas" (o período, os 5 indicadores e o histórico) e "Financeiro" (Etapa 3: despesas e, nas próximas partes,
+               o resultado do mês e as contas a receber). O js/vendas.js troca de parte (data-vista) e marca o botão da parte que está à mostra. -->
+          <div class="alternador" role="group" aria-label="Parte da tela">
+            <button class="alternador__botao" type="button" data-vendas-vista="resumo" aria-pressed="true">Vendas</button>
+            <button class="alternador__botao" type="button" data-vendas-vista="financeiro" aria-pressed="false">Financeiro</button>
           </div>
 
-          <!-- O período. Abre no mês de hoje; o js/vendas.js confere as datas e escreve a frase de erro na dica. -->
-          <div class="linha-filtro">
-            <div class="campo">
-              <label class="campo__rotulo" for="vendas-de">De</label>
-              <input class="campo__entrada" id="vendas-de" type="date" aria-describedby="dica-vendas-de" />
-              <p class="campo__dica" id="dica-vendas-de" hidden></p>
-            </div>
-            <div class="campo">
-              <label class="campo__rotulo" for="vendas-ate">Até</label>
-              <input class="campo__entrada" id="vendas-ate" type="date" aria-describedby="dica-vendas-ate" />
-              <p class="campo__dica" id="dica-vendas-ate" hidden></p>
-            </div>
-          </div>
-
-          <div class="pilha" id="vendas-resultados">
-            <div class="indicadores">
-              <div class="indicador indicador--rosa">
-                <span class="indicador__rotulo">Faturamento</span>
-                <span class="indicador__valor num" id="vendas-faturamento">—</span>
-                <span class="indicador__apoio">Dinheiro que entrou no período</span>
-              </div>
-              <div class="indicador indicador--menta">
-                <span class="indicador__rotulo">Lucro</span>
-                <span class="indicador__valor num" id="vendas-lucro">—</span>
-                <span class="indicador__apoio">Vendas feitas no período, menos os materiais</span>
-              </div>
-              <div class="indicador indicador--manteiga">
-                <span class="indicador__rotulo">Materiais</span>
-                <span class="indicador__valor num" id="vendas-materiais">—</span>
-                <span class="indicador__apoio">Gasto com materiais nos pedidos feitos no período</span>
-              </div>
-              <div class="indicador indicador--lilas">
-                <span class="indicador__rotulo">Vendas</span>
-                <span class="indicador__valor num" id="vendas-quantidade">—</span>
-                <span class="indicador__apoio">Pedidos feitos no período</span>
-              </div>
-              <div class="indicador indicador--lima">
-                <span class="indicador__rotulo">A receber</span>
-                <span class="indicador__valor num" id="vendas-a-receber">—</span>
-                <span class="indicador__apoio">O que ainda falta receber, de todos os pedidos</span>
-              </div>
-            </div>
-
-            <!-- Título do histórico e, no canto, quantas vendas a tabela mostra (com "Limpar filtros" quando algum
-                 filtro está ligado). O js/vendas.js escreve a frase; os títulos da tabela ordenam e o botão "Filtrar"
-                 abre os campos de filtro. -->
+          <div class="pilha" data-vista="resumo">
             <div class="topo-tela">
-              <h2 id="vendas-titulo-historico" tabindex="-1">Histórico de vendas</h2>
-              <div class="tabela-topo">
-                <p class="suave" id="vendas-contagem" role="status"></p>
-                <button class="botao botao--discreto botao--pequeno" id="vendas-limpar-filtros" type="button" hidden>
-                  <svg class="icone" aria-hidden="true"><use href="#i-cancelar" /></svg>Limpar filtros
+              <h1 id="vendas-titulo" tabindex="-1">Vendas</h1>
+              <div class="topo-tela__acoes">
+                <!-- Lança uma venda que nunca foi registrada no sistema (abre a janela do js/janela-venda-antiga.js). -->
+                <button class="botao" id="vendas-registrar-antiga" type="button">
+                  <svg class="icone" aria-hidden="true"><use href="#i-mais" /></svg>Registrar venda antiga
+                </button>
+                <!-- Imprime os números e a tabela que estão na tela agora (Etapa 9C). O js/vendas.js o esconde enquanto não há números à vista. -->
+                <button class="botao botao--contorno" id="vendas-imprimir-relatorio" type="button" hidden>
+                  <svg class="icone" aria-hidden="true"><use href="#i-imprimir" /></svg>Imprimir relatório
                 </button>
               </div>
             </div>
-            <div id="vendas-historico"></div>
+
+            <!-- O período. Abre no mês de hoje; o js/vendas.js confere as datas e escreve a frase de erro na dica. -->
+            <div class="linha-filtro">
+              <div class="campo">
+                <label class="campo__rotulo" for="vendas-de">De</label>
+                <input class="campo__entrada" id="vendas-de" type="date" aria-describedby="dica-vendas-de" />
+                <p class="campo__dica" id="dica-vendas-de" hidden></p>
+              </div>
+              <div class="campo">
+                <label class="campo__rotulo" for="vendas-ate">Até</label>
+                <input class="campo__entrada" id="vendas-ate" type="date" aria-describedby="dica-vendas-ate" />
+                <p class="campo__dica" id="dica-vendas-ate" hidden></p>
+              </div>
+            </div>
+
+            <div class="pilha" id="vendas-resultados">
+              <div class="indicadores">
+                <div class="indicador indicador--rosa">
+                  <span class="indicador__rotulo">Faturamento</span>
+                  <span class="indicador__valor num" id="vendas-faturamento">—</span>
+                  <span class="indicador__apoio">Dinheiro que entrou no período</span>
+                </div>
+                <div class="indicador indicador--menta">
+                  <span class="indicador__rotulo">Lucro</span>
+                  <span class="indicador__valor num" id="vendas-lucro">—</span>
+                  <span class="indicador__apoio">Vendas feitas no período, menos os materiais</span>
+                </div>
+                <div class="indicador indicador--manteiga">
+                  <span class="indicador__rotulo">Materiais</span>
+                  <span class="indicador__valor num" id="vendas-materiais">—</span>
+                  <span class="indicador__apoio">Gasto com materiais nos pedidos feitos no período</span>
+                </div>
+                <div class="indicador indicador--lilas">
+                  <span class="indicador__rotulo">Vendas</span>
+                  <span class="indicador__valor num" id="vendas-quantidade">—</span>
+                  <span class="indicador__apoio">Pedidos feitos no período</span>
+                </div>
+                <div class="indicador indicador--lima">
+                  <span class="indicador__rotulo">A receber</span>
+                  <span class="indicador__valor num" id="vendas-a-receber">—</span>
+                  <span class="indicador__apoio">O que ainda falta receber, de todos os pedidos</span>
+                </div>
+              </div>
+
+              <!-- Título do histórico e, no canto, quantas vendas a tabela mostra (com "Limpar filtros" quando algum
+                   filtro está ligado). O js/vendas.js escreve a frase; os títulos da tabela ordenam e o botão "Filtrar"
+                   abre os campos de filtro. -->
+              <div class="topo-tela">
+                <h2 id="vendas-titulo-historico" tabindex="-1">Histórico de vendas</h2>
+                <div class="tabela-topo">
+                  <p class="suave" id="vendas-contagem" role="status"></p>
+                  <button class="botao botao--discreto botao--pequeno" id="vendas-limpar-filtros" type="button" hidden>
+                    <svg class="icone" aria-hidden="true"><use href="#i-cancelar" /></svg>Limpar filtros
+                  </button>
+                </div>
+              </div>
+              <div id="vendas-historico"></div>
+            </div>
+          </div>
+
+          <!-- ============ FINANCEIRO (Etapa 3A): o mês e as despesas avulsas dele. O js/financeiro.js escreve a tabela dentro de #financeiro-despesas. -->
+          <div class="pilha" data-vista="financeiro" hidden>
+            <div class="topo-tela">
+              <h1 id="financeiro-titulo" tabindex="-1">Financeiro</h1>
+            </div>
+
+            <div class="linha-filtro">
+              <div class="campo">
+                <label class="campo__rotulo" for="financeiro-mes">Mês</label>
+                <input class="campo__entrada" id="financeiro-mes" type="month" aria-describedby="dica-financeiro-mes" />
+                <p class="campo__dica" id="dica-financeiro-mes" hidden></p>
+              </div>
+            </div>
+
+            <div class="pilha">
+              <h2 id="financeiro-titulo-resultado">Resultado do mês</h2>
+              <p class="suave">Entrou é o dinheiro que chegou no mês (pelo dia em que cada pagamento foi feito). Saiu são os materiais dos pedidos feitos no mês mais as despesas avulsas de baixo. Entrou e os materiais são os mesmos números da tela Vendas.</p>
+              <div class="indicadores indicadores--tres">
+                <div class="indicador indicador--entrou">
+                  <span class="indicador__rotulo">Entrou</span>
+                  <span class="indicador__valor num" id="financeiro-entrou">—</span>
+                  <span class="indicador__apoio">Dinheiro recebido no mês</span>
+                </div>
+                <div class="indicador indicador--saiu">
+                  <span class="indicador__rotulo">Saiu</span>
+                  <span class="indicador__valor num" id="financeiro-saiu">—</span>
+                  <span class="indicador__apoio" id="financeiro-saiu-apoio">Materiais e despesas avulsas</span>
+                </div>
+                <div class="indicador indicador--manteiga">
+                  <span class="indicador__rotulo">Sobrou</span>
+                  <span class="indicador__valor num" id="financeiro-sobrou">—</span>
+                  <span class="indicador__apoio" id="financeiro-sobrou-apoio">Entrou menos Saiu</span>
+                </div>
+              </div>
+              <p class="suave" id="financeiro-resultado-aviso" role="status"></p>
+              <figure class="grafico" id="financeiro-grafico" hidden>
+                <figcaption class="grafico__titulo">Entrou e saiu nos últimos 12 meses, em reais</figcaption>
+                <ul class="grafico__legenda" aria-label="Legenda do gráfico">
+                  <li><span class="grafico__chave grafico__chave--entrou" aria-hidden="true"></span>Entrou</li>
+                  <li><span class="grafico__chave grafico__chave--saiu" aria-hidden="true"></span>Saiu</li>
+                </ul>
+                <div class="grafico__area" id="financeiro-grafico-area"></div>
+                <details class="grafico__tabela">
+                  <summary>Ver os números em tabela</summary>
+                  <div id="financeiro-grafico-tabela"></div>
+                </details>
+              </figure>
+            </div>
+
+            <div class="pilha">
+              <div class="topo-tela">
+                <h2 id="financeiro-titulo-despesas" tabindex="-1">Despesas avulsas</h2>
+                <button class="botao" id="financeiro-nova-despesa" type="button">
+                  <svg class="icone" aria-hidden="true"><use href="#i-mais" /></svg>Nova despesa
+                </button>
+              </div>
+              <p class="suave">O que saiu do ateliê além dos materiais dos pedidos: aluguel, luz, embalagem, frete, divulgação, impostos...</p>
+              <p class="suave" id="financeiro-total-despesas" role="status"></p>
+              <div id="financeiro-despesas"></div>
+            </div>
+
+            <div class="pilha">
+              <h2 id="financeiro-titulo-receber">Contas a receber</h2>
+              <p class="suave">O que ainda falta os pedidos pagarem, de todos os meses (não depende do mês escolhido lá em cima). Venda cancelada não entra, e a soma é a do cartão "A receber" da tela Vendas. A data prevista é o dia da entrega, se o pedido já foi entregue; se não, o prazo combinado.</p>
+              <p class="suave" id="financeiro-total-receber" role="status"></p>
+              <div class="indicadores indicadores--quatro" id="financeiro-previsao" role="group" aria-label="Previsão de entradas: quanto deve entrar, pela data prevista" hidden></div>
+              <div id="financeiro-receber"></div>
+            </div>
           </div>
         </section>
 
@@ -581,7 +666,7 @@
           <div class="cartao pilha formulario" id="cartao-copia" hidden>
             <h2>Cópia de segurança</h2>
             <p class="suave">Todo dia, na primeira vez que o programa abre, ele guarda um arquivo com tudo o que está cadastrado
-              (clientes, crianças, pedidos, pagamentos e materiais) na pasta Documentos deste computador. Ficam as cópias dos 7
+              (clientes, crianças, pedidos, pagamentos, materiais e despesas) na pasta Documentos deste computador. Ficam as cópias dos 7
               dias mais recentes.</p>
             <p class="suave">Se um dia os dados se perderem, é com esses arquivos que dá para recuperar tudo: peça ajuda a quem
               cuida do programa. Eles têm os dados das suas clientes, então não os compartilhe.</p>

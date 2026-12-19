@@ -46,7 +46,7 @@ $json.MaxJsonLength = [int]::MaxValue
 $inv = [Globalization.CultureInfo]::InvariantCulture
 $arquivoDoLog = Join-Path $PastaConfig 'copia-diaria.log'  # ponytail: o log só cresce (uns 100 bytes por dia); apague o arquivo se um dia incomodar
 $arquivoDoLogin = Join-Path $PastaConfig 'login.json'
-$LISTAS = 'maes', 'criancas', 'pedidos', 'materiais_pedido', 'pagamentos'  # as mesmas de LISTAS em src/js/copia.js
+$LISTAS = 'maes', 'criancas', 'pedidos', 'materiais_pedido', 'pagamentos', 'despesas'  # as mesmas de LISTAS em src/js/copia.js
 $DIAS_GUARDADOS = 7                                                         # o mesmo de DIAS_GUARDADOS em src-tauri/src/copias.rs
 $DIAS_ATE_AVISAR = 3
 

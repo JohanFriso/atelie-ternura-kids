@@ -10,7 +10,9 @@ import { confirmar } from "./dialogo.js";
 import { esperar, esperarAlteracao } from "./erros.js";
 import { marcarCampo } from "./formulario.js";
 import { imprimirRecibo, imprimirRelatorio } from "./impressao.js";
-import { NOME_DA_FORMA } from "./pedidos.js";
+import { registrarVendaAntiga } from "./janela-venda-antiga.js";
+import { NOME_DA_FORMA, nomeDoComprador } from "./pedidos.js";
+import { criarFinanceiro } from "./financeiro.js";
 import { esquecerPedidos } from "./producao.js";
 import { criarTela } from "./tela.js";
 import { centavos, contar, formatarData, formatarDataCurta, formatarReais, hoje } from "./formatos.js";
@@ -18,8 +20,11 @@ import { centavos, contar, formatarData, formatarDataCurta, formatarReais, hoje 
 // ---------- Peças da página ----------
 const $ = (seletor) => document.querySelector(seletor);
 
-// Esta tela não tem "vistas": usamos só o aviso do topo (tudo certo / erro com "Tentar de novo").
+// A tela tem duas partes ("vistas"): "resumo" (os números e o histórico, daqui) e "financeiro" (despesas e contas, do js/financeiro.js).
+// O aviso do topo (tudo certo / erro com "Tentar de novo") é um só, dos dois.
 const tela = criarTela("vendas", "resumo");
+const financeiro = criarFinanceiro(tela);
+const botoesDaParte = document.querySelectorAll("[data-vendas-vista]");
 const campoDe = $("#vendas-de");
 const campoAte = $("#vendas-ate");
 const resultados = $("#vendas-resultados"); // os indicadores e o histórico (somem enquanto o período está errado)
@@ -210,7 +215,7 @@ function desenhar(dados) {
 //   primeira  para que lado vai o primeiro clique no título: "asc" (A→Z, menor primeiro, o normal) ou "desc".
 const COLUNAS = [
   { id: "data", titulo: "Data", primeira: "desc", procura: (v) => formatarData(v.dia), chave: (v) => v.dia },
-  { id: "pessoa", titulo: "Mãe e criança", procura: (v) => `${v.mae ?? ""} ${v.crianca ?? "própria cliente"}` },
+  { id: "pessoa", titulo: "Mãe e criança", procura: (v) => `${nomeDoComprador(v)} ${v.crianca ?? (v.mae ? "própria cliente" : "sem cadastro")}` },
   { id: "produto", titulo: "Produto", procura: (v) => (v.quantidade > 1 ? `${v.produto} ${v.quantidade} un.` : v.produto) },
   { id: "pagamento", titulo: "Pagamento", procura: (v) => NOME_DA_FORMA[v.forma_pagamento] ?? v.forma_pagamento },
   { id: "valor", titulo: "Valor total", classe: "direita", procura: (v) => formatarReais(centavos(v.valor_total)), chave: (v) => centavos(v.valor_total) },
@@ -350,7 +355,7 @@ botaoLimpar.addEventListener("click", () => {
 
 function linha(venda) {
   const cancelada = venda.status === "cancelado";
-  const mae = venda.mae ?? "Sem nome"; // o banco garante que existe; é só para a tela nunca quebrar por causa de uma linha
+  const mae = nomeDoComprador(venda); // venda registrada sem cliente cadastrada (Registrar venda antiga): `mae` vem vazio, vale o nome digitado
   const quem = venda.crianca ?? mae; // o pedido da própria cliente não tem criança (`crianca` vem vazio): as frases falam da cliente
   return h(
     "tr",
@@ -359,7 +364,7 @@ function linha(venda) {
     h(
       "td",
       {},
-      h("div", { class: "tabela__pessoa" }, avatar(mae), h("div", {}, h("b", {}, mae), h("br"), h("span", { class: "suave pequeno" }, venda.crianca ?? "Própria cliente"))),
+      h("div", { class: "tabela__pessoa" }, avatar(mae), h("div", {}, h("b", {}, mae), h("br"), h("span", { class: "suave pequeno" }, venda.crianca ?? (venda.mae ? "Própria cliente" : venda.cliente_avulsa ? "Sem cadastro" : null)))),
     ),
     // A quantidade só aparece quando passa de 1 (o normal é 1 vestido por pedido).
     h("td", {}, venda.produto, venda.quantidade > 1 ? [h("br"), h("span", { class: "suave pequeno" }, `${venda.quantidade} un.`)] : null),
@@ -440,7 +445,7 @@ botaoRelatorio.addEventListener("click", () => {
 // quantidade e "a receber") e do quadro de Produção. Pede confirmação porque o programa não tem como desfazer.
 async function cancelarVenda(venda, botao) {
   const pago = centavos(venda.pago);
-  const quem = venda.crianca ?? venda.mae; // o pedido da própria cliente não tem criança: a frase fala da cliente
+  const quem = venda.crianca ?? venda.mae ?? venda.cliente_avulsa ?? "uma cliente sem cadastro"; // o pedido da própria cliente não tem criança: a frase fala da cliente
   const sim = await confirmar({
     titulo: "Cancelar esta venda?",
     texto:
@@ -472,11 +477,63 @@ async function cancelarVenda(venda, botao) {
 
 
 // =============================================================================
+// REGISTRAR UMA VENDA ANTIGA
+// =============================================================================
+
+// A janela está em js/janela-venda-antiga.js. Depois de gravar, os números são buscados de novo; se a data da venda cai fora do período que está na
+// tela, a frase avisa onde procurar (senão pareceria que a venda sumiu).
+$("#vendas-registrar-antiga").addEventListener("click", () => {
+  registrarVendaAntiga({
+    tela,
+    aoSalvar({ dia, quem }) {
+      esquecerPedidos(); // o quadro de Produção busca de novo: se a venda tem saldo, ela aparece na coluna Entregue
+      const fora = periodoValido() && (dia < campoDe.value || dia > campoAte.value);
+      tela.avisar("ok", `Venda ${quem ? `de ${quem} ` : ""}registrada em ${formatarData(dia)}.` + (fora ? " Ela não está no período mostrado: mude as datas De e Até para ver." : ""));
+      if (periodoValido()) {
+        esvaziar("Carregando…"); // os números de antes não contam esta venda
+        carregar();
+      }
+    },
+  });
+});
+
+
+// =============================================================================
+// TROCAR ENTRE "VENDAS" E "FINANCEIRO"
+// =============================================================================
+
+// Mostra a parte pedida ("resumo" ou "financeiro") e marca o botão dela. Quem chama `buscar` quer os dados da parte nova.
+function irParaParte(vista, buscar = true) {
+  tela.ir(vista);
+  for (const botao of botoesDaParte) botao.setAttribute("aria-pressed", String(botao.dataset.vendasVista === vista));
+  if (buscar) mostrarParte();
+}
+
+for (const botao of botoesDaParte) {
+  botao.addEventListener("click", () => {
+    if (tela.vista === botao.dataset.vendasVista) return;
+    irParaParte(botao.dataset.vendasVista);
+    botao.focus({ preventScroll: true }); // o tela.ir() leva o teclado ao título: aqui ele fica no botão que ela apertou
+  });
+}
+
+// Busca os dados da parte que está à mostra.
+function mostrarParte() {
+  if (tela.vista === "financeiro") return financeiro.mostrar();
+  mostrarResumo();
+}
+
+
+// =============================================================================
 // ENTRAR E SAIR DA TELA
 // =============================================================================
 
-// Chamada pelo main.js toda vez que a aba Vendas passa a aparecer.
+// Chamada pelo main.js toda vez que a aba Vendas passa a aparecer: busca os dados da parte que ela deixou à mostra.
 export function mostrarVendas() {
+  mostrarParte();
+}
+
+function mostrarResumo() {
   // Primeira vez: o período abre no mês de hoje (do dia 1 ao último dia do mês).
   if (!campoDe.value && !campoAte.value) {
     campoDe.value = `${hoje().slice(0, 8)}01`;
@@ -505,5 +562,7 @@ export function resetarVendas() {
   mostrarResultados(true);
   esvaziar("Carregando…");
   for (const chave of Object.keys(mostrado)) delete mostrado[chave]; // a próxima pessoa vê os números dela aparecerem direto, sem contagem
+  financeiro.resetar();
+  irParaParte("resumo", false); // a próxima pessoa começa na parte "Vendas"
   tela.limparAviso();
 }

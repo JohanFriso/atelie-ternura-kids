@@ -15,7 +15,7 @@ import { h } from "./dom.js";
 import { ErroDeDados, esperar } from "./erros.js";
 import { carregarIdentidade } from "./identidade.js";
 import { carregarRoupas, montarLeitura } from "./medidas.js";
-import { NOME_DA_ETAPA, NOME_DA_FORMA, faltaPagar, totalMateriais, totalPago } from "./pedidos.js";
+import { NOME_DA_ETAPA, NOME_DA_FORMA, SEM_CADASTRO, faltaPagar, nomeDoComprador, totalMateriais, totalPago } from "./pedidos.js";
 import { centavos, formatarData, formatarDataDoInstante, formatarReais, formatarTelefone, hoje, porNome } from "./formatos.js";
 
 const caixa = document.querySelector("#impressao");
@@ -82,7 +82,7 @@ async function imprimir({ buscar, papel, titulo }) {
 // O pedido inteiro, para o recibo e para a ficha: a mãe (com as medidas dela, que valem no pedido da própria cliente), a criança
 // (com as medidas e as anotações), os pagamentos (com a data e o tipo) e os materiais.
 const COLUNAS_DO_PEDIDO =
-  "id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, etapa, entregue_em, criado_em, status, crianca_id, " +
+  "id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, etapa, entregue_em, criado_em, status, crianca_id, cliente_avulsa, " +
   "maes(nome, telefone, medidas, medidas_em), criancas(nome, medidas, medidas_em, anotacoes), pagamentos(valor, data, tipo), materiais_pedido(nome, valor)";
 
 async function buscarPedido(id) {
@@ -93,7 +93,8 @@ async function buscarPedido(id) {
   pedido.materiais_pedido.sort(porNome);
   // Pedido da própria cliente (sem criança, `crianca_id` vazio): o banco manda null no lugar da criança, e o papel usa a cliente
   // no lugar dela, com as medidas dela. É o único lugar por onde os papéis recebem o pedido.
-  pedido.criancas ??= { nome: pedido.maes.nome, medidas: pedido.maes.medidas, medidas_em: pedido.maes.medidas_em };
+  // Venda sem cliente cadastrada (Registrar venda antiga): `maes` também vem vazio, e não há medidas.
+  pedido.criancas ??= { nome: pedido.maes?.nome ?? pedido.cliente_avulsa ?? SEM_CADASTRO, medidas: pedido.maes?.medidas ?? {}, medidas_em: pedido.maes?.medidas_em ?? null };
   await carregarRoupas(); // a ficha impressa usa os nomes da lista de roupas (nunca falha: sem ela vale a padrão)
   return pedido;
 }
@@ -196,7 +197,7 @@ function montarRecibo(pedido, identidade) {
     h(
       "dl",
       { class: "papel__dados" },
-      dado("Cliente", pedido.maes.nome),
+      pedido.maes || pedido.cliente_avulsa ? dado("Cliente", pedido.maes?.nome ?? pedido.cliente_avulsa) : null, // venda sem cliente nem nome: o recibo não tem a linha
       pedido.crianca_id === null ? null : dado("Criança", pedido.criancas.nome), // no pedido da própria cliente, a linha "Cliente" já diz quem é
       dado("Pedido", produtoComQuantidade(pedido), true),
       dado("Pedido feito em", formatarDataDoInstante(pedido.criado_em)),
@@ -258,7 +259,7 @@ function montarFicha(pedido, identidade) {
         { class: "papel__dados papel__dados--colado" },
         dado(entregue ? "Entregue em" : "Entrega", formatarData(entregue ? pedido.entregue_em : pedido.prazo_entrega)),
         dado("Etapa", NOME_DA_ETAPA[pedido.etapa] ?? pedido.etapa),
-        dado(pedido.crianca_id === null ? "Cliente" : "Mãe", mae.telefone ? `${mae.nome} · ${formatarTelefone(mae.telefone)}` : mae.nome),
+        mae ? dado(pedido.crianca_id === null ? "Cliente" : "Mãe", mae.telefone ? `${mae.nome} · ${formatarTelefone(mae.telefone)}` : mae.nome) : pedido.cliente_avulsa ? dado("Cliente", pedido.cliente_avulsa) : null,
         dado("Pedido", produtoComQuantidade(pedido)),
       ),
     ),
@@ -336,7 +337,7 @@ function linhaDoRelatorio(venda) {
     "tr",
     {},
     h("td", { class: "curto" }, formatarData(venda.dia)),
-    h("td", {}, h("b", {}, venda.mae ?? "Sem nome"), h("br"), h("span", { class: "suave" }, venda.crianca ?? "Própria cliente")),
+    h("td", {}, h("b", {}, nomeDoComprador(venda)), h("br"), h("span", { class: "suave" }, venda.crianca ?? (venda.mae ? "Própria cliente" : venda.cliente_avulsa ? "Sem cadastro" : null))),
     h("td", {}, venda.produto, venda.quantidade > 1 ? ` · ${venda.quantidade} un.` : null),
     h("td", { class: "curto" }, NOME_DA_FORMA[venda.forma_pagamento] ?? venda.forma_pagamento),
     h("td", { class: cancelada ? "direita riscado" : "direita" }, formatarReais(centavos(venda.valor_total))),

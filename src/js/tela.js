@@ -1,6 +1,6 @@
 // Peças que as telas com várias "vistas" usam (Clientes e Produção): trocar de vista, o aviso no
 // topo da tela, o "modo salvando" dos formulários, o botão de WhatsApp e os botões de imprimir.
-// (A tela Vendas, que não tem vistas, usa o aviso e os botões de imprimir.)
+// (A tela Vendas tem duas partes, "Vendas" e "Financeiro", que são vistas também; ela usa ainda o aviso e os botões de imprimir.)
 //
 // Cada tela é uma <section data-tela="nome"> do index.html, com um aviso <div id="nome-aviso"> e
 // vários blocos <div data-vista="..."> dos quais só um aparece por vez.
@@ -104,11 +104,12 @@ export function criarTela(nome, vistaInicial) {
       }
     },
 
-    // WhatsApp: abre a conversa com a cliente no programa/navegador do computador. Não manda nenhuma mensagem.
-    async whatsapp(telefone) {
+    // WhatsApp: abre a conversa com a cliente no programa/navegador do computador. Não manda nenhuma mensagem
+    // (com `mensagem`, o texto já vem escrito na conversa, mas quem aperta enviar é a pessoa).
+    async whatsapp(telefone, mensagem = "") {
       try {
         // `window.__TAURI__.opener` é o plugin do Tauri que entrega o endereço ao navegador do Windows.
-        await window.__TAURI__.opener.openUrl(linkDoWhatsApp(telefone));
+        await window.__TAURI__.opener.openUrl(linkDoWhatsApp(telefone, mensagem));
       } catch {
         tela.avisar("erro", "Não foi possível abrir o WhatsApp neste computador.");
       }

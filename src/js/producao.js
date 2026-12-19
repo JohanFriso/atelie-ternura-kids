@@ -20,9 +20,10 @@ import { imprimirFicha } from "./impressao.js";
 import { criarTela } from "./tela.js";
 import { carregarRoupas, montarLeitura } from "./medidas.js";
 import { montarEditorDeMateriais } from "./materiais.js";
+import { adicionarProduto, editarPedido } from "./janela-pedido.js";
 import { iniciarNovoPedido } from "./novo-pedido.js";
 import { centavos, contar, emReais, formatarDataCurta, formatarReais, hoje, linkDoWhatsApp, porNome } from "./formatos.js";
-import { ETAPAS, NOME_DA_ETAPA, estaAtrasado, faltaPagar, porEntrega, porPrazo, situacaoDoPrazo, totalMateriais, totalPago } from "./pedidos.js";
+import { ETAPAS, NOME_DA_ETAPA, SEM_CADASTRO, agruparMateriais, estaAtrasado, faltaPagar, porEntrega, porPrazo, situacaoDoPrazo, totalMateriais, totalPago } from "./pedidos.js";
 
 // ---------- Peças da página ----------
 const $ = (seletor) => document.querySelector(seletor);
@@ -35,8 +36,8 @@ const anuncio = $("#producao-anuncio"); // frase só para o leitor de tela (não
 // O que pedimos ao banco para cada cartão: o pedido; a mãe e a criança (uma de cada; o pedido da própria cliente não tem criança e o
 // banco manda null no lugar dela: veja `carregarQuadro`); os pagamentos e os materiais (listas).
 const COLUNAS =
-  "id, produto, quantidade, valor_total, prazo_entrega, etapa, entregue_em, criado_em, mae_id, crianca_id, " +
-  "maes(nome, telefone), criancas(nome), pagamentos(valor), materiais_pedido(id, nome, valor)";
+  "id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, etapa, entregue_em, criado_em, mae_id, crianca_id, cliente_avulsa, " +
+  "maes(nome, telefone), criancas(nome), pagamentos(id, valor, data, tipo), materiais_pedido(id, nome, valor, produto)";
 const LIMITE_ENTREGUES = 30; // a coluna Entregue mostra só os mais recentes (o histórico completo vem na tela Vendas, Etapa 9)
 
 // ---------- O que a tela sabe no momento ----------
@@ -81,7 +82,8 @@ async function carregarQuadro(manterAviso = false) {
       pedido.materiais_pedido.sort(porNome); // a lista de materiais sempre em ordem alfabética
       // Pedido da própria cliente (sem criança): o cartão e as frases usam `criancas.nome`, então o "nome" do pedido passa a ser o da cliente.
       // Este é o único lugar por onde o quadro recebe pedidos do banco (as gravações mexem nos mesmos objetos), por isso basta aqui.
-      pedido.criancas ??= { nome: pedido.maes.nome };
+      // Venda sem cliente cadastrada (Registrar venda antiga): `maes` também vem vazio, e o nome é o que foi digitado (ou "Cliente sem cadastro").
+      pedido.criancas ??= { nome: pedido.maes?.nome ?? pedido.cliente_avulsa ?? SEM_CADASTRO };
     }
     if (!manterAviso) tela.limparAvisoDeErro();
     desenharQuadro();
@@ -182,13 +184,16 @@ function cartao(pedido) {
       h(
         "div",
         { class: "pedido__mae" },
-        h("p", { class: "pedido__apoio" }, pedido.crianca_id === null ? "Pedido da própria cliente" : `Mãe: ${mae.nome}`),
-        h(
-          "button",
-          { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "medidas", "aria-label": `Ver medidas de ${crianca}`, disabled: ocupado, onclick: () => verMedidas(pedido) },
-          icone("medidas"),
-          "Ver medidas",
-        ),
+        h("p", { class: "pedido__apoio" }, !mae ? "Venda sem cliente cadastrada" : pedido.crianca_id === null ? "Pedido da própria cliente" : `Mãe: ${mae.nome}`),
+        // Sem cliente cadastrada não há ficha de medidas para ver.
+        mae
+          ? h(
+              "button",
+              { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "medidas", "aria-label": `Ver medidas de ${crianca}`, disabled: ocupado, onclick: () => verMedidas(pedido) },
+              icone("medidas"),
+              "Ver medidas",
+            )
+          : null,
       ),
       h("p", {}, `${pedido.produto} · ${pedido.quantidade} un.`),
       h(
@@ -218,7 +223,7 @@ function cartao(pedido) {
           entregue ? botaoArquivar(pedido, falta <= 0) : botaoMover(pedido, indice, 1),
           entregue && falta > 0 ? h("p", { class: "pedido__apoio", id: `dica-arquivar-${pedido.id}` }, "Para arquivar, marque o pedido como quitado.") : null,
         ),
-        linkDoWhatsApp(mae.telefone)
+        linkDoWhatsApp(mae?.telefone)
           ? h(
               "button",
               { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "whatsapp", "aria-label": `Conversar com ${mae.nome} no WhatsApp`, onclick: () => tela.whatsapp(mae.telefone) },
@@ -232,6 +237,18 @@ function cartao(pedido) {
           { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "imprimir", "aria-label": `Imprimir a ficha do pedido de ${crianca}`, onclick: (evento) => tela.imprimindo(evento.currentTarget, () => imprimirFicha(pedido.id)) },
           icone("imprimir"),
           "Imprimir",
+        ),
+        h(
+          "button",
+          { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "editar", "aria-label": `Editar o pedido de ${crianca}`, disabled: ocupado, onclick: () => editarDadosDoPedido(pedido) },
+          icone("editar"),
+          "Editar pedido",
+        ),
+        h(
+          "button",
+          { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "adicionar", "aria-label": `Adicionar um produto ao pedido de ${crianca}`, disabled: ocupado, onclick: () => adicionarAoPedido(pedido) },
+          icone("mais"),
+          "Adicionar produto",
         ),
         h(
           "button",
@@ -288,6 +305,21 @@ function botaoArquivar(pedido, quitado) {
   );
 }
 
+// A lista de materiais do cartão. Pedido com um produto só (nenhum material tem produto marcado): a lista de sempre. Pedido com mais de um
+// produto: um bloco por produto, com o nome, o subtotal e os materiais dele (os sem produto ficam em "Outros materiais").
+function listaDeMateriais(pedido) {
+  const lista = pedido.materiais_pedido;
+  if (!lista.length) return h("p", { class: "pedido__apoio" }, "Nenhum material anotado.");
+  const itens = (materiais) => h("ul", {}, materiais.map((material) => h("li", {}, h("span", {}, material.nome), h("span", {}, formatarReais(centavos(material.valor))))));
+  const grupos = agruparMateriais(lista, pedido.produto);
+  if (!grupos.some((grupo) => grupo.produto !== null)) return itens(lista);
+  return h(
+    "div",
+    { class: "pedido__grupos" },
+    grupos.map((grupo) => h("div", {}, h("p", { class: "pedido__grupo" }, h("span", {}, grupo.produto ?? "Outros materiais"), h("span", {}, formatarReais(grupo.total))), itens(grupo.itens))),
+  );
+}
+
 // "Materiais: R$ 96,00": abre e fecha sozinho (<details>) e mostra a lista, com o botão de editar.
 function blocoDeMateriais(pedido, ocupado) {
   const lista = pedido.materiais_pedido;
@@ -303,9 +335,7 @@ function blocoDeMateriais(pedido, ocupado) {
       },
     },
     h("summary", {}, lista.length ? `Materiais: ${formatarReais(totalMateriais(pedido))}` : "Materiais: nenhum"),
-    lista.length
-      ? h("ul", {}, lista.map((material) => h("li", {}, h("span", {}, material.nome), h("span", {}, formatarReais(centavos(material.valor))))))
-      : h("p", { class: "pedido__apoio" }, "Nenhum material anotado."),
+    listaDeMateriais(pedido),
     h(
       "button",
       { class: "botao botao--discreto botao--pequeno", type: "button", "data-acao": "materiais", "aria-label": `${lista.length ? "Editar" : "Adicionar"} materiais do pedido de ${pedido.criancas.nome}`, disabled: ocupado, onclick: () => editarMateriais(pedido) },
@@ -396,7 +426,7 @@ async function quitar(pedido) {
     "quitar",
     async () => {
       await esperar(banco.from("pagamentos").insert({ pedido_id: pedido.id, valor: emReais(falta), tipo: "quitacao" }));
-      pedido.pagamentos.push({ valor: emReais(falta) });
+      pedido.pagamentos.push({ valor: emReais(falta), data: hoje(), tipo: "quitacao" }); // com data e tipo: a janela "Editar pedido" lista esses pagamentos
       recemQuitado = pedido.id; // o próximo desenho mostra o "Pago" chegando com um estalo
     },
     true,
@@ -506,11 +536,41 @@ function verMedidas(pedido) {
   });
 }
 
+// Editar pedido: a janela (js/janela-pedido.js) para corrigir produto, quantidade, valor, forma, prazo e pagamentos. Quem grava é a função
+// salvar_pedido do banco; depois de dar certo, o pedido que está na memória recebe os dados novos e o quadro é desenhado de novo.
+function editarDadosDoPedido(pedido) {
+  if (ocupados.has(pedido.id)) return;
+  editarPedido(pedido, { tela, aoSalvar: (dados) => aplicarDados(pedido, dados, "editar", `O pedido de ${pedido.criancas.nome} foi atualizado.`) });
+}
+
+// Adicionar produto: a janela soma mais um produto ao MESMO pedido (mesma gravação, salvar_pedido).
+function adicionarAoPedido(pedido) {
+  if (ocupados.has(pedido.id)) return;
+  adicionarProduto(pedido, { tela, aoSalvar: (dados) => aplicarDados(pedido, dados, "adicionar", `Produto adicionado ao pedido de ${pedido.criancas.nome}.`) });
+}
+
+// Depois de o banco gravar: o pedido que está na memória recebe os dados novos e o quadro é desenhado de novo.
+function aplicarDados(pedido, dados, acao, aviso) {
+  pedido.produto = dados.produto;
+  pedido.quantidade = dados.quantidade;
+  pedido.valor_total = dados.valor_total;
+  pedido.forma_pagamento = dados.forma_pagamento;
+  pedido.prazo_entrega = dados.prazo_entrega;
+  pedido.pagamentos = dados.pagamentos.map(({ valor, data, tipo }) => ({ valor, data, tipo }));
+  if (dados.materiais) pedido.materiais_pedido = dados.materiais.map((material) => ({ ...material })).sort(porNome); // null = os materiais não mudaram
+  gravacoes++;
+  tela.avisar("ok", aviso);
+  desenharQuadro();
+  focarNoCartao(pedido.id, acao);
+}
+
 // Editar materiais: a janela com a lista (nome + valor), para acrescentar ou corrigir. Salvar troca a lista inteira.
 function editarMateriais(pedido) {
   abrirJanela(`Materiais de ${pedido.criancas.nome}`, (conteudo, fechar) => {
     const raiz = h("div");
-    const editor = montarEditorDeMateriais(raiz);
+    // Pedido já dividido em produtos: cada linha mostra o campo "Produto" (com os nomes já usados de sugestão), para não perder a divisão.
+    const produtos = [...new Set(pedido.materiais_pedido.map((material) => material.produto).filter(Boolean))];
+    const editor = montarEditorDeMateriais(raiz, { comProduto: produtos.length > 0, produtos });
     editor.preencher(pedido.materiais_pedido);
     const caixaDeErro = h("p", { class: "mensagem mensagem--erro", role: "alert", hidden: true }, icone("alerta"), h("span"));
     const form = h(

@@ -14,7 +14,7 @@ const TOKEN = "token-de-teste-123";
 const DADOS =
   '{"maes": [{"id": "m1", "nome": "Fátima Gonçalves", "telefone": "11999998888", "criado_em": "2026-12-09T10:51:10.691454+00:00"}], ' +
   '"atelie": null, "pedidos": [{"id": "p1", "produto": "Vestido de festa", "valor_total": 190.50}], "criancas": [], ' +
-  '"pagamentos": [{"id": "g1", "valor": 100.00}, {"id": "g2", "valor": 90.50}], "materiais_pedido": []}';
+  '"pagamentos": [{"id": "g1", "valor": 100.00}, {"id": "g2", "valor": 90.50}], "materiais_pedido": [], "despesas": [{"id": "d1", "valor": 12.50}]}';
 
 let cenario = "ok"; // ok | formato (devolve {}) | lixo (não é JSON) | erro500
 const chamadas = [];

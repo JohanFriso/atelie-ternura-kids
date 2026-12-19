@@ -145,7 +145,7 @@ try {
     $doc = $leitor.DeserializeObject($texto)
     Conferir ($doc['formato'] -eq 'atelie-ternura-kids/copia-de-seguranca' -and $doc['versao_do_formato'] -eq 1) 'formato e versão do formato iguais aos do programa'
     $t = $doc['totais']
-    Conferir ($t['maes'] -eq 1 -and $t['criancas'] -eq 0 -and $t['pedidos'] -eq 1 -and $t['materiais_pedido'] -eq 0 -and $t['pagamentos'] -eq 2) 'os totais batem com o que o banco mandou'
+    Conferir ($t['maes'] -eq 1 -and $t['criancas'] -eq 0 -and $t['pedidos'] -eq 1 -and $t['materiais_pedido'] -eq 0 -and $t['pagamentos'] -eq 2 -and $t['despesas'] -eq 1) 'os totais batem com o que o banco mandou'
     $quando = [DateTime]::Parse($doc['gerado_em'], $inv, [Globalization.DateTimeStyles]::RoundtripKind)
     Conferir ($doc['gerado_em'] -cmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z$' -and [Math]::Abs(([DateTime]::UtcNow - $quando).TotalSeconds) -lt 300) '"gerado_em" no mesmo formato do programa (horário de Greenwich) e de agora'
   }

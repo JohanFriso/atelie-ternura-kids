@@ -12,7 +12,8 @@
 //   2) este arquivo embrulha o resultado (formato, data e totais) e entrega ao lado Rust (src-tauri/src/lib.rs, comando
 //      "salvar_copia"), que grava o arquivo e apaga as cópias velhas (src-tauri/src/copias.rs). O JavaScript do programa não
 //      grava nada no disco sozinho;
-//   3) o que vai: o ateliê, as clientes, as crianças (com medidas e anotações), os pedidos, os materiais e os pagamentos.
+//   3) o que vai: o ateliê, as clientes, as crianças (com medidas e anotações), os pedidos, os materiais, os pagamentos
+//      e as despesas avulsas.
 //      A IMAGEM da logo não vai (ela mora no armazenamento de arquivos do Supabase; só o caminho dela vai no arquivo).
 //
 // Restaurar uma cópia NÃO é um botão do programa: se um dia for preciso, quem cuida do programa faz isso direto no banco.
@@ -35,7 +36,7 @@ const botaoCopia = $("#botao-copia");
 const faixa = $("#copia-aviso"); // o aviso no alto de todas as telas (fica no index.html, antes das telas)
 
 // ---------- Regras ----------
-const LISTAS = ["maes", "criancas", "pedidos", "materiais_pedido", "pagamentos"]; // as partes da cópia que são listas (o ateliê é um objeto só)
+const LISTAS = ["maes", "criancas", "pedidos", "materiais_pedido", "pagamentos", "despesas"]; // as partes da cópia que são listas (o ateliê é um objeto só)
 const UMA_HORA = 60 * 60 * 1000;
 const SEGUNDOS_DO_TUDO_CERTO = 6; // o "cópia feita" some sozinho, como o aviso verde das outras telas (js/tela.js)
 
@@ -84,7 +85,7 @@ const temCopiaDeHoje = () => Boolean(estado.nomes?.some((nome) => nome.startsWit
 // O erro de uma cópia vira uma frase: o lado Rust devolve o texto pronto (uma string); o banco, um ErroDeDados.
 const fraseDoErro = (erro) => (typeof erro === "string" ? erro : erro?.message) || "Erro desconhecido.";
 
-// "3 clientes, 4 crianças, 5 pedidos, 7 pagamentos, 2 materiais"
+// "3 clientes, 4 crianças, 5 pedidos, 7 pagamentos, 2 materiais, 3 despesas"
 const resumir = (totais) =>
   [
     contar(totais.maes, "cliente", "clientes"),
@@ -92,6 +93,7 @@ const resumir = (totais) =>
     contar(totais.pedidos, "pedido", "pedidos"),
     contar(totais.pagamentos, "pagamento", "pagamentos"),
     contar(totais.materiais_pedido, "material", "materiais"),
+    contar(totais.despesas, "despesa", "despesas"),
   ].join(", ");
 
 

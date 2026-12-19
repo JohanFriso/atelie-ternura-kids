@@ -63,9 +63,11 @@ export function formatarTelefone(numeros) {
 }
 
 // Endereço do WhatsApp para conversar com o número (55 = Brasil). Devolve null se não houver
-// um telefone completo, e então a tela esconde o botão.
-export function linkDoWhatsApp(numeros) {
-  return /^\d{10,11}$/.test(numeros) ? `https://wa.me/55${numeros}` : null;
+// um telefone completo, e então a tela esconde o botão. Com `mensagem`, a conversa abre com o texto já escrito
+// (o endereço leva o texto codificado: sem "/" solto, que o programa só abre endereços https://wa.me/*).
+export function linkDoWhatsApp(numeros, mensagem = "") {
+  if (!/^\d{10,11}$/.test(numeros)) return null;
+  return `https://wa.me/55${numeros}${mensagem ? `?text=${encodeURIComponent(mensagem)}` : ""}`;
 }
 
 

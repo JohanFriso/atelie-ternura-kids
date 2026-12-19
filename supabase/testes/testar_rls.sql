@@ -33,6 +33,8 @@ declare
   depois jsonb;
   res jsonb;                     -- o que a função excluir_mae_com_pedidos devolve
   n3 integer;
+  n4 integer;                    -- (despesas)
+  k integer;                     -- (despesas)
   pedido_ad uuid;                -- o pedido da própria cliente (sem criança), no bloco "Pedido da própria cliente"
   mae_z uuid;                    -- ...uma cliente que só tem pedido assim
   mae_b uuid;                    -- ...e uma cliente da conta B, para ele tentar ligar um pedido à criança de A
@@ -144,6 +146,16 @@ begin
   begin delete from public.pedidos where id = pedido_a;
   exception when insufficient_privilege then falhou := true; end;
   r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue apagar pedido\n';
+
+  falhou := false;
+  begin perform count(*) from public.despesas;
+  exception when insufficient_privilege then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue ler as despesas\n';
+
+  falhou := false;
+  begin insert into public.despesas (user_id, data, categoria, valor) values (a, current_date, 'Aluguel', 10);
+  exception when others then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue criar despesa\n';
 
   ---------------------------------------------------------------------------
   -- Conta A: regras de integridade (as proteções contra erro)
@@ -409,6 +421,16 @@ begin
   exception when insufficient_privilege then falhou := true; end;
   r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue executar salvar_materiais\n';
 
+  falhou := false;
+  begin perform public.salvar_pedido(novo, 'x', 1, 10, 'pix', current_date, '[]');
+  exception when insufficient_privilege then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue executar salvar_pedido\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'x', 1, 10, 'pix', date '2020-03-15', '[]');
+  exception when insufficient_privilege then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue executar criar_venda_antiga\n';
+
   -- De volta à conta A: nada do que B e o visitante tentaram mudou os materiais dela
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', a::text, true);
@@ -546,6 +568,272 @@ begin
   r := r || case when ok then 'OK     ' else 'FALHOU ' end || 'B não consegue alterar a lista de roupas de A (linhas alteradas: ' || n || E')\n';
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
   perform set_config('request.jwt.claim.sub', a::text, true);
+
+  -- Editar pedido (função salvar_pedido): corrige os dados e troca a lista de pagamentos, tudo ou nada
+  -- (as datas dos pagamentos usam current_date - 1: o servidor conta em UTC e, à noite em Brasília, current_date já seria "amanhã")
+  outro := gen_random_uuid();
+  perform public.criar_pedido(outro, mae_a, crianca_a, 'Para editar', 1, 200, 'pix', current_date + 5, 50, '[]');
+  perform public.salvar_pedido(outro, 'Editado', 3, 300, 'dinheiro', current_date + 9,
+    json_build_array(json_build_object('valor', 100, 'data', current_date - 2, 'tipo', 'entrada'),
+                     json_build_object('valor', 25.5, 'data', current_date - 1, 'tipo', 'quitacao'))::jsonb);
+  select count(*) into n from public.pedidos
+    where id = outro and produto = 'Editado' and quantidade = 3 and valor_total = 300 and forma_pagamento = 'dinheiro'
+      and prazo_entrega = current_date + 9;
+  select count(*), coalesce(sum(valor), 0) into n2, soma from public.pagamentos where pedido_id = outro;
+  ok := (n = 1 and n2 = 2 and soma = 125.50);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'salvar_pedido corrige os dados e troca a lista de pagamentos\n';
+
+  select count(*) into n from public.pedidos where id = outro and mae_id = mae_a and crianca_id = crianca_a;
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'salvar_pedido não muda quem é o pedido (cliente e criança)\n';
+
+  falhou := false;
+  begin perform public.salvar_pedido(outro, 'Passou', 1, 100, 'pix', current_date,
+    json_build_array(json_build_object('valor', 100.01, 'data', current_date - 1, 'tipo', 'entrada'))::jsonb);
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where id = outro and produto = 'Editado';
+  r := r || case when falhou and n = 1 then 'OK     ' else 'FALHOU ' end || E'salvar_pedido recusa total pago maior que o valor total e nada muda\n';
+
+  falhou := false;
+  begin perform public.salvar_pedido(outro, 'Futuro', 1, 300, 'pix', current_date,
+    json_build_array(json_build_object('valor', 10, 'data', current_date + 3, 'tipo', 'entrada'))::jsonb);
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'salvar_pedido recusa pagamento com data no futuro\n';
+
+  falhou := false;
+  begin perform public.salvar_pedido(outro, 'Ruim', 1, 300, 'pix', current_date,
+    json_build_array(json_build_object('valor', 10, 'data', current_date - 1, 'tipo', 'entrada'),
+                     json_build_object('valor', 0, 'data', current_date - 1, 'tipo', 'quitacao'))::jsonb);
+  exception when check_violation then falhou := true; end;
+  select count(*), coalesce(sum(valor), 0) into n2, soma from public.pagamentos where pedido_id = outro;
+  r := r || case when falhou and n2 = 2 and soma = 125.50 then 'OK     ' else 'FALHOU ' end || E'salvar_pedido: um pagamento inválido desfaz tudo e os pagamentos antigos continuam\n';
+
+  perform public.salvar_pedido(outro, 'Editado', 3, 300, 'dinheiro', current_date + 9, '[]'::jsonb);
+  select count(*) into n from public.pagamentos where pedido_id = outro;
+  r := r || case when n = 0 then 'OK     ' else 'FALHOU ' end || E'salvar_pedido com lista vazia apaga todos os pagamentos\n';
+
+  falhou := false;
+  begin perform public.salvar_pedido(gen_random_uuid(), 'x', 1, 10, 'pix', current_date, '[]'::jsonb);
+  exception when no_data_found then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'salvar_pedido com um pedido que não existe dá "não encontrado"\n';
+
+  update public.pedidos set status = 'cancelado' where id = outro;
+  falhou := false;
+  begin perform public.salvar_pedido(outro, 'Cancelado editado', 1, 10, 'pix', current_date, '[]'::jsonb);
+  exception when check_violation then falhou := true; end;
+  update public.pedidos set status = 'ativo' where id = outro;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'salvar_pedido recusa pedido cancelado\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  falhou := false;
+  begin perform public.salvar_pedido(outro, 'Invadido', 1, 10, 'pix', current_date, '[]'::jsonb);
+  exception when no_data_found then falhou := true; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', a::text, true);
+  select count(*) into n from public.pedidos where id = outro and produto = 'Editado';
+  r := r || case when falhou and n = 1 then 'OK     ' else 'FALHOU ' end || E'B não consegue editar o pedido de A (salvar_pedido) e o pedido continua igual\n';
+
+  -- Materiais por produto (coluna materiais_pedido.produto) e o parâmetro p_materiais da salvar_pedido
+  perform public.salvar_materiais(outro, '[{"nome": "Tecido", "valor": 60, "produto": "toucas"}, {"nome": "Fita", "valor": 15, "produto": "  "}, {"nome": "Zíper", "valor": 5}]');
+  select count(*) into n from public.materiais_pedido where pedido_id = outro and nome = 'Tecido' and produto = 'toucas';
+  select count(*) into n2 from public.materiais_pedido where pedido_id = outro and produto is null;
+  ok := (n = 1 and n2 = 2);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'salvar_materiais guarda o produto de cada material (em branco ou sem produto fica sem produto)\n';
+
+  perform public.salvar_pedido(outro, 'Editado', 3, 300, 'dinheiro', current_date + 9, '[]'::jsonb,
+    '[{"nome": "Laço", "valor": 15, "produto": "laço"}]'::jsonb);
+  select count(*) into n from public.materiais_pedido where pedido_id = outro and nome = 'Laço' and produto = 'laço';
+  select count(*) into n2 from public.materiais_pedido where pedido_id = outro;
+  ok := (n = 1 and n2 = 1);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'salvar_pedido com p_materiais troca a lista de materiais junto com o pedido\n';
+
+  perform public.salvar_pedido(outro, 'Editado', 3, 300, 'dinheiro', current_date + 9, '[]'::jsonb);
+  select count(*) into n from public.materiais_pedido where pedido_id = outro and nome = 'Laço';
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'salvar_pedido sem p_materiais não mexe nos materiais\n';
+
+  falhou := false;
+  begin perform public.salvar_pedido(outro, 'Novo nome', 3, 300, 'dinheiro', current_date + 9, '[]'::jsonb,
+    json_build_array(json_build_object('nome', 'x', 'valor', 1, 'produto', repeat('x', 201)))::jsonb);
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where id = outro and produto = 'Editado';
+  select count(*) into n2 from public.materiais_pedido where pedido_id = outro and nome = 'Laço';
+  r := r || case when falhou and n = 1 and n2 = 1 then 'OK     ' else 'FALHOU ' end || E'salvar_pedido: produto de material com mais de 200 letras desfaz tudo (pedido e materiais antigos ficam como estavam)\n';
+
+  -- Registrar venda antiga (função criar_venda_antiga): o pedido nasce entregue, com os pagamentos datados, e cai no mês da venda.
+  -- (Usa março e abril de 2020: a conta A não tem nenhum outro pedido nessa época.)
+  outro := gen_random_uuid();
+  perform public.criar_venda_antiga(outro, mae_a, crianca_a, 'Vestido de noiva', 1, 800, 'dinheiro', date '2020-03-15',
+    '[{"valor": 400, "data": "2020-03-15", "tipo": "entrada"}, {"valor": 400, "data": "2020-04-02", "tipo": "quitacao"}]'::jsonb,
+    '[{"nome": "Tule", "valor": 100}]'::jsonb);
+  select count(*) into n from public.pedidos
+    where id = outro and etapa = 'entregue' and status = 'ativo' and entregue_em = date '2020-03-15' and prazo_entrega = date '2020-03-15'
+      and (criado_em at time zone 'America/Sao_Paulo')::date = date '2020-03-15' and produto = 'Vestido de noiva';
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'criar_venda_antiga grava o pedido já entregue, com a data da venda (em Brasília) e a data de entrega\n';
+
+  select count(*), coalesce(sum(valor), 0) into n, soma from public.pagamentos where pedido_id = outro and tipo in ('entrada', 'quitacao');
+  select count(*) into n2 from public.materiais_pedido where pedido_id = outro and nome = 'Tule' and valor = 100;
+  r := r || case when n = 2 and soma = 800 and n2 = 1 then 'OK     ' else 'FALHOU ' end || E'criar_venda_antiga grava os pagamentos e os materiais junto\n';
+
+  select count(*) into n from public.pedidos where id = outro and arquivado_em is not null;
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'Venda antiga toda paga já nasce arquivada\n';
+
+  j := public.resumo_vendas(date '2020-03-01', date '2020-03-31');
+  j2 := public.resumo_vendas(date '2020-04-01', date '2020-04-30');
+  ok := ((j ->> 'vendas')::int = 1 and (j ->> 'faturamento')::numeric = 400 and (j ->> 'lucro')::numeric = 700 and (j ->> 'materiais')::numeric = 100
+         and (j2 ->> 'vendas')::int = 0 and (j2 ->> 'faturamento')::numeric = 400 and jsonb_array_length(j -> 'historico') = 1);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A venda antiga conta no mês da venda (março: 1 venda, lucro 700, materiais 100) e o dinheiro, no mês de cada pagamento (março 400, abril 400)\n';
+
+  perform public.criar_venda_antiga(gen_random_uuid(), mae_a, null, 'Bolsa da cliente', 1, 300, 'pix', date '2020-03-20',
+    '[{"valor": 100, "data": "2020-03-20", "tipo": "entrada"}]'::jsonb);
+  select count(*) into n2 from public.pedidos where produto = 'Bolsa da cliente' and crianca_id is null and arquivado_em is null and etapa = 'entregue';
+  r := r || case when n2 = 1 then 'OK     ' else 'FALHOU ' end || E'Venda antiga da própria cliente (sem criança) e com saldo: fica entregue e NÃO é arquivada\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(outro, mae_a, crianca_a, 'Repetida', 1, 10, 'pix', date '2020-03-15', '[]'::jsonb);
+  exception when unique_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where produto = 'Repetida';
+  r := r || case when falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'Repetir o mesmo número de venda dá "chave repetida" e não duplica\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'Pagou demais', 1, 100, 'pix', date '2020-03-15',
+    '[{"valor": 100.01, "data": "2020-03-15", "tipo": "entrada"}]'::jsonb);
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where produto = 'Pagou demais';
+  r := r || case when falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'criar_venda_antiga recusa total pago maior que o valor da venda e nada fica gravado\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'Do futuro', 1, 100, 'pix', current_date + 5, '[]'::jsonb);
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'criar_venda_antiga recusa data de venda no futuro\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'Pagamento futuro', 1, 100, 'pix', date '2020-03-15',
+    json_build_array(json_build_object('valor', 10, 'data', current_date + 5, 'tipo', 'entrada'))::jsonb);
+  exception when check_violation then falhou := true; end;
+  r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'criar_venda_antiga recusa pagamento com data no futuro\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'Material ruim', 1, 100, 'pix', date '2020-03-15',
+    '[{"valor": 10, "data": "2020-03-15", "tipo": "entrada"}]'::jsonb, '[{"nome": "", "valor": 1}]'::jsonb);
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where produto = 'Material ruim';
+  select count(*) into n2 from public.pagamentos where valor = 10 and data = date '2020-03-15' and tipo = 'entrada';
+  r := r || case when falhou and n = 0 and n2 = 0 then 'OK     ' else 'FALHOU ' end || E'Tudo ou nada: um material inválido desfaz a venda antiga e o pagamento dela\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'Invasão', 1, 10, 'pix', date '2020-03-15', '[]'::jsonb);
+  exception when others then falhou := true; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', a::text, true);
+  select count(*) into n from public.pedidos where produto = 'Invasão';
+  r := r || case when falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'B não consegue lançar uma venda antiga para a cliente e a criança de A\n';
+
+  -- Venda antiga SEM cliente cadastrada (a cliente é opcional): mae_id e crianca_id vazios.
+  outro := gen_random_uuid();
+  perform public.criar_venda_antiga(outro, null, null, 'Laço de cabelo', 2, 30, 'pix', date '2020-05-10',
+    '[{"valor": 30, "data": "2020-05-10", "tipo": "entrada"}]'::jsonb);
+  select count(*) into n from public.pedidos
+    where id = outro and mae_id is null and crianca_id is null and etapa = 'entregue' and arquivado_em is not null and produto = 'Laço de cabelo';
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'criar_venda_antiga aceita venda sem cliente (mae_id e crianca_id vazios): A a enxerga, e toda paga ela nasce entregue e arquivada\n';
+
+  j := public.resumo_vendas(date '2020-05-01', date '2020-05-31');
+  ok := ((j ->> 'vendas')::int = 1 and (j ->> 'faturamento')::numeric = 30 and jsonb_array_length(j -> 'historico') = 1
+         and (j -> 'historico' -> 0 ->> 'mae') is null and (j -> 'historico' -> 0 ->> 'crianca') is null
+         and (j -> 'historico' -> 0 ->> 'produto') = 'Laço de cabelo');
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A venda sem cliente conta em Vendas (maio de 2020: 1 venda, R$ 30,00) e vem no histórico com cliente e criança vazias\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), null, crianca_a, 'Criança sem mãe', 1, 10, 'pix', date '2020-05-10', '[]'::jsonb);
+  exception when others then falhou := true; end;
+  select count(*) into n from public.pedidos where produto = 'Criança sem mãe';
+  r := r || case when falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'Criança sem cliente é recusada (a criança sempre vem com a mãe dela) e nada fica gravado\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  select count(*) into n from public.pedidos where id = outro;
+  update public.pedidos set produto = 'Invadido' where id = outro;
+  get diagnostics n2 = row_count;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', a::text, true);
+  select count(*) into n3 from public.pedidos where id = outro and produto = 'Laço de cabelo';
+  r := r || case when n = 0 and n2 = 0 and n3 = 1 then 'OK     ' else 'FALHOU ' end || format(E'B não enxerga nem altera a venda sem cliente de A (viu %s, alterou %s) e ela continua igual\n', n, n2);
+
+  -- O nome de quem não está cadastrada (pedidos.cliente_avulsa): só existe na venda sem cliente.
+  outro := gen_random_uuid();
+  perform public.criar_venda_antiga(outro, null, null, 'Bolsa avulsa', 1, 50, 'dinheiro', date '2020-06-10', '[]'::jsonb, '[]'::jsonb, '  Maria da vizinha  ');
+  select count(*) into n from public.pedidos where id = outro and cliente_avulsa = 'Maria da vizinha' and mae_id is null;
+  j := public.resumo_vendas(date '2020-06-01', date '2020-06-30');
+  ok := (n = 1 and jsonb_array_length(j -> 'historico') = 1 and (j -> 'historico' -> 0 ->> 'cliente_avulsa') = 'Maria da vizinha'
+         and (j -> 'historico' -> 0 ->> 'mae') is null);
+  r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O nome de quem não está cadastrada fica na venda (sem os espaços das pontas) e vem no histórico em "cliente_avulsa", com "mae" vazio\n';
+
+  perform public.criar_venda_antiga(gen_random_uuid(), null, null, 'Sem nome', 1, 10, 'pix', date '2020-06-11', '[]'::jsonb, '[]'::jsonb, '   ');
+  select count(*) into n from public.pedidos where produto = 'Sem nome' and cliente_avulsa is null;
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'Nome só com espaços vale como sem nome (fica vazio)\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), mae_a, crianca_a, 'Nome e cliente', 1, 10, 'pix', date '2020-06-10', '[]'::jsonb, '[]'::jsonb, 'Maria');
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where produto = 'Nome e cliente';
+  r := r || case when falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'Nome de quem não está cadastrada junto com uma cliente cadastrada é recusado e nada fica gravado\n';
+
+  falhou := false;
+  begin perform public.criar_venda_antiga(gen_random_uuid(), null, null, 'Nome longo', 1, 10, 'pix', date '2020-06-10', '[]'::jsonb, '[]'::jsonb, repeat('M', 121));
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.pedidos where produto = 'Nome longo';
+  r := r || case when falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'Nome com mais de 120 letras é recusado e nada fica gravado\n';
+
+  -- DESPESAS (Etapa 3A): despesas avulsas do ateliê.
+  insert into public.despesas (data, categoria, descricao, valor) values (date '2026-05-03', 'Aluguel', 'Aluguel de maio', 450.00) returning id into outro;
+  select count(*) into n from public.despesas where id = outro and user_id = a and categoria = 'Aluguel' and valor = 450.00;
+  r := r || case when n = 1 then 'OK     ' else 'FALHOU ' end || E'A cria uma despesa (o dono vem sozinho: é a conta dela) e a enxerga\n';
+
+  falhou := false;
+  begin insert into public.despesas (data, categoria, valor) values (current_date, 'Aluguel', 0);
+  exception when check_violation then falhou := true; end;
+  ok := falhou;
+  falhou := false;
+  begin insert into public.despesas (data, categoria, valor) values (current_date, 'Aluguel', -5);
+  exception when check_violation then falhou := true; end;
+  r := r || case when ok and falhou then 'OK     ' else 'FALHOU ' end || E'Despesa com valor zero ou negativo é recusada\n';
+
+  falhou := false;
+  begin insert into public.despesas (data, categoria, valor) values (current_date, '   ', 10);
+  exception when check_violation then falhou := true; end;
+  ok := falhou;
+  falhou := false;
+  begin insert into public.despesas (data, categoria, valor) values (current_date, repeat('c', 61), 10);
+  exception when check_violation then falhou := true; end;
+  r := r || case when ok and falhou then 'OK     ' else 'FALHOU ' end || E'Despesa com categoria em branco ou com mais de 60 letras é recusada\n';
+
+  falhou := false;
+  begin insert into public.despesas (data, categoria, descricao, valor) values (current_date, 'Outras', repeat('d', 201), 10);
+  exception when check_violation then falhou := true; end;
+  ok := falhou;
+  falhou := false;
+  begin insert into public.despesas (data, categoria, descricao, valor) values (current_date, 'Outras', '   ', 10);
+  exception when check_violation then falhou := true; end;
+  select count(*) into n from public.despesas where categoria = 'Outras';
+  r := r || case when ok and falhou and n = 0 then 'OK     ' else 'FALHOU ' end || E'Descrição com mais de 200 letras ou só com espaços é recusada (sem descrição, vazia, vale) e nada fica gravado\n';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', b, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', b::text, true);
+  select count(*) into n from public.despesas;
+  update public.despesas set valor = 1 where id = outro;
+  get diagnostics n2 = row_count;
+  delete from public.despesas where id = outro;
+  get diagnostics n3 = row_count;
+  falhou := false;
+  begin insert into public.despesas (user_id, data, categoria, valor) values (a, current_date, 'Outras', 10);
+  exception when others then falhou := true; end;
+  perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', a::text, true);
+  select count(*) into n4 from public.despesas where id = outro and valor = 450.00;
+  select count(*) into k from public.despesas;
+  r := r || case when n = 0 and n2 = 0 and n3 = 0 and falhou and n4 = 1 and k = 1 then 'OK     ' else 'FALHOU ' end
+    || format(E'B não enxerga, não altera, não apaga e não cria despesa em nome de A (viu %s, alterou %s, apagou %s) e a despesa de A continua igual\n', n, n2, n3);
 
   -- Visitante sem login: não lê nem grava o ateliê, não vê nem envia logo
   set local role anon;
@@ -1046,25 +1334,29 @@ begin
     insert into public.pagamentos (pedido_id, valor, tipo, data)
       values (e_p1, 100.00, 'entrada', date '2026-12-02'), (e_p1, 250.50, 'quitacao', date '2026-12-15'), (e_p3, 80.00, 'entrada', date '2026-12-01');
 
-    -- A cópia de EA: um objeto com as 6 partes
+    -- EA também tem despesas (com centavos, e uma sem descrição)
+    insert into public.despesas (data, categoria, descricao, valor)
+      values (date '2026-12-05', 'Aluguel', 'Aluguel de dezembro', 450.00), (date '2026-12-10', 'Embalagem', null, 12.50);
+
+    -- A cópia de EA: um objeto com as 7 partes
     copia_a := public.exportar_dados();
     ok := (jsonb_typeof(copia_a) = 'object'
            and (select array_agg(chave order by chave) from jsonb_object_keys(copia_a) chave)
-               = array['atelie', 'criancas', 'maes', 'materiais_pedido', 'pagamentos', 'pedidos']);
-    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'exportar_dados devolve um objeto com as 6 partes: atelie, criancas, maes, materiais_pedido, pagamentos e pedidos\n';
+               = array['atelie', 'criancas', 'despesas', 'maes', 'materiais_pedido', 'pagamentos', 'pedidos']);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'exportar_dados devolve um objeto com as 7 partes: atelie, criancas, despesas, maes, materiais_pedido, pagamentos e pedidos\n';
 
     -- ...com tudo o que é de EA, e nada de EB
     ok := (jsonb_array_length(copia_a -> 'maes') = 2 and jsonb_array_length(copia_a -> 'criancas') = 2
            and jsonb_array_length(copia_a -> 'pedidos') = 4 and jsonb_array_length(copia_a -> 'materiais_pedido') = 3
-           and jsonb_array_length(copia_a -> 'pagamentos') = 3 and copia_a -> 'atelie' ->> 'nome' = 'Ateliê Cópia'
+           and jsonb_array_length(copia_a -> 'pagamentos') = 3 and jsonb_array_length(copia_a -> 'despesas') = 2 and copia_a -> 'atelie' ->> 'nome' = 'Ateliê Cópia'
            and not exists (select 1 from jsonb_array_elements(copia_a -> 'maes') jm where jm ->> 'nome' = 'Cliente de EB'));
     r := r || case when ok then 'OK     ' else 'FALHOU ' end
-      || format('A cópia de EA traz o que é dela (2 clientes, 2 crianças, 4 pedidos, 3 materiais, 3 pagamentos e o ateliê) e nada de EB (veio %s, %s, %s, %s, %s)',
+      || format('A cópia de EA traz o que é dela (2 clientes, 2 crianças, 4 pedidos, 3 materiais, 3 pagamentos, 2 despesas e o ateliê) e nada de EB (veio %s, %s, %s, %s, %s, %s)',
                 jsonb_array_length(copia_a -> 'maes'), jsonb_array_length(copia_a -> 'criancas'), jsonb_array_length(copia_a -> 'pedidos'),
-                jsonb_array_length(copia_a -> 'materiais_pedido'), jsonb_array_length(copia_a -> 'pagamentos')) || E'\n';
+                jsonb_array_length(copia_a -> 'materiais_pedido'), jsonb_array_length(copia_a -> 'pagamentos'), jsonb_array_length(copia_a -> 'despesas')) || E'\n';
 
     -- Cada linha vem inteira: todas as colunas de cada tabela, nem uma a mais, nem uma a menos
-    foreach tabela in array array['atelie', 'maes', 'criancas', 'pedidos', 'materiais_pedido', 'pagamentos'] loop
+    foreach tabela in array array['atelie', 'maes', 'criancas', 'pedidos', 'materiais_pedido', 'pagamentos', 'despesas'] loop
       amostra := case when jsonb_typeof(copia_a -> tabela) = 'array' then copia_a -> tabela -> 0 else copia_a -> tabela end;
       select count(*) into k from information_schema.columns col
        where col.table_schema = 'public' and col.table_name = tabela and not (amostra ? col.column_name::text);
@@ -1089,7 +1381,9 @@ begin
                     where (jm ->> 'id')::uuid = e_mae and jm -> 'medidas' -> 'blusa' ->> 'busto' = '88.5' and jm ->> 'medidas_em' = '2026-12-03')
        and (copia_a -> 'atelie' ->> 'logo_zoom')::numeric = 1.5 and copia_a -> 'atelie' ->> 'logo_caminho' = ea::text || '/logo-1.png'
        and (select sum((jp ->> 'valor')::numeric) from jsonb_array_elements(copia_a -> 'pagamentos') jp) = 430.50
-       and (select sum((jm ->> 'valor')::numeric) from jsonb_array_elements(copia_a -> 'materiais_pedido') jm) = 95.35);
+       and (select sum((jm ->> 'valor')::numeric) from jsonb_array_elements(copia_a -> 'materiais_pedido') jm) = 95.35
+       and (select sum((jd ->> 'valor')::numeric) from jsonb_array_elements(copia_a -> 'despesas') jd) = 462.50
+       and exists (select 1 from jsonb_array_elements(copia_a -> 'despesas') jd where jd ->> 'categoria' = 'Embalagem' and jsonb_typeof(jd -> 'descricao') = 'null' and jd ->> 'data' = '2026-12-10'));
     r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Os valores saem como estão no banco: dinheiro com centavos, datas, medidas da criança e da cliente (JSON dentro do JSON), pedido cancelado, pedido entregue e arquivado e pedido sem criança (crianca_id vazio)\n';
 
     -- Duas cópias seguidas, sem nenhuma mudança no meio, saem iguais (a ordem das linhas é fixa)
@@ -1103,8 +1397,9 @@ begin
     ok := (jsonb_array_length(copia_b -> 'maes') = 1 and copia_b -> 'maes' -> 0 ->> 'nome' = 'Cliente de EB'
            and jsonb_typeof(copia_b -> 'atelie') = 'null'
            and jsonb_array_length(copia_b -> 'criancas') = 0 and jsonb_array_length(copia_b -> 'pedidos') = 0
-           and jsonb_array_length(copia_b -> 'materiais_pedido') = 0 and jsonb_array_length(copia_b -> 'pagamentos') = 0);
-    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A cópia de EB traz só a cliente dele: nada do ateliê, das clientes, dos pedidos, dos materiais e dos pagamentos de EA\n';
+           and jsonb_array_length(copia_b -> 'materiais_pedido') = 0 and jsonb_array_length(copia_b -> 'pagamentos') = 0
+           and jsonb_array_length(copia_b -> 'despesas') = 0);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A cópia de EB traz só a cliente dele: nada do ateliê, das clientes, dos pedidos, dos materiais, dos pagamentos e das despesas de EA\n';
 
     -- Visitante sem login: nem executa a função
     set local role anon;
@@ -1122,9 +1417,11 @@ begin
     set local role authenticated;
     delete from public.pedidos;   -- leva os pagamentos e os materiais (cascade)
     delete from public.maes;      -- leva as crianças (cascade)
+    delete from public.despesas;
     delete from public.atelie;
     select (select count(*) from public.atelie) + (select count(*) from public.maes) + (select count(*) from public.criancas)
          + (select count(*) from public.pedidos) + (select count(*) from public.materiais_pedido) + (select count(*) from public.pagamentos)
+         + (select count(*) from public.despesas)
       into k;
     ok := (k = 0);
     r := r || case when ok then 'OK     ' else 'FALHOU ' end || 'EA apagou tudo o que era dela (sobraram ' || k || E' linhas)\n';
@@ -1135,6 +1432,7 @@ begin
     insert into public.pedidos select * from jsonb_populate_recordset(null::public.pedidos, copia_a -> 'pedidos');
     insert into public.materiais_pedido select * from jsonb_populate_recordset(null::public.materiais_pedido, copia_a -> 'materiais_pedido');
     insert into public.pagamentos select * from jsonb_populate_recordset(null::public.pagamentos, copia_a -> 'pagamentos');
+    insert into public.despesas select * from jsonb_populate_recordset(null::public.despesas, copia_a -> 'despesas');
     copia_volta := public.exportar_dados();
     ok := (copia_volta = copia_a);
     r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Recolocando as linhas da cópia (inclusive o pedido sem criança, que passa pela regra de acesso), os dados voltam idênticos: a cópia tem tudo o que é preciso para restaurar\n';
@@ -1146,6 +1444,277 @@ begin
            and has_function_privilege('authenticated', 'public.exportar_dados()', 'execute')
            and not has_function_privilege('anon', 'public.exportar_dados()', 'execute'));
     r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'exportar_dados é "security invoker", só lê, tem search_path vazio e só a conta logada pode executar\n';
+  end;
+
+  ---------------------------------------------------------------------------
+  -- Etapa 3B: resumo_financeiro(), o resultado do mês e o gráfico dos últimos 12 meses
+  ---------------------------------------------------------------------------
+  -- Duas contas novas: a GA tem pedidos, pagamentos, materiais e despesas em datas conhecidas (com as bordas de mês, de fuso e de pedido
+  -- cancelado); a GB tem só uma despesa, para provar que uma conta nunca soma o que é da outra. Os pedidos da GA:
+  --   gp1  10/03/2026 (ativo)       materiais 50 + 30;  pagamentos: 100 em 10/03/2026 e 200 em 05/04/2026
+  --   gp2  28/02/2026 às 23h em Brasília (= 01/03 às 02h em UTC; ativo)  material 40;  pagamentos: 50 em 31/03/2026 e 25 em 01/04/2026
+  --   gp3  20/03/2026 CANCELADO     material 100;  pagamento 200 em 15/03/2026
+  --   gp4  31/03/2026 às 22h em Brasília (= 01/04 às 01h em UTC; ativo)  material 7,50; sem pagamento
+  --   gp5  05/04/2025 (ativo)       material 11;  pagamento 60 em 30/04/2025          (o primeiro mês da janela que termina em 03/2026)
+  --   gp6  31/03/2025 (ativo)       material 999; pagamento 999 em 31/03/2025         (um dia ANTES da janela: não pode entrar em mês nenhum)
+  -- Despesas da GA: 450 em 05/03/2026, 12,50 em 31/03/2026, 99 em 01/04/2026, 20 em 01/04/2025 e 888 em 31/03/2025 (fora da janela).
+  reset role;
+  declare
+    ga uuid := gen_random_uuid();
+    gb uuid := gen_random_uuid();
+    g_mae uuid;  g_crianca uuid;
+    gp1 uuid;  gp2 uuid;  gp3 uuid;  gp4 uuid;  gp5 uuid;  gp6 uuid;
+    jm jsonb;        -- resumo_financeiro com o mês 03/2026 no fim (a janela 04/2025 a 03/2026)
+    ja jsonb;        -- ...e com o mês 04/2026 no fim (a janela 05/2025 a 04/2026)
+    jb jsonb;        -- a resposta da conta GB
+    mar jsonb;  fev jsonb;  abr25 jsonb;  abr26 jsonb;    -- os meses que a gente confere
+    vendas jsonb;    -- resumo_vendas de 03/2026, para bater com o resultado do mês
+  begin
+    insert into auth.users (id, aud, role, email)
+    values (ga, 'authenticated', 'authenticated', 'teste-ga@exemplo.invalid'),
+           (gb, 'authenticated', 'authenticated', 'teste-gb@exemplo.invalid');
+
+    perform set_config('request.jwt.claims', json_build_object('sub', gb, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', gb::text, true);
+    set local role authenticated;
+    insert into public.despesas (data, categoria, valor) values (date '2026-03-10', 'Aluguel', 5.00);
+
+    perform set_config('request.jwt.claims', json_build_object('sub', ga, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', ga::text, true);
+    insert into public.maes (nome) values ('Mãe GA') returning id into g_mae;
+    insert into public.criancas (mae_id, nome, ficha) values (g_mae, 'Criança GA', 'menina') returning id into g_crianca;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (g_mae, g_crianca, 'GA pedido 1', 1, 300.00, 'pix', date '2026-05-10', 'ativo', timestamptz '2026-03-10 15:00:00+00') returning id into gp1;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (g_mae, g_crianca, 'GA pedido 2', 1, 150.00, 'pix', date '2026-05-10', 'ativo', timestamptz '2026-03-01 02:00:00+00') returning id into gp2;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (g_mae, g_crianca, 'GA pedido 3', 1, 500.00, 'pix', date '2026-05-10', 'cancelado', timestamptz '2026-03-20 15:00:00+00') returning id into gp3;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (g_mae, g_crianca, 'GA pedido 4', 1, 60.00, 'pix', date '2026-05-10', 'ativo', timestamptz '2026-04-01 01:00:00+00') returning id into gp4;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (g_mae, g_crianca, 'GA pedido 5', 1, 100.00, 'pix', date '2025-05-10', 'ativo', timestamptz '2025-04-05 15:00:00+00') returning id into gp5;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (g_mae, g_crianca, 'GA pedido 6', 1, 1000.00, 'pix', date '2025-05-10', 'ativo', timestamptz '2025-03-31 15:00:00+00') returning id into gp6;
+
+    insert into public.materiais_pedido (pedido_id, nome, valor)
+    values (gp1, 'Tecido', 50.00), (gp1, 'Botões', 30.00), (gp2, 'Tecido', 40.00), (gp3, 'Tecido', 100.00),
+           (gp4, 'Linha', 7.50), (gp5, 'Tecido', 11.00), (gp6, 'Tecido', 999.00);
+    insert into public.pagamentos (pedido_id, valor, tipo, data)
+    values (gp1, 100.00, 'entrada', date '2026-03-10'), (gp1, 200.00, 'quitacao', date '2026-04-05'),
+           (gp2, 50.00, 'entrada', date '2026-03-31'), (gp2, 25.00, 'quitacao', date '2026-04-01'),
+           (gp3, 200.00, 'entrada', date '2026-03-15'),
+           (gp5, 60.00, 'entrada', date '2025-04-30'),
+           (gp6, 999.00, 'entrada', date '2025-03-31');
+    insert into public.despesas (data, categoria, valor)
+    values (date '2026-03-05', 'Aluguel', 450.00), (date '2026-03-31', 'Embalagem', 12.50), (date '2026-04-01', 'Aluguel', 99.00),
+           (date '2025-04-01', 'Outras', 20.00), (date '2025-03-31', 'Outras', 888.00);
+
+    jm := public.resumo_financeiro(date '2026-03-15');   -- um dia qualquer de março
+    ja := public.resumo_financeiro(date '2026-04-01');
+    mar := (select x from jsonb_array_elements(jm) x where x ->> 'mes' = '2026-03');
+    fev := (select x from jsonb_array_elements(jm) x where x ->> 'mes' = '2026-02');
+    abr25 := (select x from jsonb_array_elements(jm) x where x ->> 'mes' = '2025-04');
+    abr26 := (select x from jsonb_array_elements(ja) x where x ->> 'mes' = '2026-04');
+
+    -- Doze meses, sem repetir, do mais antigo (04/2025) para o mais novo (03/2026), mesmo os sem movimento
+    ok := (jsonb_typeof(jm) = 'array' and jsonb_array_length(jm) = 12
+           and jm -> 0 ->> 'mes' = '2025-04' and jm -> 11 ->> 'mes' = '2026-03'
+           and (select count(distinct x ->> 'mes') from jsonb_array_elements(jm) x) = 12
+           and (select array_agg(x ->> 'mes' order by o) from jsonb_array_elements(jm) with ordinality t(x, o))
+             = (select array_agg(x ->> 'mes' order by x ->> 'mes') from jsonb_array_elements(jm) x)
+           and (select count(*) from jsonb_array_elements(jm) x where x ->> 'mes' = '2025-12'
+                  and (x ->> 'entrou')::numeric = 0 and (x ->> 'materiais')::numeric = 0 and (x ->> 'despesas')::numeric = 0) = 1);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'resumo_financeiro devolve 12 meses em ordem, do 04/2025 ao 03/2026, e o mês sem movimento (12/2025) vem com zeros\n';
+
+    -- Março/2026: entrou 100 (10/03) + 50 (31/03, o último dia do mês); o cancelado (200) fica de fora. Materiais: 50 + 30 do gp1 e 7,50 do
+    -- gp4 (feito às 22h de 31/03 em Brasília, que já é 01/04 em UTC); o do gp3 (cancelado) fica de fora. Despesas: 450 + 12,50.
+    ok := ((mar ->> 'entrou')::numeric = 150.00 and (mar ->> 'materiais')::numeric = 87.50 and (mar ->> 'despesas')::numeric = 462.50);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end
+      || format(E'Março/2026: entrou 150,00, materiais 87,50 e despesas 462,50, sem o pedido cancelado e com o último dia do mês dentro (veio %s, %s, %s)\n',
+                mar ->> 'entrou', mar ->> 'materiais', mar ->> 'despesas');
+
+    -- Fevereiro/2026: o material do gp2, que foi feito às 23h de 28/02 em Brasília (já era 01/03 em UTC): o dia vale no horário de Brasília
+    ok := ((fev ->> 'materiais')::numeric = 40.00 and (fev ->> 'entrou')::numeric = 0 and (fev ->> 'despesas')::numeric = 0);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O pedido feito às 23h de 28/02 em Brasília conta em fevereiro (material 40,00), não em março\n';
+
+    -- Abril/2025, o primeiro mês da janela: o dia 1º entra (despesa de 20,00 em 01/04/2025) e o dia 30 também (pagamento de 60,00)
+    ok := ((abr25 ->> 'entrou')::numeric = 60.00 and (abr25 ->> 'materiais')::numeric = 11.00 and (abr25 ->> 'despesas')::numeric = 20.00);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O primeiro mês da janela (04/2025) conta do dia 1º ao dia 30: entrou 60,00, materiais 11,00 e despesas 20,00\n';
+
+    -- Nada de fora da janela entra em mês nenhum: o pedido, o pagamento e a despesa de 31/03/2025 (999, 999 e 888) e o que é de 04/2026
+    ok := ((select sum((x ->> 'entrou')::numeric) from jsonb_array_elements(jm) x) = 210.00
+           and (select sum((x ->> 'materiais')::numeric) from jsonb_array_elements(jm) x) = 138.50
+           and (select sum((x ->> 'despesas')::numeric) from jsonb_array_elements(jm) x) = 482.50);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Nada de fora da janela entra na soma dos 12 meses (entrou 210,00, materiais 138,50 e despesas 482,50: sem o dia 31/03/2025 nem abril/2026)\n';
+
+    -- A janela que termina em abril/2026: a quitação de 05/04 (200) e o pagamento de 01/04 (25) entram em abril; a despesa de 01/04 (99) também;
+    -- o gp4 (feito em março em Brasília) não tem material em abril; e 04/2025 já saiu da janela (a soma do entrou é 150 + 225 = 375)
+    ok := ((abr26 ->> 'entrou')::numeric = 225.00 and (abr26 ->> 'materiais')::numeric = 0 and (abr26 ->> 'despesas')::numeric = 99.00
+           and ja -> 0 ->> 'mes' = '2025-05' and ja -> 11 ->> 'mes' = '2026-04'
+           and (select sum((x ->> 'entrou')::numeric) from jsonb_array_elements(ja) x) = 375.00);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A janela de 05/2025 a 04/2026: abril traz entrou 225,00 e despesas 99,00, e o mês que saiu da janela (04/2025) não conta mais\n';
+
+    -- Qualquer dia do mês serve: o primeiro, o último e o do meio dão a mesma resposta
+    ok := (public.resumo_financeiro(date '2026-03-01') = jm and public.resumo_financeiro(date '2026-03-31') = jm);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Tanto faz o dia do mês que se passa: 01/03, 15/03 e 31/03 dão a mesma resposta\n';
+
+    -- Os mesmos critérios da tela Vendas: o Faturamento e os Materiais de março em Vendas são o entrou e os materiais de março aqui
+    vendas := public.resumo_vendas(date '2026-03-01', date '2026-03-31');
+    ok := ((vendas ->> 'faturamento')::numeric = (mar ->> 'entrou')::numeric and (vendas ->> 'materiais')::numeric = (mar ->> 'materiais')::numeric);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end
+      || format(E'Os números de março batem com a tela Vendas (faturamento %s = entrou %s; materiais %s = materiais %s)\n',
+                vendas ->> 'faturamento', mar ->> 'entrou', vendas ->> 'materiais', mar ->> 'materiais');
+
+    -- A conta GB só enxerga o que é dela: a despesa de 5,00 em março e mais nada (nada de GA)
+    perform set_config('request.jwt.claims', json_build_object('sub', gb, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', gb::text, true);
+    jb := public.resumo_financeiro(date '2026-03-15');
+    ok := (jsonb_array_length(jb) = 12
+           and (select sum((x ->> 'entrou')::numeric) from jsonb_array_elements(jb) x) = 0
+           and (select sum((x ->> 'materiais')::numeric) from jsonb_array_elements(jb) x) = 0
+           and (select sum((x ->> 'despesas')::numeric) from jsonb_array_elements(jb) x) = 5.00
+           and (select (x ->> 'despesas')::numeric from jsonb_array_elements(jb) x where x ->> 'mes' = '2026-03') = 5.00);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A conta GB só soma o que é dela (uma despesa de 5,00 em março) e não vê nada da GA\n';
+
+    -- Visitante sem login: nem executa a função
+    set local role anon;
+    perform set_config('request.jwt.claims', '', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    falhou := false;
+    begin perform public.resumo_financeiro(date '2026-03-15');
+    exception when insufficient_privilege then falhou := true; end;
+    r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue executar resumo_financeiro\n';
+
+    reset role;
+    -- A função roda com os direitos de quem chamou (a RLS vale), só lê (stable), tem search_path vazio e só a conta logada executa
+    select count(*) into n from pg_proc
+      where oid = 'public.resumo_financeiro(date)'::regprocedure and not prosecdef and provolatile = 's' and proconfig @> array['search_path=""'];
+    ok := (n = 1
+           and has_function_privilege('authenticated', 'public.resumo_financeiro(date)', 'execute')
+           and not has_function_privilege('anon', 'public.resumo_financeiro(date)', 'execute'));
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'resumo_financeiro é "security invoker", só lê, tem search_path vazio e só a conta logada pode executar\n';
+  end;
+
+  ---------------------------------------------------------------------------
+  -- Etapa 3C: contas_a_receber(), a lista de pedidos com saldo (Contas a receber e Previsão de entradas)
+  ---------------------------------------------------------------------------
+  -- Duas contas novas: a HA tem pedidos com saldo, quitados e cancelado; a HB tem só um pedido com saldo, para provar que uma conta nunca
+  -- enxerga a lista da outra. Os pedidos da HA (todos de uma cliente cadastrada, com telefone, exceto o hp5):
+  --   hp1  ativo      R$ 300,00; pagamento 100,00; prazo 10/05/2026 (ainda não entregue)         → falta 200,00
+  --   hp2  ativo      R$ 150,00; pagamento 150,00                                                 → quitado: fora da lista
+  --   hp3  CANCELADO  R$ 500,00; pagamento 200,00                                                 → cancelado: fora da lista
+  --   hp4  ativo      R$ 80,00; pagamento 30,00; ENTREGUE em 06/04/2026 (prazo 01/07: entregue bem antes); sem criança → falta 50,00
+  --   hp5  ativo      R$ 60,00; sem pagamento; cliente sem cadastro ("Dona Rita"); prazo 01/06/2026; feito às 22h de 31/03 em Brasília (= 01/04 em UTC) → falta 60,00
+  --   hp6  ativo      R$ 100,00; dois pagamentos (40,00 + 60,00)                                  → quitado em duas parcelas: fora da lista
+  reset role;
+  declare
+    ha uuid := gen_random_uuid();
+    hb uuid := gen_random_uuid();
+    h_mae uuid;  h_crianca uuid;
+    hp1 uuid;  hp2 uuid;  hp3 uuid;  hp4 uuid;  hp5 uuid;  hp6 uuid;
+    lista jsonb;     -- contas_a_receber da conta HA
+    l1 jsonb;  l4 jsonb;  l5 jsonb;     -- as linhas dos pedidos hp1, hp4 e hp5
+    vendas jsonb;    -- resumo_vendas de todas as datas, para o "A receber" bater
+    listab jsonb;    -- a lista da conta HB
+  begin
+    insert into auth.users (id, aud, role, email)
+    values (ha, 'authenticated', 'authenticated', 'teste-ha@exemplo.invalid'),
+           (hb, 'authenticated', 'authenticated', 'teste-hb@exemplo.invalid');
+
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', hb::text, true);
+    set local role authenticated;
+    insert into public.pedidos (produto, quantidade, valor_total, forma_pagamento, prazo_entrega, cliente_avulsa)
+    values ('HB pedido', 1, 10.00, 'pix', date '2026-05-10', 'Cliente da HB');
+
+    perform set_config('request.jwt.claims', json_build_object('sub', ha, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', ha::text, true);
+    insert into public.maes (nome, telefone) values ('Mãe HA', '11988887777') returning id into h_mae;
+    insert into public.criancas (mae_id, nome, ficha) values (h_mae, 'Criança HA', 'menina') returning id into h_crianca;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (h_mae, h_crianca, 'H pedido 1', 1, 300.00, 'pix', date '2026-05-10', 'ativo', timestamptz '2026-03-10 15:00:00+00') returning id into hp1;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (h_mae, h_crianca, 'H pedido 2', 1, 150.00, 'pix', date '2026-05-10', 'ativo', timestamptz '2026-03-11 15:00:00+00') returning id into hp2;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (h_mae, h_crianca, 'H pedido 3', 1, 500.00, 'pix', date '2026-05-10', 'cancelado', timestamptz '2026-03-12 15:00:00+00') returning id into hp3;
+    insert into public.pedidos (mae_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, etapa, entregue_em, criado_em)
+    values (h_mae, 'H pedido 4', 1, 80.00, 'pix', date '2026-07-01', 'ativo', 'entregue', date '2026-04-06', timestamptz '2026-03-13 15:00:00+00') returning id into hp4;
+    insert into public.pedidos (produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em, cliente_avulsa)
+    values ('H pedido 5', 1, 60.00, 'pix', date '2026-06-01', 'ativo', timestamptz '2026-04-01 01:00:00+00', 'Dona Rita') returning id into hp5;
+    insert into public.pedidos (mae_id, crianca_id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, status, criado_em)
+    values (h_mae, h_crianca, 'H pedido 6', 1, 100.00, 'pix', date '2026-05-10', 'ativo', timestamptz '2026-03-14 15:00:00+00') returning id into hp6;
+    insert into public.pagamentos (pedido_id, valor, tipo, data)
+    values (hp1, 100.00, 'entrada', date '2026-03-10'), (hp2, 150.00, 'entrada', date '2026-03-11'), (hp3, 200.00, 'entrada', date '2026-03-12'),
+           (hp4, 30.00, 'entrada', date '2026-03-13'), (hp6, 40.00, 'entrada', date '2026-03-14'), (hp6, 60.00, 'quitacao', date '2026-04-02');
+
+    lista := public.contas_a_receber();
+    l1 := (select x from jsonb_array_elements(lista) x where x ->> 'id' = hp1::text);
+    l4 := (select x from jsonb_array_elements(lista) x where x ->> 'id' = hp4::text);
+    l5 := (select x from jsonb_array_elements(lista) x where x ->> 'id' = hp5::text);
+
+    -- Só entram os pedidos ativos com saldo: o quitado (de uma vez e em duas parcelas) e o cancelado ficam de fora
+    ok := (jsonb_typeof(lista) = 'array' and jsonb_array_length(lista) = 3
+           and l1 is not null and l4 is not null and l5 is not null);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || format(E'contas_a_receber traz só os pedidos ativos com saldo (hp1, hp4 e hp5) e deixa de fora o quitado, o quitado em duas parcelas e o cancelado (veio %s linhas)\n', jsonb_array_length(lista));
+
+    -- Os campos de cada linha
+    ok := ((l1 ->> 'valor_total')::numeric = 300.00 and (l1 ->> 'pago')::numeric = 100.00 and (l1 ->> 'falta')::numeric = 200.00
+           and l1 ->> 'prazo_entrega' = '2026-05-10' and l1 -> 'entregue_em' = 'null'::jsonb and l1 ->> 'mae' = 'Mãe HA' and l1 ->> 'telefone' = '11988887777'
+           and l1 ->> 'crianca' = 'Criança HA' and l1 ->> 'produto' = 'H pedido 1' and (l1 ->> 'quantidade')::integer = 1 and l1 ->> 'dia' = '2026-03-10'
+           and l1 -> 'cliente_avulsa' = 'null'::jsonb);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A linha do pedido com entrada traz valor total, quanto já foi pago, quanto falta, prazo, dia, cliente, telefone e criança\n';
+
+    -- O pedido entregue traz a data da entrega; o da própria cliente não tem criança
+    ok := (l4 ->> 'entregue_em' = '2026-04-06' and l4 ->> 'prazo_entrega' = '2026-07-01' and (l4 ->> 'falta')::numeric = 50.00 and l4 -> 'crianca' = 'null'::jsonb
+           and l4 ->> 'mae' = 'Mãe HA');
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'O pedido entregue traz a data da entrega (06/04), falta 50,00 e, sendo da própria cliente, vem sem criança\n';
+
+    -- Cliente sem cadastro: nome digitado, sem mãe e sem telefone; o dia do pedido vale no horário de Brasília (22h de 31/03 = 01/04 em UTC)
+    ok := (l5 ->> 'cliente_avulsa' = 'Dona Rita' and l5 -> 'mae' = 'null'::jsonb and l5 -> 'telefone' = 'null'::jsonb and l5 -> 'crianca' = 'null'::jsonb
+           and (l5 ->> 'pago')::numeric = 0 and (l5 ->> 'falta')::numeric = 60.00 and l5 ->> 'dia' = '2026-03-31');
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'Cliente sem cadastro vem com o nome digitado, sem mãe e sem telefone; sem pagamento nenhum falta tudo (60,00); o dia vale em Brasília (31/03)\n';
+
+    -- Em ordem de data prevista: o entregue em 06/04 (conta pelo dia da entrega, e não pelo prazo de 01/07), depois o prazo de 10/05, depois o de 01/06
+    ok := (lista -> 0 ->> 'id' = hp4::text and lista -> 1 ->> 'id' = hp1::text and lista -> 2 ->> 'id' = hp5::text);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A lista sai em ordem de data prevista (entrega de 06/04, prazo de 10/05, prazo de 01/06); o entregue conta pela entrega, não pelo prazo (01/07)\n';
+
+    -- O total da lista é o "A receber" da tela Vendas (de todas as datas)
+    vendas := public.resumo_vendas(date '2000-01-01', date '2100-12-31');
+    ok := ((select sum((x ->> 'falta')::numeric) from jsonb_array_elements(lista) x) = 310.00 and (vendas ->> 'a_receber')::numeric = 310.00);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end
+      || format(E'A soma do que falta na lista é o "A receber" da tela Vendas (lista %s, Vendas %s)\n', (select sum((x ->> 'falta')::numeric) from jsonb_array_elements(lista) x), vendas ->> 'a_receber');
+
+    -- Quitar o pedido ou cancelá-lo tira da lista
+    insert into public.pagamentos (pedido_id, valor, tipo, data) values (hp1, 200.00, 'quitacao', date '2026-04-10');
+    update public.pedidos set status = 'cancelado' where id = hp4;
+    lista := public.contas_a_receber();
+    ok := (jsonb_array_length(lista) = 1 and lista -> 0 ->> 'id' = hp5::text);
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || format(E'Quitar o pedido (hp1) ou cancelá-lo (hp4) tira da lista: sobra só o hp5 (veio %s linhas)\n', jsonb_array_length(lista));
+
+    -- A conta HB só enxerga o pedido dela
+    perform set_config('request.jwt.claims', json_build_object('sub', hb, 'role', 'authenticated')::text, true);
+    perform set_config('request.jwt.claim.sub', hb::text, true);
+    listab := public.contas_a_receber();
+    ok := (jsonb_array_length(listab) = 1 and listab -> 0 ->> 'produto' = 'HB pedido' and listab -> 0 ->> 'cliente_avulsa' = 'Cliente da HB');
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'A conta HB só enxerga o pedido dela e nada da HA\n';
+
+    -- Visitante sem login: nem executa a função
+    set local role anon;
+    perform set_config('request.jwt.claims', '', true);
+    perform set_config('request.jwt.claim.sub', '', true);
+    falhou := false;
+    begin perform public.contas_a_receber();
+    exception when insufficient_privilege then falhou := true; end;
+    r := r || case when falhou then 'OK     ' else 'FALHOU ' end || E'Visitante sem login não consegue executar contas_a_receber\n';
+
+    -- A função roda com os direitos de quem chamou (a RLS vale), só lê (stable), tem search_path vazio e só a conta logada executa
+    reset role;
+    select count(*) into n from pg_proc
+      where oid = 'public.contas_a_receber()'::regprocedure and not prosecdef and provolatile = 's' and proconfig @> array['search_path=""'];
+    ok := (n = 1
+           and has_function_privilege('authenticated', 'public.contas_a_receber()', 'execute')
+           and not has_function_privilege('anon', 'public.contas_a_receber()', 'execute'));
+    r := r || case when ok then 'OK     ' else 'FALHOU ' end || E'contas_a_receber é "security invoker", só lê, tem search_path vazio e só a conta logada pode executar\n';
   end;
 
   ---------------------------------------------------------------------------
