@@ -8,7 +8,7 @@ import { banco } from "./banco.js";
 import { avatar, h, icone } from "./dom.js";
 import { esperar, esperarAlteracao } from "./erros.js";
 import { marcarCampo } from "./formulario.js";
-import { confirmar } from "./dialogo.js";
+import { confirmar, vigiarDigitacao } from "./dialogo.js";
 import {
   hoje, formatarData, formatarDataCurta, formatarDataDoInstante, lerTelefone, formatarTelefone, linkDoWhatsApp,
   centavos, formatarReais, contar, porNome,
@@ -45,6 +45,7 @@ const listaPedidos = $("#lista-pedidos");
 
 // vista "form-mae"
 const formMae = $("#form-mae");
+const digitacaoMae = vigiarDigitacao(formMae);
 const tituloFormMae = $("#form-mae-titulo");
 const textoVoltarMae = $("#voltar-mae-texto"); // o texto do botão "Voltar" do alto: "Voltar para clientes" ou "Voltar para a ficha"
 const campoMaeNome = $("#campo-mae-nome");
@@ -54,6 +55,7 @@ const textoDataMedidasMae = $("#texto-data-medidas-mae");
 
 // vista "form-crianca"
 const formCrianca = $("#form-crianca");
+const digitacaoCrianca = vigiarDigitacao(formCrianca);
 const tituloFormCrianca = $("#form-crianca-titulo");
 const textoMaeDaCrianca = $("#form-crianca-mae");
 const campoCriancaNome = $("#campo-crianca-nome");
@@ -489,7 +491,7 @@ function abrirJanelaDeExcluir({ id, nome }, pedidos) {
         "Excluindo…",
       );
     }
-  });
+  }, { perguntar: false });
 }
 
 async function excluirCrianca(crianca) {
@@ -524,6 +526,7 @@ function limparErrosMae() {
 // Abre o formulário vazio (nova cliente) ou com os dados dela (editar).
 function abrirFormMae(mae) {
   maeEditando = mae;
+  digitacaoMae.zerar();
   tela.ir("form-mae");
   tituloFormMae.textContent = mae ? "Editar cliente" : "Nova cliente";
   textoVoltarMae.textContent = mae ? "Voltar para a ficha" : "Voltar para clientes"; // cadastro novo volta para a lista; edição, para a ficha dela
@@ -594,6 +597,7 @@ function aoEscolherFicha() {
 // Abre o formulário vazio (nova criança) ou com os dados dela (editar).
 function abrirFormCrianca(crianca) {
   criancaEditando = crianca;
+  digitacaoCrianca.zerar();
   tela.ir("form-crianca");
   tituloFormCrianca.textContent = crianca ? "Editar criança" : "Nova criança";
   textoMaeDaCrianca.textContent = `Criança de ${maeAberta.nome}`;
@@ -667,11 +671,13 @@ $("#botao-excluir-mae").addEventListener("click", excluirMae);
 $("#botao-nova-crianca").addEventListener("click", () => abrirFormCrianca(null));
 formMae.addEventListener("submit", salvarMae);
 // Em cada formulário, "Cancelar" (embaixo) e "Voltar" (no alto) fazem a mesma coisa.
-const sairDoFormMae = () => (maeEditando ? mostrarMae(false) : irParaLista());
+const sairDoFormMae = async () => {
+  if (await digitacaoMae.podeSair()) maeEditando ? mostrarMae(false) : irParaLista();
+};
 $("#botao-cancelar-mae").addEventListener("click", sairDoFormMae);
 $("#botao-voltar-mae").addEventListener("click", sairDoFormMae);
 formCrianca.addEventListener("submit", salvarCrianca);
-const sairDoFormCrianca = () => mostrarMae(false);
+const sairDoFormCrianca = async () => (await digitacaoCrianca.podeSair()) && mostrarMae(false);
 $("#botao-cancelar-crianca").addEventListener("click", sairDoFormCrianca);
 $("#botao-voltar-crianca").addEventListener("click", sairDoFormCrianca);
 grupoFicha.addEventListener("change", aoEscolherFicha);

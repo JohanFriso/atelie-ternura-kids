@@ -22,8 +22,14 @@ function responder(resposta) {
 
 document.querySelector("#dialogo-voltar").addEventListener("click", () => responder(false));
 botaoConfirmar.addEventListener("click", () => responder(true));
-// Tecla Esc: o navegador fecha a janela sozinho. Conta como "voltar". (Se a janela estiver aberta de novo,
-// este aviso é de uma janela anterior e é ignorado.)
+// Tecla Esc: conta como "voltar". Quem fecha somos nós, e não o navegador: com outra janela aberta por baixo (js/janela.js), um Esc
+// só dele poderia fechar as duas de uma vez.
+janela.addEventListener("keydown", (evento) => {
+  if (evento.key !== "Escape") return;
+  evento.preventDefault();
+  responder(false);
+});
+// Fechada de outro jeito. (Se a janela estiver aberta de novo, este aviso é de uma janela anterior e é ignorado.)
 janela.addEventListener("close", () => {
   if (!janela.open) responder(false);
 });
@@ -43,4 +49,19 @@ export function confirmar({ titulo: pergunta, texto: explicacao, rotulo, perigo 
     esperando = resolver;
     janela.showModal(); // o foco começa em "Voltar", o botão seguro
   });
+}
+
+// Fica de olho no que ela digita (ou escolhe) dentro de `raiz`, para não jogar fora sem perguntar. Devolve:
+//   zerar()     chame ao abrir o formulário: nada foi digitado ainda;
+//   digitou()   true se algo foi digitado desde então;
+//   podeSair()  promessa: true se nada foi digitado ou se ela confirmou que quer descartar.
+export function vigiarDigitacao(raiz) {
+  let digitou = false;
+  raiz.addEventListener("input", () => (digitou = true));
+  return {
+    zerar: () => (digitou = false),
+    digitou: () => digitou,
+    podeSair: async () =>
+      !digitou || confirmar({ titulo: "Descartar o que você digitou?", texto: "O que foi digitado aqui ainda não foi salvo.", rotulo: "Sim, descartar" }),
+  };
 }

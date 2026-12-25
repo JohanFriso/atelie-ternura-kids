@@ -3,6 +3,7 @@
 // produto, valores, forma de pagamento, prazo e materiais, e o pedido nasce na coluna Aprovados, junto com o pagamento
 // da entrada (se houve) e a lista de materiais.
 import { banco } from "./banco.js";
+import { vigiarDigitacao } from "./dialogo.js";
 import { h } from "./dom.js";
 import { esperar } from "./erros.js";
 import { marcarCampo } from "./formulario.js";
@@ -30,6 +31,7 @@ export function iniciarNovoPedido(tela, voltar) {
   const campoPrazo = $("#pedido-prazo");
   const caixaDeErro = $("#form-pedido-erro");
   const materiais = montarEditorDeMateriais($("#pedido-materiais"));
+  const digitacao = vigiarDigitacao(form);
 
   let idDoPedido = null; // o número do pedido, gerado aqui quando o formulário abre (explicado em salvar)
   let vez = 0; // sobe a cada troca de cliente: a lista de crianças de uma cliente antiga é descartada
@@ -202,6 +204,7 @@ export function iniciarNovoPedido(tela, voltar) {
   function abrir() {
     tela.ir("novo");
     idDoPedido = crypto.randomUUID();
+    digitacao.zerar();
     form.reset(); // limpa os campos (a quantidade volta para 1)
     limparErros();
     materiais.limpar();
@@ -234,7 +237,7 @@ export function iniciarNovoPedido(tela, voltar) {
   botaoMetade.addEventListener("click", usarMetade);
   form.addEventListener("submit", salvar);
   // "Cancelar" (embaixo) e "Voltar" (no alto) fazem a mesma coisa.
-  for (const botao of [$("#botao-cancelar-pedido"), $("#botao-voltar-pedido")]) botao.addEventListener("click", () => voltar());
+  for (const botao of [$("#botao-cancelar-pedido"), $("#botao-voltar-pedido")]) botao.addEventListener("click", async () => (await digitacao.podeSair()) && voltar());
 
   return { abrir, resetar };
 }
