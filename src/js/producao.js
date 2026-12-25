@@ -38,7 +38,7 @@ const anuncio = $("#producao-anuncio"); // frase só para o leitor de tela (não
 const COLUNAS =
   "id, produto, quantidade, valor_total, forma_pagamento, prazo_entrega, etapa, entregue_em, criado_em, mae_id, crianca_id, cliente_avulsa, " +
   "maes(nome, telefone), criancas(nome), pagamentos(id, valor, data, tipo), materiais_pedido(id, nome, valor, produto)";
-const LIMITE_ENTREGUES = 30; // a coluna Entregue mostra só os mais recentes (o histórico completo vem na tela Vendas, Etapa 9)
+const LIMITE_ENTREGUES = 30; // a coluna Entregue mostra só os mais recentes e, por mais antigos que sejam, os que ainda têm saldo a receber
 
 // ---------- O que a tela sabe no momento ----------
 let pedidos = null; // os pedidos do quadro; null = ainda não carregou
@@ -63,7 +63,7 @@ const novoPedido = iniciarNovoPedido(tela, (nomeDaCrianca, idDoPedido) => {
 // CARREGAR E DESENHAR O QUADRO
 // =============================================================================
 
-// Busca no banco os pedidos que aparecem no quadro: os que estão em andamento e os últimos entregues.
+// Busca no banco os pedidos que aparecem no quadro: os que estão em andamento e os entregues que ela ainda não arquivou.
 // `manterAviso`: não apagar o aviso de erro que já está no topo (depois de uma gravação que falhou).
 async function carregarQuadro(manterAviso = false) {
   const minha = tela.versao;
@@ -73,11 +73,14 @@ async function carregarQuadro(manterAviso = false) {
   try {
     const [emAndamento, entregues] = await Promise.all([
       esperar(consulta().neq("etapa", "entregue")),
-      esperar(consulta().eq("etapa", "entregue").order("entregue_em", { ascending: false }).limit(LIMITE_ENTREGUES)),
+      esperar(consulta().eq("etapa", "entregue").order("entregue_em", { ascending: false })), // todos: quem escolhe os que aparecem é `coluna`
     ]);
     if (minha !== tela.versao) return; // ela já foi para outra vista: esta resposta não vale mais
     if (marca !== gravacoes) return carregarQuadro(manterAviso); // algo foi gravado enquanto a resposta vinha: ela já está velha
-    pedidos = [...emAndamento, ...entregues];
+    // O pedido que já estava na memória recebe os dados novos em vez de ser trocado por outro: uma pergunta ou janela aberta antes de a
+    // resposta chegar ("Marcar como quitado?", "Editar pedido") guarda esse mesmo objeto, e o que ela gravar tem de aparecer no quadro.
+    const naMemoria = new Map(pedidos?.map((pedido) => [pedido.id, pedido]));
+    pedidos = [...emAndamento, ...entregues].map((novo) => Object.assign(naMemoria.get(novo.id) ?? {}, novo));
     for (const pedido of pedidos) {
       pedido.materiais_pedido.sort(porNome); // a lista de materiais sempre em ordem alfabética
       // Pedido da própria cliente (sem criança): o cartão e as frases usam `criancas.nome`, então o "nome" do pedido passa a ser o da cliente.
@@ -129,13 +132,14 @@ function desenharQuadro() {
 function coluna(etapa) {
   const doDia = pedidos.filter((pedido) => pedido.etapa === etapa.id);
   const entregue = etapa.id === "entregue";
-  const cartoes = entregue ? doDia.sort(porEntrega).slice(0, LIMITE_ENTREGUES) : doDia.sort(porPrazo);
+  // Entregue com saldo aparece sempre: é no cartão que ela marca o pagamento.
+  const cartoes = entregue ? doDia.sort(porEntrega).filter((pedido, posicao) => posicao < LIMITE_ENTREGUES || faltaPagar(pedido) > 0) : doDia.sort(porPrazo);
   return h(
     "section",
     { class: `coluna ${etapa.classe}`, "aria-label": etapa.nome, "data-etapa": etapa.id }, // data-etapa: a coluna que recebe um cartão arrastado sabe qual é
     h("h2", { class: "coluna__topo" }, etapa.nome, h("span", { class: "coluna__contagem" }, cartoes.length)),
     cartoes.length ? cartoes.map(cartao) : h("p", { class: "coluna__vazia" }, "Nenhum pedido aqui."),
-    entregue && cartoes.length === LIMITE_ENTREGUES ? h("p", { class: "coluna__vazia" }, `Aparecem só os ${LIMITE_ENTREGUES} entregues mais recentes.`) : null,
+    cartoes.length < doDia.length ? h("p", { class: "coluna__vazia" }, `Aparecem só os ${LIMITE_ENTREGUES} entregues mais recentes e os que ainda têm valor a receber.`) : null,
   );
 }
 
@@ -412,6 +416,8 @@ function mover(pedido, alvo, acao) {
 
 // Marcar como quitado: registra um pagamento com o que falta. Pede confirmação porque, por enquanto, não há
 // como apagar um pagamento.
+// O número do pagamento nasce aqui e fica no pedido até dar certo: se a internet cair DEPOIS de o banco gravar e a resposta se perder,
+// o segundo clique manda o MESMO número e o banco recusa a duplicata (erro 23505), como no novo pedido (js/novo-pedido.js).
 async function quitar(pedido) {
   const falta = faltaPagar(pedido);
   const sim = await confirmar({
@@ -421,11 +427,21 @@ async function quitar(pedido) {
     perigo: false, // não apaga nada: botão rosa, não vermelho
   });
   if (!sim) return;
+  if (faltaPagar(pedido) !== falta) { // o quadro foi atualizado com a pergunta aberta: o valor que ela confirmou já não é o que falta
+    tela.avisar("erro", `O valor que falta no pedido de ${pedido.criancas.nome} mudou enquanto a pergunta estava aberta. Nada foi registrado: confira o cartão.`);
+    return;
+  }
   await agir(
     pedido,
     "quitar",
     async () => {
-      await esperar(banco.from("pagamentos").insert({ pedido_id: pedido.id, valor: emReais(falta), tipo: "quitacao" }));
+      pedido.idDaQuitacao ??= crypto.randomUUID();
+      try {
+        await esperar(banco.from("pagamentos").insert({ id: pedido.idDaQuitacao, pedido_id: pedido.id, valor: emReais(falta), tipo: "quitacao" }));
+      } catch (erro) {
+        if (erro.codigo !== "23505") throw erro; // 23505 = já estava registrado
+      }
+      delete pedido.idDaQuitacao;
       pedido.pagamentos.push({ valor: emReais(falta), data: hoje(), tipo: "quitacao" }); // com data e tipo: a janela "Editar pedido" lista esses pagamentos
       recemQuitado = pedido.id; // o próximo desenho mostra o "Pago" chegando com um estalo
     },
